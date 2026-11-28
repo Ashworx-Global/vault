@@ -172,7 +172,7 @@ def reflection_text(body: str) -> str:
 class Doc:
     def __init__(self, path: Path):
         self.path = path
-        self.rel = path.relative_to(VAULT).as_posix()
+        self.rel = path.relative_to(VAULT).as_posix() if path.is_relative_to(VAULT) else str(path)
         self.kind = path.parent.name.lower()
         raw = path.read_text(encoding="utf-8")
         self.fm, self.body = split_frontmatter(raw)
@@ -579,7 +579,7 @@ def seo_for_daily(doc: Doc, tags: list[str]) -> dict:
            if not re.search(r"\d+:\d+[–\-\d]*\)?\s*$", ln.strip())]
     excerpt = " ".join(" ".join(own).split())
     return {"title": title, "date": date, "title_tag": f"{title_tag} | Man of God Daily Readings",
-            "description": desc, "url": url, "excerpt": excerpt[:300]}
+            "description": desc, "url": url, "excerpt": excerpt}
 
 
 def review_html(seo: dict, tags: list[str], verse_rows: list[dict], post_body: str,

@@ -44,6 +44,9 @@ jobs:
       - name: Build static site (stdlib only, no npm)
         # The site is served from the custom domain root (https://manofgod.online/),
         # so links are built without a base path. NOTE: build-site.py only parses "--opt=value".
+        env:
+          # Cookie-free analytics; set the repository variable to your GoatCounter code.
+          GOATCOUNTER_CODE: ${{ vars.GOATCOUNTER_CODE || '' }}
         run: python3 scripts/build-site.py --base= --out=site/dist
       - name: Publish to social platforms
         if: success()

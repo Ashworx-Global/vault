@@ -49,3 +49,5 @@ yarn-error.log*
 # Local SEO pipeline (scripts/seo_pipeline.py)
 .venv/
 .cache/
+.published-ui.json
+.autopost-runs/

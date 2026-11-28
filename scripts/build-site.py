@@ -56,6 +56,32 @@ SITE_DESC = ("Free daily Bible reading notes, verse pages and resources for men 
 SITE_SOCIAL = ["https://www.patreon.com/c/ManOfGodSA",
                "https://www.facebook.com/profile.php?id=61596013522180",
                "https://github.com/Ashworx-Global/vault"]
+# Patreon is the reader list: free members get every post by email, so "join free" is the
+# main call to action. Every outbound link carries UTM tags so analytics can tell what converts.
+PATREON_URL = "https://www.patreon.com/c/ManOfGodSA"
+PATREON_JOIN = f"{PATREON_URL}/membership"
+# GoatCounter (cookie-free analytics, no consent banner). Set the repository variable
+# GOATCOUNTER_CODE (the "code" in https://<code>.goatcounter.com); empty = no analytics.
+GOATCOUNTER_CODE = os.environ.get("GOATCOUNTER_CODE", "").strip()
+
+
+def utm(url: str, medium: str, campaign: str, source: str = "manofgod.online") -> str:
+    """Add UTM tags to an outbound link (keeps any existing query string)."""
+    sep = "&" if "?" in url else "?"
+    return f"{url}{sep}utm_source={source}&utm_medium={medium}&utm_campaign={campaign}"
+
+
+def daily_question(body: str) -> str:
+    """The text under a note's "## Daily question" heading (plain, one paragraph)."""
+    m = re.search(r"^#{2,3}\s*Daily question\s*\n(.*?)(?=^#{1,6}\s|\Z)", body, re.M | re.S)
+    if not m:
+        return ""
+    text = re.sub(r"%%.*?%%", "", m.group(1), flags=re.S)
+    text = re.sub(r"\[\[[^\]|]*\|([^\]]*)\]\]", r"\1", text)
+    text = re.sub(r"\[\[([^\]]*)\]\]", r"\1", text)
+    return " ".join(text.split())
+
+
 VERSE = "Not by might, nor by power, but by my Spirit, says the Lord of hosts. — Zechariah 4:6"
 # Scriptures shown prominently above the home page intro: (text, reference)
 HERO_VERSES = [
@@ -256,6 +282,10 @@ def split_frontmatter(text: str) -> tuple[dict, str]:
                     continue
                 if s.startswith("- ") and cur in ("tags", "aliases"):
                     fm[cur].append(s[2:].strip().strip('"').strip("'"))
+                    continue
+                if s.startswith("patreon:"):
+                    fm["patreon"] = s.split(":", 1)[1].strip().strip('"').strip("'")
+                    cur = None
                     continue
                 if ":" in s and not s.startswith("-"):
                     cur = None
@@ -1054,6 +1084,9 @@ def main() -> int:
             head.append(f'<link rel="describedby" href="{SITE_URL}{base}/llms.txt">')
             if rel and (out / rel / "index.md").exists():
                 head.append(f'<link rel="alternate" type="text/markdown" href="{url}index.md">')
+        if GOATCOUNTER_CODE:
+            head.append(f'<script data-goatcounter="https://{GOATCOUNTER_CODE}.goatcounter.com/count" '
+                        'async src="https://gc.zgo.at/count.js"></script>')
         title_brand = SITE_NAME if len(f"{title} | {SITE_NAME}") <= 60 else "Man of God"
         return (BASE_TMPL.replace("@@TITLE@@", esc(title)).replace("@@TITLE_BRAND@@", title_brand)
                 .replace("@@DESC@@", short).replace("@@HEAD@@", "\n".join(head))
@@ -1131,8 +1164,9 @@ def main() -> int:
             f'<h1 class="font-display">Grow stronger in faith, one day at a time.</h1>'
             f'<p class="mt-5 max-w-2xl text-lg" style="color: #d6d3d1;">Bible readings, personal reflections, and practical encouragement for Christian men.</p>'
             f'<div class="mt-6 flex flex-wrap items-center gap-4"><a class="btn" href="{latest_url}">{latest_label}</a>'
+            f'<a class="btn" href="{esc(utm(PATREON_JOIN, "site", "home-hero"))}" target="_blank" rel="noopener" data-goatcounter-click="patreon-join-home">Get every reading free by email</a>'
             f'<a href="{base}/daily/">Browse all readings →</a></div>'
-            f'<p class="mt-5 text-sm" style="color: #a8a29e;">New here? Begin with a reading, open the Bible passages, and take time to reflect and pray.</p>'
+            f'<p class="mt-5 text-sm" style="color: #a8a29e;">New here? Begin with a reading, open the Bible passages, and take time to reflect and pray. Join free on Patreon and each new reading arrives in your inbox.</p>'
             f'</section>'
             f'<div class="flex items-center justify-between gap-4 mt-8 mb-4"><h2 class="font-display text-2xl font-bold">Latest readings</h2><a href="{base}/daily/">View all →</a></div>'
             f'<div class="grid gap-4 md:grid-cols-3">{"".join(card_daily(p) for p in daily[:3])}</div>'
@@ -1141,6 +1175,22 @@ def main() -> int:
             f'<div class="card"><h2 class="font-display text-xl font-bold"><a href="{base}/bible/">Explore Scripture</a></h2><p class="mt-2 text-sm">Find Bible passages and follow the links into related readings.</p></div>'
             f'<div class="card"><h2 class="font-display text-xl font-bold"><a href="{base}/resources/">Find helpful resources</a></h2><p class="mt-2 text-sm">Browse books, podcasts and resources for growing in faith.</p></div></section>'
             f'<blockquote class="mt-8 p-5" style="border-left: 3px solid var(--color-gold);"><p class="font-display text-lg">“{esc(VERSE)}”</p></blockquote>')
+
+    def reading_cta(p: dict) -> str:
+        """Question box + one-click Patreon actions under every daily reading."""
+        q = daily_question(p["body"])
+        post = p["fm"].get("patreon", "")
+        join = esc(utm(PATREON_JOIN, "site", "reading-join"))
+        answer = (f'<a class="btn" href="{esc(utm(post, "site", "reading-answer"))}" target="_blank" rel="noopener" '
+                  f'data-goatcounter-click="patreon-answer">Answer on Patreon</a>' if post.startswith("https://www.patreon.com/") else "")
+        return ('<section class="card mt-6" style="border-left: 4px solid var(--color-gold);">'
+                + (f'<p class="text-sm uppercase tracking-widest mb-2" style="color: var(--color-gold);">Today\'s question</p>'
+                   f'<h2 class="font-display text-xl mb-3">{esc(q)}</h2>' if q else
+                   '<h2 class="font-display text-xl mb-3">What stood out to you in this reading?</h2>')
+                + '<p class="mb-4">Share your answer with other men reading along. Members get every new reading by email, free.</p>'
+                + f'<div class="flex flex-wrap items-center gap-3">{answer}'
+                + f'<a class="btn" href="{join}" target="_blank" rel="noopener" data-goatcounter-click="patreon-join-reading">Join free on Patreon</a></div>'
+                + '<p class="mt-3 text-sm" style="color:#a8a29e;">Free membership: no payment needed. Choose the free option when you join.</p></section>')
 
     # ---- daily index + pages
     write("daily", "Daily notes", "Chronological daily Bible reading notes.",
@@ -1167,10 +1217,7 @@ def main() -> int:
                       + f'<div class="mt-10 flex flex-wrap items-center justify-between gap-3">'
                       + (f'<a href="{prev_url}">← Newer reading</a>' if i > 0 else '')
                       + (f'<a href="{next_url}">Older reading →</a>' if i + 1 < len(daily) else '')
-                      + '</div><section class="card mt-6"><h2 class="font-display text-xl mb-2">What stood out to you in this reading?</h2>'
-                      + '<p class="mb-4">The readings are also on Patreon, where we share questions, reflections and conversation. Come and add your thoughts.</p>'
-                      + '<a class="btn" href="https://www.patreon.com/c/ManOfGodSA?utm_source=manofgod.online&amp;utm_medium=site&amp;utm_campaign=reading-cta" target="_blank" rel="noopener">Continue the conversation on Patreon</a>'
-                      + '<p class="mt-3 text-sm" style="color:#a8a29e;">Open Man of God on Patreon, sign in or create an account, and look for this reading by its title. Check the membership options there to join in.</p></section>')
+                      + '</div>' + reading_cta(p))
         tags = p["fm"].get("tags", [])
         topics = [t.replace("-", " ") for t in tags[:4]]
         # Don't repeat the note's own title as a topic (e.g. "Exclusivity: Exclusivity").
