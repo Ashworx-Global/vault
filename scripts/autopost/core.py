@@ -112,12 +112,43 @@ class Session:
         self.ctx = self._pw.chromium.launch_persistent_context(
             str(PROFILE), channel="chrome", headless=self.headless,
             viewport=VIEWPORT, screen=VIEWPORT, locale="en-US", timezone_id="Africa/Johannesburg",
-            args=[f"--window-size={VIEWPORT['width']},{VIEWPORT['height'] + 120}"])
-        self.ctx.set_default_timeout(20_000)
+            args=[f"--window-size={VIEWPORT['width']},{VIEWPORT['height'] + 120}",
+                  "--disable-notifications", "--deny-permission-prompts"])
+        self.ctx.set_default_timeout(12_000)               # actions: fail fast, then retry
+        self.ctx.set_default_navigation_timeout(45_000)
+        for pg in self.ctx.pages:
+            self._setup_page(pg)
+        self.ctx.on("page", self._setup_page)
         return self
 
+    def _setup_page(self, page: Page) -> None:
+        """Make every tab immune to focus theft and to blocking JS dialogs."""
+        try:   # the page behaves as focused even when another window or dialog has focus
+            self.ctx.new_cdp_session(page).send("Emulation.setFocusEmulationEnabled", {"enabled": True})
+        except Exception:
+            pass
+        page.on("dialog", self._on_dialog)
+
+    def _on_dialog(self, dialog) -> None:
+        """'Leave site?' is accepted so navigation can continue; alerts/confirms/prompts are dismissed."""
+        kind, msg = dialog.type, (dialog.message or "")[:120]
+        try:
+            dialog.accept() if kind == "beforeunload" else dialog.dismiss()
+        except Exception:
+            pass
+        self.log.append({"event": "js-dialog", "type": kind, "message": msg,
+                         "action": "accepted" if kind == "beforeunload" else "dismissed"})
+        self.flush_log()
+
+    def flush_log(self) -> None:
+        """Write the log after every step, so a run that hangs still leaves a record."""
+        try:
+            (self.run_dir / "log.json").write_text(json.dumps(self.log, indent=2))
+        except Exception:
+            pass
+
     def __exit__(self, *exc):
-        (self.run_dir / "log.json").write_text(json.dumps(self.log, indent=2))
+        self.flush_log()
         try:
             self.ctx.close()
         except Exception:
@@ -161,8 +192,11 @@ class Session:
         for attempt in range(retries + 1):
             try:
                 check_for_human(page, site)
+                started = time.time()
                 result = fn()
-                self.log.append({"site": site, "step": label, "ok": True, "attempt": attempt + 1})
+                self.log.append({"site": site, "step": label, "ok": True, "attempt": attempt + 1,
+                                 "seconds": round(time.time() - started, 1)})
+                self.flush_log()
                 print(f"  ✓ {site}: {label}")
                 return result
             except NeedsHuman:
@@ -176,12 +210,17 @@ class Session:
                 except Exception:
                     pass
                 if attempt < retries:
-                    time.sleep(1.5 * (attempt + 1))
+                    closed = dismiss_overlays(page)      # something may be covering the control
+                    self.log.append({"site": site, "step": label, "ok": False, "attempt": attempt + 1,
+                                     "error": str(exc)[:200], "closed_overlays": closed})
+                    self.flush_log()
+                    time.sleep(1.0 * (attempt + 1))
                     continue
                 shot = self.shot(page, f"{site}-{label}-failed")
                 dump = self.dump_controls(page, f"{site}-{label}")
                 self.log.append({"site": site, "step": label, "ok": False, "error": str(exc)[:300],
                                  "screenshot": str(shot), "controls": str(dump)})
+                self.flush_log()
                 raise StepFailed(f"{site}: {label} failed: {str(exc)[:200]}\n"
                                  f"    screenshot: {shot}\n    controls:   {dump}") from exc
 
@@ -249,16 +288,68 @@ def put_text(page: Page, el: Locator, text: str) -> None:
 
 
 def paste_html(page: Page, el: Locator, html_doc: str, plain: str) -> None:
-    """Paste rich text the way a person does (clipboard + Ctrl+V), so editors keep links and headings."""
-    page.evaluate("""async ([h, t]) => { await navigator.clipboard.write([new ClipboardItem({
-        'text/html': new Blob([h], {type: 'text/html'}), 'text/plain': new Blob([t], {type: 'text/plain'})})]); }""",
-                  [html_doc, plain])
-    el.click()
-    page.keyboard.press("Control+V")
-    page.wait_for_timeout(800)
+    """Put rich text into an editor without needing window focus or the system clipboard.
+
+    1. a synthetic paste event (what the editor receives on Ctrl+V; ProseMirror/Draft handle it),
+    2. else insertHTML at the cursor, 3. else the real clipboard + Ctrl+V with a 6 s limit."""
     probe = re.sub(r"\s+", " ", plain.strip())[:40]
-    if probe and probe not in re.sub(r"\s+", " ", el.inner_text()):
+
+    def landed() -> bool:
+        return not probe or probe in re.sub(r"\s+", " ", el.inner_text())
+
+    el.click()
+    handled = el.evaluate("""(e, [h, t]) => { e.focus();
+        const dt = new DataTransfer(); dt.setData('text/html', h); dt.setData('text/plain', t);
+        const ev = new ClipboardEvent('paste', {clipboardData: dt, bubbles: true, cancelable: true});
+        e.dispatchEvent(ev); return ev.defaultPrevented; }""", [html_doc, plain])
+    page.wait_for_timeout(600)
+    if handled and landed():
+        return
+    if not landed():
+        el.evaluate("""(e, h) => { e.focus(); const r = document.createRange(); r.selectNodeContents(e);
+            r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+            document.execCommand('insertHTML', false, h); }""", html_doc)
+        page.wait_for_timeout(600)
+    if landed():
+        return
+    page.bring_to_front()
+    ok = page.evaluate("""async ([h, t]) => !navigator.clipboard ? false : Promise.race([
+        navigator.clipboard.write([new ClipboardItem({'text/html': new Blob([h], {type: 'text/html'}),
+                                                     'text/plain': new Blob([t], {type: 'text/plain'})})]).then(() => true),
+        new Promise(r => setTimeout(() => r(false), 6000))])""", [html_doc, plain])
+    if ok:
+        el.click()
+        page.keyboard.press("Control+V")
+        page.wait_for_timeout(800)
+    if not landed():
         raise StepFailed("pasted body not found in the editor")
+
+
+# Buttons that close a pop-up without agreeing to anything (cookie banners get "essential only").
+DISMISS = re.compile(r"^(not now|dismiss|got it|maybe later|no,? thanks|skip( for now)?|"
+                     r"only allow essential cookies|decline optional cookies|reject (all|optional)( cookies)?)$", re.I)
+
+
+def dismiss_overlays(page: Page) -> list[str]:
+    """Close pop-ups covering the page. Dialogs holding an editor (our composer) are never touched."""
+    closed = []
+    try:
+        for dlg in page.locator('[role="dialog"]:visible, [role="alertdialog"]:visible').all()[:5]:
+            if dlg.locator('[contenteditable="true"], textarea, input[type="text"]').count():
+                continue
+            btn = dlg.get_by_role("button", name=DISMISS)
+            if btn.count():
+                name = btn.first.inner_text(timeout=2000).strip()
+                btn.first.click(timeout=3000)
+                closed.append(name)
+        cookie = page.get_by_role("button", name=re.compile(
+            r"^(only allow essential cookies|decline optional cookies|reject (all|optional)( cookies)?)$", re.I))
+        if cookie.count() and cookie.first.is_visible():
+            closed.append(cookie.first.inner_text(timeout=2000).strip())
+            cookie.first.click(timeout=3000)
+    except Exception:
+        pass
+    return closed
 
 
 def pace(page: Page, ms: int = 700) -> None:
