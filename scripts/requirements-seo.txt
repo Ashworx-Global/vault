@@ -1,0 +1,2 @@
+fastembed>=0.4
+psycopg[binary]>=3.1
