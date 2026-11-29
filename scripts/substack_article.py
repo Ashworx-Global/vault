@@ -39,6 +39,9 @@ import tempfile
 from datetime import date
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import quote_blocks  # noqa: E402
+
 VAULT = Path(__file__).resolve().parent.parent
 SITE = "https://manofgod.online"
 PATREON = "https://www.patreon.com/c/ManOfGodSA"
@@ -128,18 +131,8 @@ class Reading:
         return "New Testament" if self.book_idx >= FIRST_NT and self.book_idx != 999 else "Old Testament"
 
     def clean_footnotes(self, text: str) -> str:
-        """Drop Logos cross-reference letters glued to words ("ropen" -> "open", "hit was" -> "it was"):
-        a word not in the passage whose tail, minus its first letter, is."""
-        if not self.passage_words:
-            return text
-
-        def fix(m):
-            w = m.group(0)
-            lo = w.lower()
-            if lo not in self.passage_words and lo[1:] in self.passage_words and len(lo) > 2:
-                return w[1:]
-            return w
-        return re.sub(r"\b[a-z][a-z’']+\b", fix, text)
+        """Drop Logos cross-reference letters glued to words (shared with the site and Patreon)."""
+        return quote_blocks.clean_letters(text)
 
     def blocks_html(self) -> str:
         """The author's highlighted verses as quotes and reflections as paragraphs/lists."""

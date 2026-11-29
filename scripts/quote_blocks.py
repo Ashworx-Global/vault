@@ -9,7 +9,10 @@ site build, the Patreon post and the Substack article so all three agree.
 from __future__ import annotations
 
 import re
+from functools import lru_cache
+from pathlib import Path
 
+VAULT = Path(__file__).resolve().parent.parent
 CITE = re.compile(r"\((?:[1-3]\s?)?[A-Z][a-z]+\.?\s\d+:\d+[^)]*\)\s*$")
 VERSE_NUM = re.compile(r"^\d+\s{2,}")       # "24       So then" -> "So then"
 
@@ -55,10 +58,36 @@ def segments(lines: list[str]) -> list[tuple[str, list[str]]]:
     return out
 
 
+@lru_cache(maxsize=1)
+def bible_words() -> frozenset[str]:
+    """Every word in the vault's Bible text (verse pages and [!bible] callouts in Daily notes)."""
+    words: set[str] = set()
+    for folder in ("Bible", "Daily"):
+        for f in (VAULT / folder).glob("*.md"):
+            for ln in f.read_text(encoding="utf-8", errors="ignore").splitlines():
+                if ln.startswith((">", "**")):       # callout lines and "**12** verse" lines
+                    words.update(w.lower() for w in re.findall(r"[A-Za-z’']+", ln))
+    return frozenset(words)
+
+
+def clean_letters(text: str) -> str:
+    """Drop Logos cross-reference letters glued to a word ("ropen" -> "open", "hall the idols"
+    -> "all the idols"): a lowercase word that never appears in the vault's Bible text,
+    while the same word without its first letter does."""
+    vocab = bible_words()
+    if not vocab:
+        return text
+
+    def fix(m):
+        w = m.group(0)
+        return w[1:] if len(w) > 2 and w not in vocab and w[1:] in vocab else w
+    return re.sub(r"\b[a-z][a-z’']+\b", fix, text)
+
+
 def quote_parts(lines: list[str]) -> tuple[str, str]:
-    """(verse text without verse numbers or citation, "Ga 3:24-26")."""
+    """(verse text without verse numbers, Logos letters or citation, "Ga 3:24-26")."""
     text = " ".join(VERSE_NUM.sub("", ln.strip()) for ln in lines)
-    text = " ".join(text.split())
+    text = clean_letters(" ".join(text.split()))
     m = CITE.search(text)
     if not m:
         return text, ""
