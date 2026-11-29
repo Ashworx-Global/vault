@@ -37,6 +37,9 @@ from email.utils import format_datetime
 from pathlib import Path
 from urllib.parse import quote, urlsplit
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import quote_blocks  # noqa: E402  (shared with patreon_post.py and substack_article.py)
+
 REPO = Path(__file__).resolve().parent.parent
 DAILY_DIR = REPO / "Daily"
 BIBLE_DIR = REPO / "Bible"
@@ -753,13 +756,19 @@ def render_blocks(body: str, linkmap: dict, base: str, books: set[str], daily_he
                 inner = "\n".join(buf)
                 out.append(f"<blockquote>{render_blocks(inner, linkmap, base, books, daily_headings)}</blockquote>")
             continue
-        # plain paragraph (collect wrapped lines)
+        # plain paragraph (collect wrapped lines); highlighted verses become their own quote
         buf = [line]
         i += 1
         while i < len(lines) and lines[i].strip() and not lines[i].strip().startswith(("#", ">", "-", "*", "```", "|")) and not re.match(r"^\d+[.)]\s", lines[i].strip()):
             buf.append(lines[i])
             i += 1
-        para(buf)
+        for kind, seg in quote_blocks.segments(buf):
+            if kind == "quote":
+                text, ref = quote_blocks.quote_parts(seg)
+                out.append(f'<blockquote class="scripture"><p><em>{render_inline(text, linkmap, base, books)}</em></p>'
+                           + (f'<p class="cite">— {esc(ref)}</p>' if ref else "") + "</blockquote>")
+            else:
+                para(seg)
     return "\n".join(out)
 
 
@@ -771,6 +780,8 @@ body{font-family:Inter,system-ui,sans-serif}
 .prose-custom p{line-height:1.75;margin-bottom:1rem;color:#44403c}
 .prose-custom a{color:#15803d;text-underline-offset:2px}
 .prose-custom a:hover{text-decoration:underline}
+.prose-custom blockquote.scripture p{margin-bottom:.25rem}
+.prose-custom blockquote .cite{font-style:normal;font-size:.875rem;color:#57534e;margin:0}
 .prose-custom blockquote{border-left:4px solid #4ade80;background:#f0fdf4;padding:.75rem 1.25rem;border-radius:0 .75rem .75rem 0;margin:1.25rem 0;font-style:italic;color:#3f3f46}
 details.bible{border:1px solid #bfdbfe;background:#eff6ff;border-radius:.75rem;margin:1rem 0;overflow:hidden}
 details.bible summary{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.8rem 1.1rem;font-weight:600;color:#1d4ed8;cursor:pointer;list-style:none}

@@ -28,6 +28,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import quote_blocks  # noqa: E402
+
 SITE = "https://manofgod.online"
 SKIP_FROM = "## Harvested verse pages"
 
@@ -71,6 +74,17 @@ def paragraphs(lines):
 
     Markdown section headings become H1s for the Patreon post.
     """
+    blocks = []
+    for kind, seg in quote_blocks.segments(lines):
+        if kind == "quote":                 # highlighted verse: its own italic paragraph
+            text, ref = quote_blocks.quote_parts(seg)
+            blocks.append(f"<p><em>{inline(text)}</em>" + (f" ({html.escape(ref)})" if ref else "") + "</p>")
+        else:
+            blocks.extend(_text_paragraphs(seg))
+    return blocks
+
+
+def _text_paragraphs(lines):
     blocks, cur = [], []
     for ln in lines + [""]:
         heading = re.fullmatch(r"#{1,6}\s+(.+)", ln.strip())
