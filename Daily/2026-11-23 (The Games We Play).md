@@ -5,6 +5,7 @@ tags:
   - justification-by-faith
   - temptation
   - peace
+patreon: https://www.patreon.com/ManOfGodSA/posts/games-we-play-176681946
 ---
 
 Today I pray peace is given in a world of chaos and uncertainty, AI and political upheaval, aggression and violence that seem to plague our world again. God is in control, even when it feels like all is lost. Having read the Bible this year, so many times people have created unpleasant circumstances for everyone by the things that they chase and want to control, and every time God has intervened and realigned His people to His will and brought them out.  
