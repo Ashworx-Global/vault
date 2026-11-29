@@ -7,7 +7,7 @@ import re
 from playwright.sync_api import Page
 
 from . import content
-from .core import (NeedsHuman, Session, StepFailed, Target, already_posted, confirm, exists, find,
+from .core import (NeedsHuman, PageClosed, Session, StepFailed, Target, already_posted, confirm, exists, find,
                    pace, paste_html, put_text, record)
 
 # --------------------------------------------------------------------------- X
@@ -176,17 +176,44 @@ class PatreonSite(Site):
         if not publish or not confirm(f"Publish to Patreon? audience: {audience} (preview: {shot})", yes):
             print("  · Patreon keeps unpublished posts as drafts; delete it there if you don't want it.")
             return None
-        s.step(page, "patreon", "click Publish", lambda: btn.click())
-
-        def landed():
-            page.wait_for_url(re.compile(r"patreon\.com/posts/[^/?]+-\d+"), timeout=45_000)
-            return page.url.split("?")[0]
-        url = s.step(page, "patreon", "confirm published", landed)
+        # Publish is clicked once, never retried: a retry after a slow or closed page risks a duplicate.
+        url = None
+        try:
+            s.step(page, "patreon", "click Publish", lambda: btn.click(), retries=0)
+            page.wait_for_url(POST_URL, timeout=45_000)
+            url = page.url.split("?")[0]
+            s.log.append({"site": "patreon", "step": "confirm published", "ok": True, "url": url})
+        except (PageClosed, StepFailed, Exception) as exc:  # noqa: B014
+            print(f"  · Publish didn't land on the post ({str(exc).splitlines()[0][:80]}); checking your posts list…")
+            url = self.find_published(s, post.title)
+            if not url:
+                raise StepFailed("patreon: Publish was clicked but the post isn't on your posts list. "
+                                 f"Check {PATREON_URL}/posts before trying again (no retry, to avoid a duplicate).")
+        s.flush_log()
+        print(f"  ✓ patreon: confirmed on posts list: {url}")
         content.save_patreon_url(post.note, url)
         print(f"  · saved patreon: {url} into {post.note.name}")
         return url
 
 
+    def find_published(self, s, title: str) -> str | None:
+        """The newest post on the creator's posts list, if it has this title."""
+        check = s.ctx.new_page()
+        try:
+            for _ in range(3):                     # the list can lag a few seconds behind Publish
+                check.goto(f"{PATREON_URL}/posts", wait_until="domcontentloaded")
+                pace(check, 5000)
+                links = check.eval_on_selector_all(
+                    "a[href*='/posts/']", "els => els.map(e => [e.innerText.trim(), e.href.split('?')[0]])")
+                posts = [(txt, href) for txt, href in links if POST_URL.search(href) and txt]
+                if posts and posts[0][0] == title:
+                    return posts[0][1]
+        finally:
+            check.close()
+        return None
+
+
+POST_URL = re.compile(r"patreon\.com/(?:[^/]+/)?posts/[^/?]+-\d+")
 SITES = {s.name: s for s in (PatreonSite(), FacebookSite(), XSite())}
 
 
@@ -207,3 +234,61 @@ def run_site(s: Session, site: Site, post: content.Post, publish: bool, yes: boo
             from .core import wait_for_human
             wait_for_human(page, str(exc), interactive)
     raise StepFailed(f"{site.name}: still blocked after 3 hand-offs")
+
+
+# --------------------------------------------------------------------------- Substack (articles)
+
+import os  # noqa: E402
+
+SUBSTACK_URL = os.environ.get("SUBSTACK_URL", "https://leeroyashworth.substack.com").rstrip("/")
+SS_TITLE = Target("Substack title", css=["textarea[placeholder='Title']", "textarea[placeholder*='title' i]",
+                                         "[data-testid='post-title'] textarea", "input[placeholder*='title' i]"])
+SS_SUBTITLE = Target("Substack subtitle", css=["textarea[placeholder*='subtitle' i]", "input[placeholder*='subtitle' i]"])
+SS_BODY = Target("Substack body", css=[".ProseMirror[contenteditable='true']", "[data-testid='editor'] [contenteditable='true']",
+                                       "div[role='textbox'][contenteditable='true']"])
+SS_CONTINUE = Target("Substack Continue", roles=[("button", r"^continue$"), ("button", r"^publish$")])
+SS_SEND = Target("Substack Send", roles=[("button", r"^(send to everyone now|publish now|send now)$")])
+
+
+class SubstackSite(Site):
+    name = "substack"
+
+    @property
+    def home(self) -> str:
+        if not SUBSTACK_URL:
+            raise StepFailed("set SUBSTACK_URL, e.g. export SUBSTACK_URL=https://yourname.substack.com")
+        return f"{SUBSTACK_URL}/publish/home"
+
+    def logged_in(self, page: Page) -> bool:
+        page.goto(self.home)
+        page.wait_for_timeout(2500)
+        return "/publish" in page.url and "sign-in" not in page.url and "signin" not in page.url
+
+    def draft(self, s: Session, page: Page, article: dict, publish: bool, yes: bool) -> str:
+        """Create the article as a Substack draft; publish only on request and after a yes."""
+        s.grant_clipboard(SUBSTACK_URL)
+        s.step(page, "substack", "open new post", lambda: page.goto(f"{SUBSTACK_URL}/publish/post?type=newsletter"))
+        title = s.step(page, "substack", "find title", lambda: find(page, SS_TITLE, 25))
+        s.step(page, "substack", "fill title", lambda: put_text(page, title, article["title"]))
+        if exists(page, SS_SUBTITLE, 3):
+            sub = find(page, SS_SUBTITLE)
+            s.step(page, "substack", "fill subtitle", lambda: put_text(page, sub, article["subtitle"]))
+        body = s.step(page, "substack", "find body", lambda: find(page, SS_BODY))
+        s.step(page, "substack", "paste article", lambda: paste_html(page, body, article["html"], article["plain"]))
+        pace(page, 4000)                           # let Substack autosave the draft
+        draft_url = page.url.split("?")[0]
+        shot = s.shot(page, "substack-draft")
+        print(f"  · draft saved: {draft_url}")
+        if not publish or not confirm(f"Send this article to subscribers now? (preview: {shot})", yes):
+            return draft_url
+        s.step(page, "substack", "click Continue", lambda: find(page, SS_CONTINUE).click())
+        pace(page, 2000)
+        send = s.step(page, "substack", "find Send", lambda: find(page, SS_SEND, 20))
+        if not confirm("Last check: send to everyone now?", yes):
+            return draft_url
+        s.step(page, "substack", "send", lambda: send.click())
+        pace(page, 4000)
+        return page.url.split("?")[0]
+
+
+SUBSTACK = SubstackSite()

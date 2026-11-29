@@ -51,3 +51,5 @@ yarn-error.log*
 .cache/
 .published-ui.json
 .autopost-runs/
+.substack-articles.json
+.substack/

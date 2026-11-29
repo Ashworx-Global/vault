@@ -17,6 +17,8 @@ core.PROFILE = TMP / "profile"
 core.RUNS = TMP / "runs"
 core.LEDGER = TMP / "ledger.json"
 
+import os  # noqa: E402
+os.environ["SUBSTACK_URL"] = "https://test.substack.com"
 from autopost import content, sites  # noqa: E402
 
 # Hostile touches: a load-time alert (X), a "Leave site?" prompt (Facebook), a notifications
@@ -57,8 +59,42 @@ document.addEventListener('DOMContentLoaded', () => {
 <button onclick="location.href='https://www.patreon.com/posts/counterfeit-gospels-123456'">Publish</button></div>"""
 
 
+# Second Patreon run: the editor opens in its own tab and Patreon closes that tab on Publish,
+# so the tool must confirm the post from the posts list instead of crashing or clicking again.
+PT_CREATOR_TAB = PT_CREATOR.replace("location.href='https://www.patreon.com/posts/new'",
+                                    "window.open('https://www.patreon.com/posts/new?tab=1')")
+PT_EDITOR_CLOSING = PT_EDITOR.replace(
+    "location.href='https://www.patreon.com/posts/counterfeit-gospels-123456'",
+    "window.PUBLISHED=(window.PUBLISHED||0)+1;fetch('/published-ping');setTimeout(()=>window.close(),100)")
+PT_POSTS = """<!doctype html><title>Posts</title>
+<a href="https://www.patreon.com/ManOfGodSA/posts/counterfeit-gospels-777">Counterfeit Gospels</a>
+<a href="https://www.patreon.com/ManOfGodSA/posts/older-111">An older post</a>"""
+MODE = {"closing": False, "pings": 0}
+
+
+SS_EDITOR = """<!doctype html><title>Substack editor</title>
+<script>document.addEventListener('DOMContentLoaded', () => {
+  history.replaceState(null, '', '/publish/post/987654');
+  const ed = document.querySelector('.ProseMirror');
+  ed.addEventListener('beforeinput', e => e.preventDefault());
+  ed.addEventListener('paste', e => { e.preventDefault();
+    ed.insertAdjacentHTML('beforeend', e.clipboardData.getData('text/html')); });
+});</script>
+<textarea placeholder="Title"></textarea><textarea placeholder="Add a subtitle…"></textarea>
+<div class="ProseMirror" contenteditable="true" style="min-height:50px"></div>"""
+
+
 def serve(route):
     url = route.request.url
+    if MODE["closing"] and "patreon.com" in url:
+        if "/published-ping" in url:
+            MODE["pings"] += 1
+            return route.fulfill(status=204, body="")
+        body = (PT_POSTS if url.rstrip("/").endswith("/posts") else
+                PT_EDITOR_CLOSING if "/posts/new" in url else PT_CREATOR_TAB)
+        return route.fulfill(status=200, content_type="text/html", body=body)
+    if "substack.com" in url:
+        return route.fulfill(status=200, content_type="text/html", body=SS_EDITOR)
     body = ("<!doctype html><title>Done</title>ok" if "/posts/counterfeit" in url else
             PT_EDITOR if "/posts/new" in url else PT_CREATOR if "patreon.com" in url else
             FB_PAGE if "facebook.com" in url else X_PAGE)
@@ -87,13 +123,37 @@ def main() -> int:
         print(f"x again   {again}")
         if not again.startswith("skipped"):
             failures.append("ledger")
+        MODE["closing"] = True
+        try:
+            res = sites.run_site(s, sites.SITES["patreon"], post, True, True, True, False)
+        except Exception as exc:
+            res = f"FAILED {exc}"
+        MODE["closing"] = False
+        print(f"patreon (editor tab closes on Publish) {res} | publish clicks: {MODE['pings']}")
+        if res != "posted https://www.patreon.com/ManOfGodSA/posts/counterfeit-gospels-777" or MODE["pings"] != 1:
+            failures.append("patreon-closing-tab")
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("sa", vault / "scripts/substack_article.py")
+        sa = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(sa)
+        notes = [sa.resolve(d) for d in ("2026-11-20", "2026-11-21", "2026-11-22")]
+        article = sa.build([sa.Note(n) for n in notes], "https://test.substack.com")
+        page = s.page()
+        draft = sites.SUBSTACK.draft(s, page, article, publish=False, yes=True)
+        body_text = page.locator(".ProseMirror").inner_text()
+        title_ok = page.locator("textarea").first.input_value() == article["title"]
+        print("substack  draft", draft, "| title ok:", title_ok,
+              "| sections:", [h for h in ("Old Testament", "New Testament", "Questions to sit with", "Keep going")
+                              if h in body_text])
+        if not (draft.endswith("/publish/post/987654") and title_ok and "Keep going" in body_text):
+            failures.append("substack")
         events = [e for e in s.log if e.get("event") == "js-dialog"]
         print("js dialogs handled:", [(e["type"], e["action"]) for e in events])
         closed = [c for e in s.log for c in e.get("closed_overlays", [])]
         print("overlays closed:", closed)
         if not any(e["type"] == "alert" for e in events) or "Not now" not in closed:
             failures.append("hostile-handling")
-    if "patreon: https://www.patreon.com/posts/counterfeit-gospels-123456" not in note.read_text():
+    if "patreon: https://www.patreon.com/ManOfGodSA/posts/counterfeit-gospels-777" not in note.read_text():
         failures.append("frontmatter")
     print("frontmatter patreon url:", "ok" if "frontmatter" not in failures else "MISSING")
     print("PASS" if not failures else f"FAIL: {failures}")

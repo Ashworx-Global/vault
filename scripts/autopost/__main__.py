@@ -19,7 +19,7 @@ import sys
 
 from . import content
 from .core import Session, StepFailed, NeedsHuman, wait_for_human
-from .sites import SITES, run_site
+from .sites import SITES, SUBSTACK, SUBSTACK_URL, run_site
 
 
 def cmd_login(args):
@@ -27,7 +27,10 @@ def cmd_login(args):
           "check behind other windows or your taskbar. Don't close it until this finishes.")
     with Session() as s:
         try:
-            for name, site in SITES.items():
+            login_sites = dict(SITES, **({"substack": SUBSTACK} if SUBSTACK_URL else {}))
+            if args.only:
+                login_sites = {n: login_sites[n] for n in args.only.split(",") if n in login_sites}
+            for name, site in login_sites.items():
                 url = site.home if name != "facebook" else "https://www.facebook.com/"
                 page = s.ctx.new_page()          # one tab per site; survives a closed tab
                 page.goto(url)
@@ -49,7 +52,7 @@ def cmd_login(args):
 def cmd_doctor_in(s: Session) -> bool:
     ok = True
     page = s.page()
-    for name, site in SITES.items():
+    for name, site in dict(SITES, **({"substack": SUBSTACK} if SUBSTACK_URL else {})).items():
         try:
             good = site.logged_in(page)
         except Exception as exc:
@@ -99,6 +102,39 @@ def cmd_post(args):
     return 1 if failed else 0
 
 
+def cmd_article(args):
+    """Every three readings: build the Substack article and save it as a draft (or publish on request)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("substack_article", content.VAULT / "scripts/substack_article.py")
+    sa = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(sa)
+    if args.notes:
+        paths = [sa.resolve(n) for n in args.notes]
+    else:
+        paths, why = sa.next_batch()
+        if not paths:
+            print(why)
+            return 0
+    article = sa.build([sa.Note(p) for p in paths], SUBSTACK_URL)
+    print(f"Article: {article['title']}\n  {article['subtitle']}")
+    if not SUBSTACK_URL:
+        sys.exit("Set SUBSTACK_URL first, e.g. export SUBSTACK_URL=https://yourname.substack.com")
+    with Session() as s:
+        page = s.page()
+        for _ in range(3):
+            try:
+                url = SUBSTACK.draft(s, page, article, publish=args.publish, yes=args.yes)
+                break
+            except NeedsHuman as exc:
+                wait_for_human(page, str(exc), sys.stdin.isatty())
+        else:
+            return 1
+        print(f"\nRun log and screenshots: {s.run_dir}")
+    sa.mark_done(article, url)
+    print(f"Substack: {url}")
+    return 0
+
+
 def cmd_inspect(args):
     with Session() as s:
         page = s.page()
@@ -111,7 +147,9 @@ def cmd_inspect(args):
 def main() -> int:
     ap = argparse.ArgumentParser(prog="autopost", description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("login").set_defaults(fn=cmd_login)
+    lg = sub.add_parser("login")
+    lg.add_argument("--only", help="comma list of sites, e.g. substack")
+    lg.set_defaults(fn=cmd_login)
     d = sub.add_parser("doctor")
     d.add_argument("--headless", action="store_true")
     d.set_defaults(fn=cmd_doctor)
@@ -125,6 +163,11 @@ def main() -> int:
     p.add_argument("--yes", action="store_true", help="publish without asking (unattended)")
     p.add_argument("--force", action="store_true", help="post again even if the ledger says it's done")
     p.set_defaults(fn=cmd_post)
+    a = sub.add_parser("article", help="three readings -> Substack draft")
+    a.add_argument("--notes", nargs="+", help="note dates (default: the next three un-used)")
+    a.add_argument("--publish", action="store_true", help="send to subscribers (asks first)")
+    a.add_argument("--yes", action="store_true", help="don't ask (unattended)")
+    a.set_defaults(fn=cmd_article)
     i = sub.add_parser("inspect")
     i.add_argument("url")
     i.set_defaults(fn=cmd_inspect)

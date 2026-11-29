@@ -33,6 +33,10 @@ LEDGER = VAULT / ".published-ui.json"
 VIEWPORT = {"width": 1366, "height": 900}
 
 
+class PageClosed(Exception):
+    """The tab went away mid-step (often the site closing its editor after a successful submit)."""
+
+
 class NeedsHuman(Exception):
     """A login, check or CAPTCHA that only the user may complete."""
 
@@ -176,6 +180,8 @@ class Session:
 
     def dump_controls(self, page: Page, label: str) -> Path:
         """Every visible button, link, textbox and their labels: the material for fixing a selector."""
+        if page.is_closed():
+            return Path("(page closed — no control dump)")
         data = page.evaluate("""() => [...document.querySelectorAll(
             'button,a,input,textarea,[role],[contenteditable="true"],[data-testid]')]
           .filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; })
@@ -209,6 +215,11 @@ class Session:
                     raise
                 except Exception:
                     pass
+                if page.is_closed():                    # the site closed the tab: retrying can't help
+                    self.log.append({"site": site, "step": label, "ok": False, "error": str(exc)[:300],
+                                     "page_closed": True})
+                    self.flush_log()
+                    raise PageClosed(f"{site}: {label}: the page closed ({str(exc)[:120]})") from exc
                 if attempt < retries:
                     closed = dismiss_overlays(page)      # something may be covering the control
                     self.log.append({"site": site, "step": label, "ok": False, "attempt": attempt + 1,
