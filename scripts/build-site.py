@@ -1234,6 +1234,9 @@ def main() -> int:
         # Don't repeat the note's own title as a topic (e.g. "Exclusivity: Exclusivity").
         topics = [t for t in topics if t.lower() != p["title"].lower()]
         topics = [t[:1].upper() + t[1:] for t in topics]
+        # Keep proper nouns capitalised inside a topic ("Heirs in Christ", not "Heirs in christ").
+        topics = [" ".join(TAG_KEEP_CASE.get(w.lower(), w) if i else w for i, w in enumerate(t.split()))
+                  for t in topics]
         # Title: the note's own title plus its first topic when it fits the ~60 character search-result limit.
         # The H1 and the source file are unchanged; the template uses a shorter site suffix for long titles.
         title_tag = p["title"]
