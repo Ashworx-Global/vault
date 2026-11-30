@@ -33,16 +33,16 @@ LEDGER = VAULT / ".published-ui.json"
 VIEWPORT = {"width": 1366, "height": 900}
 
 
-class PageClosed(Exception):
+class StepFailed(Exception):
+    pass
+
+
+class PageClosed(StepFailed):
     """The tab went away mid-step (often the site closing its editor after a successful submit)."""
 
 
 class NeedsHuman(Exception):
     """A login, check or CAPTCHA that only the user may complete."""
-
-
-class StepFailed(Exception):
-    pass
 
 
 # --------------------------------------------------------------------------- locators
