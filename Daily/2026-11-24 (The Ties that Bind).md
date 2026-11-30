@@ -5,6 +5,7 @@ tags:
   - spiritual-leadership
   - stand-firm
   - purity
+patreon: https://www.patreon.com/ManOfGodSA/posts/ties-that-bind-176786617
 ---
 
 ## 2 Kings 13:1–14:29
