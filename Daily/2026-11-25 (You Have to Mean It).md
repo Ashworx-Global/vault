@@ -5,6 +5,7 @@ tags:
   - wisdom
   - freedom-of-choice
   - fallen-world
+patreon: https://www.patreon.com/ManOfGodSA/posts/you-have-to-mean-176895951
 ---
 
 ## 2 Kings 15:1–17:5
