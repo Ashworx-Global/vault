@@ -60,7 +60,7 @@ Hebrews James 1_Peter 2_Peter 1_John 2_John 3_John Jude Revelation""".split()
 BOOK_INDEX = {b.replace("_", " ").lower(): i for i, b in enumerate(BOOK_ORDER)}
 FIRST_NT = BOOK_INDEX["matthew"]
 
-CITE = re.compile(r"\((?:[1-3]\s?)?[A-Z][a-z]+\.?\s\d+:\d+[^)]*\)\s*$")
+CITE = quote_blocks.CITE
 REF = re.compile(r"^((?:[1-3]\s)?[A-Z][a-z]+(?:\s(?:of\s)?[A-Z][a-z]+)?)\s+(\d+):(\d+)(?:\s*[–-]\s*(?:(\d+):)?(\d+))?")
 
 
@@ -153,7 +153,7 @@ class Reading:
                 text = self.clean_footnotes(" ".join(re.sub(r"^\d+\s{2,}", "", q.strip()) for q in quote))
                 cite = CITE.search(text)
                 body = text[:cite.start()].strip() if cite else text
-                ref = cite.group(0).strip(" ()") if cite else ""
+                ref = cite.group(0).strip(" ().,;") if cite else ""
                 out.append(f"<blockquote><p>{inline(body)}</p>"
                            + (f"<p>— {html.escape(ref)} (ESV)</p>" if ref else "") + "</blockquote>")
                 quote.clear()

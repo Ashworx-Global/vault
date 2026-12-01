@@ -13,7 +13,7 @@ from functools import lru_cache
 from pathlib import Path
 
 VAULT = Path(__file__).resolve().parent.parent
-CITE = re.compile(r"\((?:[1-3]\s?)?[A-Z][a-z]+\.?\s\d+:\d+[^)]*\)\s*$")
+CITE = re.compile(r"\((?:[1-3]\s?)?[A-Z][a-z]+\.?\s\d+:\d+[^)]*\)[.,;]?\s*$")   # "(Ga 3:24-26)" or "(Prov 8:1–3)."
 VERSE_NUM = re.compile(r"^\d+\s{2,}")       # "24       So then" -> "So then"
 
 
@@ -91,4 +91,4 @@ def quote_parts(lines: list[str]) -> tuple[str, str]:
     m = CITE.search(text)
     if not m:
         return text, ""
-    return text[:m.start()].strip(), m.group(0).strip(" ()")
+    return text[:m.start()].strip(), m.group(0).strip(" ().,;")
