@@ -598,6 +598,85 @@ def scripture_image_for(body: str) -> Path | None:
     return best[1] if best else None
 
 
+def _find_serif(bold: bool = True) -> str | None:
+    """A serif TTF for pin images (DejaVu Serif ships on ubuntu-latest); sans if none."""
+    for c in (("/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf"),
+              ("/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf" if bold else "/usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf"),
+              ("/usr/share/fonts/truetype/noto/NotoSerif-Bold.ttf" if bold else "/usr/share/fonts/truetype/noto/NotoSerif-Regular.ttf")):
+        if os.path.isfile(c):
+            return c
+    return _find_font(bold)
+
+
+def make_pin_image(out_path: Path, title: str, when: str, text: str, picture: Path | None) -> bool:
+    """A tall 1000x1500 Pinterest pin: the reading's scripture picture (or the logo) on top,
+    then the date, title and daily question / highlighted verse, then a manofgod.online bar."""
+    try:
+        from PIL import Image, ImageDraw, ImageFont, ImageOps
+    except ImportError:
+        return False
+    W, H, TOP = 1000, 1500, 640
+    gold, cream, ink = (200, 162, 74), (245, 240, 230), (28, 25, 23)
+    try:
+        pin = Image.new("RGB", (W, H), ink)
+        if picture and picture.is_file():
+            with Image.open(picture) as im:
+                pin.paste(ImageOps.fit(im.convert("RGB"), (W, TOP), Image.LANCZOS), (0, 0))
+        else:
+            icon = REPO / "logo" / "exports" / "icon-512.png"
+            if icon.is_file():
+                with Image.open(icon) as im:
+                    im = im.convert("RGBA").resize((380, 380), Image.LANCZOS)
+                    pin.paste(im, ((W - 380) // 2, (TOP - 380) // 2), im)
+        draw = ImageDraw.Draw(pin)
+        draw.rectangle([0, TOP, W, TOP + 8], fill=gold)
+        bold, regular = _find_serif(True), _find_serif(False)
+        sans = _find_font(True)
+        if not bold:
+            return False
+
+        def wrap(s: str, font, width: int, max_lines: int) -> list[str]:
+            lines, cur = [], ""
+            for w in s.split():
+                test = f"{cur} {w}".strip()
+                if draw.textlength(test, font=font) <= width:
+                    cur = test
+                else:
+                    lines.append(cur)
+                    cur = w
+            if cur:
+                lines.append(cur)
+            if len(lines) > max_lines:
+                lines = lines[:max_lines]
+                lines[-1] = lines[-1].rstrip(" ,.;:") + "…"
+            return [ln for ln in lines if ln]
+
+        y = TOP + 60
+        label_font = ImageFont.truetype(sans or bold, 30)
+        draw.text((70, y), f"DAILY READING · {when}".upper(), font=label_font, fill=gold)
+        y += 70
+        title_font = ImageFont.truetype(bold, 74)
+        for ln in wrap(title, title_font, W - 140, 3):
+            draw.text((70, y), ln, font=title_font, fill=cream)
+            y += 90
+        if text:
+            y += 30
+            body_font = ImageFont.truetype(regular or bold, 40)
+            room = max(2, (H - 150 - y) // 56)
+            for ln in wrap(text, body_font, W - 140, room):
+                draw.text((70, y), ln, font=body_font, fill=(214, 211, 209))
+                y += 56
+        draw.rectangle([0, H - 130, W, H], fill=gold)
+        foot_font = ImageFont.truetype(sans or bold, 40)
+        foot = "Read the full reading at manofgod.online"
+        draw.text(((W - draw.textlength(foot, font=foot_font)) // 2, H - 88), foot, font=foot_font, fill=ink)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        pin.save(out_path, "JPEG", quality=86, optimize=True, progressive=True)
+        return True
+    except Exception:
+        return False
+
+
 def make_og_image(out_path: Path, title: str, subtitle: str = "") -> bool:
     """Generate a 1200x630 branded share image with title + subtitle over social-og.png.
     Returns True on success. Falls back to the generic image if PIL is missing or fails."""
@@ -1360,6 +1439,15 @@ def main() -> int:
             shutil.copy2(pic, out / pic_rel)
             p["share_image"] = pic_rel
             og_image_url = f"{SITE_URL}{base}/{pic_rel}"
+        # Tall Pinterest pin (pinterest.xml): picture, title, then the daily question or highlighted verse.
+        pin_text = daily_question(p["body"])
+        if not pin_text:
+            quotes = [quote_blocks.quote_parts(seg) for kind, seg in quote_blocks.segments(p["body"].splitlines()) if kind == "quote"]
+            if quotes:
+                pin_text = f"“{quotes[0][0].strip('“”')}” — {quotes[0][1]}" if quotes[0][1] else quotes[0][0]
+        pin_rel = f"og/pin/{p['slug']}.jpg"
+        when = datetime.strptime(p["date"], "%Y-%m-%d").strftime("%-d %b %Y") if re.fullmatch(r"\d{4}-\d{2}-\d{2}", p.get("date", "")) else ""
+        p["pin_image"] = pin_rel if make_pin_image(out / pin_rel, p["title"], when, pin_text, pic) else None
         write_md(f"daily/{p['slug']}", p["title"], desc, p.get("date", ""), tags, p["body"])
         write(f"daily/{p['slug']}", title_tag, desc, body_html, article={"date": p.get("date", ""), "tags": tags},
               og_image=og_image_url)
@@ -1844,6 +1932,43 @@ def main() -> int:
                  + "\n".join(main_items) + "\n"
                  "</channel>\n</rss>\n")
     (out / "feed.xml").write_text(main_feed, encoding="utf-8")
+
+    # Pinterest feed: tall 1000x1500 pin images and links tagged utm_source=pinterest, so
+    # Pinterest's RSS auto-publish makes clickable pins and GoatCounter shows the visits.
+    pin_items = []
+    for p in daily:
+        if p.get("date", "") > today_iso or not p.get("pin_image"):
+            continue
+        if len(pin_items) >= 30:
+            break
+        url = f"{SITE_URL}{p['url']}"
+        link = utm(url, "social", "daily-reading", source="pinterest")
+        pin_path = out / p["pin_image"]
+        pin_url = f"{SITE_URL}{base}/{p['pin_image']}"
+        q = daily_question(p["body"])
+        desc = (f"{q} " if q else "") + _feed_desc(p["body"], 300)
+        tags = " ".join("#" + re.sub(r"[^a-z0-9]", "", t.lower()) for t in p["fm"].get("tags", [])[:5])
+        pin_items.append(
+            f"  <item>\n"
+            f"    <title>{xml_esc(p['title'])}</title>\n"
+            f"    <link>{xml_esc(link)}</link>\n"
+            f"    <guid isPermaLink=\"false\">{xml_esc(url)}#pin</guid>\n"
+            f"    <pubDate>{_rfc822(p['date'])}</pubDate>\n"
+            f"    <description>{xml_esc((desc + ' ' + tags).strip())}</description>\n"
+            f'    <enclosure url="{xml_esc(pin_url)}" type="image/jpeg" length="{pin_path.stat().st_size}"/>\n'
+            f'    <media:content url="{xml_esc(pin_url)}" medium="image" type="image/jpeg" width="1000" height="1500"/>\n'
+            f"  </item>")
+    pin_feed = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+                '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">\n'
+                "<channel>\n"
+                f"  <title>{xml_esc(SITE_NAME)} (Pinterest)</title>\n"
+                f"  <link>{SITE_URL}{base}/</link>\n"
+                f"  <description>{xml_esc(SITE_DESC)}</description>\n"
+                "  <language>en</language>\n"
+                f"  <lastBuildDate>{format_datetime(datetime.now(timezone.utc))}</lastBuildDate>\n"
+                f'  <atom:link href="{SITE_URL}{base}/pinterest.xml" rel="self" type="application/rss+xml"/>\n'
+                + "\n".join(pin_items) + "\n</channel>\n</rss>\n")
+    (out / "pinterest.xml").write_text(pin_feed, encoding="utf-8")
 
     # Blog feed
     if posts:
