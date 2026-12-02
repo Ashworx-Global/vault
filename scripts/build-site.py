@@ -68,6 +68,10 @@ PATREON_JOIN = f"{PATREON_URL}/membership"
 GOATCOUNTER_CODE = os.environ.get("GOATCOUNTER_CODE", "").strip()
 # Pinterest site claim (Pinterest > Settings > Claimed accounts); checked on the homepage.
 PINTEREST_VERIFY = "fda7a14f014e847297cb80316eb09c3b"
+# Search consoles: repository variables GOOGLE_SITE_VERIFICATION / BING_SITE_VERIFICATION hold the
+# "content" value from each site's HTML-tag verification method; empty = no tag.
+GOOGLE_SITE_VERIFICATION = os.environ.get("GOOGLE_SITE_VERIFICATION", "").strip()
+BING_SITE_VERIFICATION = os.environ.get("BING_SITE_VERIFICATION", "").strip()
 
 
 def utm(url: str, medium: str, campaign: str, source: str = "manofgod.online") -> str:
@@ -1269,6 +1273,10 @@ def main() -> int:
                 head.append(f'<link rel="alternate" type="text/markdown" href="{url}index.md">')
         if PINTEREST_VERIFY:
             head.append(f'<meta name="p:domain_verify" content="{PINTEREST_VERIFY}"/>')
+        if GOOGLE_SITE_VERIFICATION:
+            head.append(f'<meta name="google-site-verification" content="{esc(GOOGLE_SITE_VERIFICATION)}">')
+        if BING_SITE_VERIFICATION:
+            head.append(f'<meta name="msvalidate.01" content="{esc(BING_SITE_VERIFICATION)}">')
         if GOATCOUNTER_CODE:
             head.append(f'<script data-goatcounter="https://{GOATCOUNTER_CODE}.goatcounter.com/count" '
                         'async src="https://gc.zgo.at/count.js"></script>')

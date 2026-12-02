@@ -51,6 +51,8 @@ jobs:
         env:
           # Cookie-free analytics; set the repository variable to your GoatCounter code.
           GOATCOUNTER_CODE: ${{ vars.GOATCOUNTER_CODE || '' }}
+          GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION || '' }}
+          BING_SITE_VERIFICATION: ${{ vars.BING_SITE_VERIFICATION || '' }}
         run: python3 scripts/build-site.py --base= --out=site/dist
       - name: Publish to social platforms
         if: success()
