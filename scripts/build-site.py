@@ -1236,7 +1236,8 @@ def main() -> int:
         desc = clip_desc(desc)
         short = esc(desc)
         img = og_image or f"{SITE_URL}{base}/logos/social-og.png"
-        og_wh = image_size(out / img.removeprefix(f"{SITE_URL}{base}/")) if og_image and "/resources/scripture-images/" in og_image else (1200, 630)
+        og_file = out / img.removeprefix(f"{SITE_URL}{base}/").split("?")[0] if og_image else None
+        og_wh = image_size(og_file) if og_file and og_file.is_file() else (1200, 630)
         head = [f'<meta property="og:site_name" content="{esc(SITE_NAME)}">',
                 f'<meta property="og:type" content="{"article" if article else "website"}">',
                 f'<meta property="og:title" content="{esc(title)}">',
@@ -1713,7 +1714,8 @@ def main() -> int:
               f'<div class="my-4">{res_links(r)}</div>'
               f'<div class="prose-custom">{render_blocks(r["body"], linkmap, base, books)}</div>'
               f'<div class="mt-4">{"".join(f"<span class=tag>#{esc(t)}</span>" for t in r["tags"])}</div></div></div>',
-              article={"tags": r["tags"]})
+              article={"tags": r["tags"]},
+              og_image=f"{SITE_URL}{base}/resources/images/{quote(r['image'].name)}" if r["image"] else None)
 
     # ---- blog: Blog/*.md -> /blog/ (newest first) and /blog/<slug>/
     def card_post(p: dict) -> str:

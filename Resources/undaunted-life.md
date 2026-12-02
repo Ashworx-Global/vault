@@ -2,6 +2,7 @@
 title: Undaunted Life
 type: podcast
 by: Kyle Thompson
+image: images/undaunted-life.jpg
 links:
   - Website: https://www.undaunted.life/
   - Podcast: https://www.undaunted.life/podcast/

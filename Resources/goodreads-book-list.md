@@ -1,6 +1,7 @@
 ---
 title: Our Goodreads Book List
 type: book
+image: images/goodreads-book-list.png
 links:
   - Goodreads: https://www.goodreads.com/review/list/9389195?ref=nav_mybooks
 tags: [books, reading]
