@@ -530,6 +530,33 @@ def image_size(path: Path) -> tuple[int, int]:
         return (1200, 630)
 
 
+def _img_key(name: str) -> str:
+    """Compare image names without colons: on disk "1 John 5:4" uses a private-use colon
+    (U+F022 from a Mac share) while git tracks it as "1 John 54"."""
+    return re.sub(r"[\uf000-\uf0ff:]", "", name).lower()
+
+
+def image_added_dates() -> dict[str, int]:
+    """{file name: unix time it was (last) added to Resources/Scripture-Images in git}.
+    Needs git history (the deploy checks out with fetch-depth 0); empty when unavailable."""
+    import subprocess
+    rel = SCRIPTURE_IMG_DIR.relative_to(REPO).as_posix()
+    try:
+        log = subprocess.run(["git", "-C", str(REPO), "-c", "core.quotepath=off", "log", "--diff-filter=A", "--format=%x00%ct",
+                              "--name-only", "--", rel], capture_output=True, text=True, check=True).stdout
+    except Exception:
+        return {}
+    dates: dict[str, int] = {}
+    for chunk in log.split("\0")[1:]:
+        lines = [ln for ln in chunk.splitlines() if ln.strip()]
+        if not lines:
+            continue
+        when = int(lines[0])
+        for name in lines[1:]:
+            dates.setdefault(_img_key(Path(name).name), when)   # log is newest first: keep the latest add
+    return dates
+
+
 def scripture_image_for(body: str) -> Path | None:
     """The Resources/Scripture-Images picture for a Daily note, or None.
 
@@ -1553,7 +1580,10 @@ def main() -> int:
     # Scripture images: Resources/Scripture-Images/*.png|jpg, shown as a lightbox gallery
     scripture_imgs = []
     if SCRIPTURE_IMG_DIR.exists():
-        for img in sorted(p for p in SCRIPTURE_IMG_DIR.iterdir() if not p.name.startswith(".") and p.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp")):
+        added = image_added_dates()
+        imgs = [p for p in SCRIPTURE_IMG_DIR.iterdir() if not p.name.startswith(".") and p.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp")]
+        # Newest first: by the date each image was first committed (not yet committed = newest), then A-Z.
+        for img in sorted(imgs, key=lambda p: (-added.get(_img_key(p.name), 2**62), p.name.lower())):
             fname = slugify(img.stem) + img.suffix.lower()
             si_out = out / "resources" / "scripture-images"
             si_out.mkdir(parents=True, exist_ok=True)

@@ -31,6 +31,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          # History (without old file contents) so the Scripture Images gallery can sort newest first.
+          fetch-depth: 0
+          filter: blob:none
       - name: Setup Python
         uses: actions/setup-python@v7
         with:
