@@ -5,6 +5,7 @@ tags:
   - fear-of-the-lord
   - gratitude
   - wisdom
+patreon: https://www.patreon.com/ManOfGodSA/posts/moment-to-176993825
 ---
 
 ## 2 Kings 17:6–18:12
