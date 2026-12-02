@@ -143,6 +143,11 @@ class PatreonSite(Site):
         before = set(s.ctx.pages)
         s.step(page, "patreon", "click Create", lambda: find(page, PT_CREATE).click())
         pace(page, 1500)
+        if not exists(page, PT_POST_TYPE, 6) and not exists(page, PT_TITLE, 1) and len(s.ctx.pages) == len(before):
+            # Clicked before the page was ready: the menu never opened. Create only opens a menu, so retry once.
+            pace(page, 2000)
+            s.step(page, "patreon", "click Create again", lambda: find(page, PT_CREATE).click())
+            pace(page, 1500)
         if exists(page, PT_POST_TYPE, 4):
             s.step(page, "patreon", "choose Post", lambda: find(page, PT_POST_TYPE).click())
         pace(page, 2500)
