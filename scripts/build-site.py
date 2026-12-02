@@ -66,6 +66,8 @@ PATREON_JOIN = f"{PATREON_URL}/membership"
 # GoatCounter (cookie-free analytics, no consent banner). Set the repository variable
 # GOATCOUNTER_CODE (the "code" in https://<code>.goatcounter.com); empty = no analytics.
 GOATCOUNTER_CODE = os.environ.get("GOATCOUNTER_CODE", "").strip()
+# Pinterest site claim (Pinterest > Settings > Claimed accounts); checked on the homepage.
+PINTEREST_VERIFY = "fda7a14f014e847297cb80316eb09c3b"
 
 
 def utm(url: str, medium: str, campaign: str, source: str = "manofgod.online") -> str:
@@ -1097,6 +1099,8 @@ def main() -> int:
             head.append(f'<link rel="describedby" href="{SITE_URL}{base}/llms.txt">')
             if rel and (out / rel / "index.md").exists():
                 head.append(f'<link rel="alternate" type="text/markdown" href="{url}index.md">')
+        if PINTEREST_VERIFY:
+            head.append(f'<meta name="p:domain_verify" content="{PINTEREST_VERIFY}"/>')
         if GOATCOUNTER_CODE:
             head.append(f'<script data-goatcounter="https://{GOATCOUNTER_CODE}.goatcounter.com/count" '
                         'async src="https://gc.zgo.at/count.js"></script>')
