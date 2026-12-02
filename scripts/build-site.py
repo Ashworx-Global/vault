@@ -636,6 +636,7 @@ def render_inline(text: str, linkmap: dict, base: str, books: set[str]) -> str:
 
     text = LINK_RE.sub(_link, text)
     text = BOLD_RE.sub(lambda m: f"<strong>{m.group(1)}</strong>", text)
+    text = re.sub(r"==(?=\S)(.+?)(?<=\S)==", r"<mark>\1</mark>", text)   # Obsidian ==highlight==
 
     def _it(m: re.Match) -> str:
         inner = m.group(1) if m.group(1) is not None else m.group(2)
@@ -780,6 +781,7 @@ body{font-family:Inter,system-ui,sans-serif}
 .prose-custom p{line-height:1.75;margin-bottom:1rem;color:#44403c}
 .prose-custom a{color:#15803d;text-underline-offset:2px}
 .prose-custom a:hover{text-decoration:underline}
+.prose-custom mark{background:#fef08a;color:inherit;padding:0 .15em;border-radius:.2em}
 .prose-custom blockquote.scripture p{margin-bottom:.25rem}
 .prose-custom blockquote .cite{font-style:normal;font-size:.875rem;color:#57534e;margin:0}
 .prose-custom blockquote{border-left:4px solid #4ade80;background:#f0fdf4;padding:.75rem 1.25rem;border-radius:0 .75rem .75rem 0;margin:1.25rem 0;font-style:italic;color:#3f3f46}
@@ -1242,10 +1244,12 @@ def main() -> int:
         title_tag = p["title"]
         if topics and len(p["title"]) + len(topics[0]) + 2 <= 33:
             title_tag = f"{p['title']}: {topics[0]}"
-        desc = (f"Daily Bible reading for {p.get('date', '')}: {p['title']}. Reflections on {', '.join(topics[:3])} and links to cited verse pages." if topics
+        listed = topics[:3]
+        listed = ", ".join(listed[:-1]) + " and " + listed[-1] if len(listed) > 1 else "".join(listed)
+        desc = (f"Daily Bible reading for {p.get('date', '')}: {p['title']}. Reflections on {listed}, with links to the verse pages." if topics
                 else f"Daily Bible reading for {p.get('date', '')}: {p['title']}. Scripture reflections, encouragement, and links to cited verse pages.")
-        if len(desc) > 160 and desc.endswith(" and links to cited verse pages."):
-            desc = desc.removesuffix(" and links to cited verse pages.") + "."
+        if len(desc) > 160 and desc.endswith(", with links to the verse pages."):
+            desc = desc.removesuffix(", with links to the verse pages.") + "."
         # Generate a unique 1200x630 share image for this reading (title + verse ref over branded bg)
         og_image_url = f"{SITE_URL}{base}/logos/social-og.png"  # fallback
         m_ref = re.search(r">\s*\[!bible\][+-]?\s*\[([^\]]+?)\s+-\s+[^\]]+\]", p["body"])

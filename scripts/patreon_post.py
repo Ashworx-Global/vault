@@ -66,6 +66,7 @@ def inline(line: str) -> str:
     out.append(html.escape(line[pos:]))
     text = "".join(out)
     text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
+    text = re.sub(r"==(?=\S)(.+?)(?<=\S)==", r"<mark>\1</mark>", text)   # Obsidian ==highlight==
     return re.sub(r"(?<![\w*])_(.+?)_(?![\w*])", r"<em>\1</em>", text)
 
 
