@@ -510,6 +510,67 @@ def _find_font(bold: bool = True) -> str | None:
     return None
 
 
+def _abbrev_of(abbr: str, book: str) -> bool:
+    """'Eph' ~ 'Ephesians', '2 Ki' ~ '2 Kings', 'Mk' ~ 'Mark': same number, same first letter, letters in order."""
+    an, bn = re.match(r"(\d?)\s*(.*)", abbr.strip()).groups(), re.match(r"(\d?)\s*(.*)", book.strip()).groups()
+    a, w = an[1].lower().rstrip("."), bn[1].lower()
+    if an[0] != bn[0] or not a or not w or a[0] != w[0]:
+        return False
+    it = iter(w)
+    return all(c in it for c in a)
+
+
+def image_size(path: Path) -> tuple[int, int]:
+    """(width, height) of an image; the 1200x630 share-card size if PIL can't read it."""
+    try:
+        from PIL import Image
+        with Image.open(path) as im:
+            return im.size
+    except Exception:
+        return (1200, 630)
+
+
+def scripture_image_for(body: str) -> Path | None:
+    """The Resources/Scripture-Images picture for a Daily note, or None.
+
+    Images are named "<Book> <chapter><verse> [widescreen].png" ("Ephesians 17" = Eph 1:7,
+    "2 Kings 1718" = 2 Ki 17:18). An image counts when its verse falls inside one of the
+    note's readings; one inside a highlighted quote ("(Eph 1:7-9)") wins, then reading order.
+    """
+    if not SCRIPTURE_IMG_DIR.exists():
+        return None
+    readings = []   # (book, (c1, v1), (c2, v2))
+    for m in re.finditer(r">\s*\[!bible\][+-]?\s*\[((?:[1-3]\s)?[A-Za-z ]+?)\s+(\d+):(\d+)(?:[-–](?:(\d+):)?(\d+))?", body):
+        book, c1, v1, c2, v2 = m.group(1).strip(), int(m.group(2)), int(m.group(3)), m.group(4), m.group(5)
+        end = (int(c2) if c2 else c1, int(v2) if v2 else int(v1))
+        readings.append((book, (c1, v1), end))
+    if not readings:
+        return None
+    cites = []      # (abbr, chapter, v_from, v_to)
+    for m in re.finditer(r"\(((?:[1-3]\s?)?[A-Z][a-z]+)\.?\s(\d+):(\d+)(?:[-–](\d+))?\)", body):
+        cites.append((m.group(1), int(m.group(2)), int(m.group(3)), int(m.group(4) or m.group(3))))
+    best = None
+    for img in SCRIPTURE_IMG_DIR.iterdir():
+        if img.suffix.lower() not in (".png", ".jpg", ".jpeg", ".webp") or img.name.startswith("."):
+            continue
+        m = re.match(r"((?:[1-3]\s)?[A-Za-z ]+?)\s+(\d{2,})\b", img.stem)
+        if not m:
+            continue
+        name, digits = m.group(1).strip(), m.group(2)
+        for order, (book, start, end) in enumerate(readings):
+            if not (book.lower().startswith(name.lower()) or name.lower().startswith(book.lower())):
+                continue
+            for cut in range(1, len(digits)):
+                cv = (int(digits[:cut]), int(digits[cut:]))
+                if digits[cut] == "0" or cv[1] > 176 or not (start <= cv <= end):   # no chapter has more than 176 verses
+                    continue
+                quoted = any(_abbrev_of(a, book) and ch == cv[0] and lo <= cv[1] <= hi for a, ch, lo, hi in cites)
+                key = (0 if quoted else 1, order, cv)
+                if best is None or key < best[0]:
+                    best = (key, img)
+    return best[1] if best else None
+
+
 def make_og_image(out_path: Path, title: str, subtitle: str = "") -> bool:
     """Generate a 1200x630 branded share image with title + subtitle over social-og.png.
     Returns True on success. Falls back to the generic image if PIL is missing or fails."""
@@ -1065,13 +1126,14 @@ def main() -> int:
         desc = clip_desc(desc)
         short = esc(desc)
         img = og_image or f"{SITE_URL}{base}/logos/social-og.png"
+        og_wh = image_size(out / img.removeprefix(f"{SITE_URL}{base}/")) if og_image and "/resources/scripture-images/" in og_image else (1200, 630)
         head = [f'<meta property="og:site_name" content="{esc(SITE_NAME)}">',
                 f'<meta property="og:type" content="{"article" if article else "website"}">',
                 f'<meta property="og:title" content="{esc(title)}">',
                 f'<meta property="og:description" content="{short}">',
                 f'<meta property="og:image" content="{img}">',
-                f'<meta property="og:image:width" content="1200">',
-                f'<meta property="og:image:height" content="630">',
+                f'<meta property="og:image:width" content="{og_wh[0]}">',
+                f'<meta property="og:image:height" content="{og_wh[1]}">',
                 '<meta name="twitter:card" content="summary_large_image">',
                 f'<meta name="twitter:title" content="{esc(title)}">',
                 f'<meta name="twitter:description" content="{short}">',
@@ -1262,6 +1324,15 @@ def main() -> int:
         og_path = out / og_rel
         if make_og_image(og_path, p["title"], verse_ref):
             og_image_url = f"{SITE_URL}{base}/{og_rel}"
+        # Prefer the reading's own scripture picture (the one posted to Patreon) for shares and the feed.
+        pic = scripture_image_for(p["body"])
+        p["share_image"] = None
+        if pic:
+            pic_rel = f"resources/scripture-images/{slugify(pic.stem)}{pic.suffix.lower()}"
+            (out / pic_rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(pic, out / pic_rel)
+            p["share_image"] = pic_rel
+            og_image_url = f"{SITE_URL}{base}/{pic_rel}"
         write_md(f"daily/{p['slug']}", p["title"], desc, p.get("date", ""), tags, p["body"])
         write(f"daily/{p['slug']}", title_tag, desc, body_html, article={"date": p.get("date", ""), "tags": tags},
               og_image=og_image_url)
@@ -1709,7 +1780,7 @@ def main() -> int:
         url = f"{SITE_URL}{p['url']}"
         cats = "".join(f"<category>{xml_esc(t)}</category>" for t in p["fm"].get("tags", []))
         # Image enclosure for Zapier/Buffer: use the unique OG image if it exists
-        og_rel = f"og/daily/{p['slug']}.png"
+        og_rel = p.get("share_image") or f"og/daily/{p['slug']}.png"
         og_path = out / og_rel
         if og_path.is_file():
             img_url = f"{SITE_URL}{base}/{og_rel}"
@@ -1717,8 +1788,10 @@ def main() -> int:
         else:
             img_url = f"{SITE_URL}{base}/logos/social-og.png"
             img_size = (REPO / "logo" / "exports" / "social-og.png").stat().st_size if (REPO / "logo" / "exports" / "social-og.png").is_file() else 0
-        media = (f'    <enclosure url="{xml_esc(img_url)}" type="image/png" length="{img_size}"/>\n'
-                 f'    <media:content url="{xml_esc(img_url)}" medium="image" type="image/png" width="1200" height="630"/>\n')
+        w, h = image_size(og_path) if og_path.is_file() else (1200, 630)
+        mime = "image/jpeg" if img_url.lower().endswith((".jpg", ".jpeg")) else "image/webp" if img_url.lower().endswith(".webp") else "image/png"
+        media = (f'    <enclosure url="{xml_esc(img_url)}" type="{mime}" length="{img_size}"/>\n'
+                 f'    <media:content url="{xml_esc(img_url)}" medium="image" type="{mime}" width="{w}" height="{h}"/>\n')
         main_items.append(
             f"  <item>\n"
             f"    <title>{xml_esc(p['title'])}</title>\n"
