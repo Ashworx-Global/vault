@@ -112,7 +112,7 @@ body { background: var(--color-ink); color: #e7e5e4; font-family: Inter, system-
 .btn { display: inline-block; border-radius: .375rem; background: var(--color-gold); padding: .625rem 1.25rem; text-align: center; font-weight: 600; color: var(--color-ink); transition: background .2s; }
 .btn:hover { background: var(--color-gold-dark); }
 .btn:disabled { opacity: .5; }
-.btn-sm { border-radius: .375rem; border: 1px solid var(--color-gold); background: transparent; padding: .375rem .75rem; font-size: .875rem; color: var(--color-gold); transition: all .2s; }
+.btn-sm { display: inline-block; line-height: 1.25; border-radius: .375rem; border: 1px solid var(--color-gold); background: transparent; padding: .375rem .75rem; font-size: .875rem; color: var(--color-gold); transition: all .2s; }
 .btn-sm:hover { background: var(--color-gold); color: var(--color-ink); }
 .input { width: 100%; border-radius: .375rem; border: 1px solid #3f3f46; background: var(--color-panel); padding: .5rem .75rem; color: #fafafa; }
 .input:focus { border-color: var(--color-gold); outline: none; }
@@ -1658,7 +1658,7 @@ def main() -> int:
                 f'<p class="text-xs uppercase tracking-wide" style="color: var(--color-gold);">{esc(RESOURCE_TYPES[r["type"]])}</p>'
                 f'<h3 class="font-display text-xl font-bold"><a class="hover:text-gold transition" href="{base}/resources/{r["slug"]}/">{esc(r["title"])}</a></h3>{by}'
                 f'<p class="text-sm mt-2 flex-1" style="color: #a8a29e;">{blurb_text(r["body"], 160)}</p>'
-                f'<div class="mt-3">{res_links(r)}</div></article>')
+                f'<div class="mt-3 flex flex-wrap gap-2">{res_links(r)}</div></article>')
 
     if resources:
         used = [t for t in RESOURCE_TYPES if any(r["type"] == t for r in resources)]
@@ -1711,7 +1711,7 @@ def main() -> int:
               f'<p class="text-sm"><a class="text-gold hover:underline" href="{base}/resources/">Resources</a> / {esc(RESOURCE_TYPES[r["type"]])}</p>'
               f'<div class="grid gap-8 md:grid-cols-3 mt-3"><div>{res_image(r, "w-full rounded bg-panel")}</div>'
               f'<div class="md:col-span-2"><h1 class="font-display text-3xl md:text-4xl font-black mb-1">{esc(r["title"])}</h1>{by}'
-              f'<div class="my-4">{res_links(r)}</div>'
+              f'<div class="my-4 flex flex-wrap gap-2">{res_links(r)}</div>'
               f'<div class="prose-custom">{render_blocks(r["body"], linkmap, base, books)}</div>'
               f'<div class="mt-4">{"".join(f"<span class=tag>#{esc(t)}</span>" for t in r["tags"])}</div></div></div>',
               article={"tags": r["tags"]},
