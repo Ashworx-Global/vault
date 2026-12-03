@@ -320,3 +320,16 @@ site-growth agent writes here after each research pass.
 - **Existing advisories (SEO):** `/blog/health-monitor-own-your-data/` still has two H1s; all six scoped pages retain an empty-src lightbox placeholder. 76 image files exceed 500 KB; the scoped reading's `resources/scripture-images/galatians-220-widescreen.png` is 2,582,277 bytes; largest remains `resources/scripture-images/philippians-413-widescreen.png` at 12,793,827 bytes. Tailwind CDN JavaScript and Google Fonts stylesheet remain external performance dependencies. No assets or author writing changed.
 - **Research (SEO, reused 2026-11-26 findings):** https://developers.google.com/search/docs/appearance/snippet — unique, human-readable programmatic descriptions; adopted the concise complete-sentence template adjustment. https://developers.google.com/search/docs/appearance/title-link — distinct descriptive titles, no fixed character limit; retained existing titles. https://developers.google.com/search/docs/appearance/google-images and https://web.dev/articles/browser-level-image-lazy-loading — retained alt/loading checks; compression remains an author decision. No new research or checker rule adopted.
 - **Cleanup (SEO):** generated `site/` removed as required; parent must rebuild for further review.
+
+## 2026-12-03 — ai-discovery review (When Hezekiah Gave Away the Farm)
+
+- **Health:** built 456 pages (66 daily, 390 verse); `check_site_ai.py` passed 1253 pages / 69 llms.txt content URLs.
+- **Per-page:** `/daily/2026-11-27-when-hezekiah-gave-away-the-farm/` has `index.md`, the markdown alternate link and an llms.txt entry pointing at the copy; `og:image` is the scripture image `ephesians-210-widescreen.png`. Its five verse pages have canonical links and JSON-LD.
+- **Skill fix:** the "not built yet" list still said every page uses the logo; corrected to say daily pages get the scripture image and pin, resource pages their cover, other pages the logo.
+
+## 2026-12-03 — SEO scoped review (When Hezekiah Gave Away the Farm)
+
+- **Health (SEO):** reviewed the existing build in `site/dist` (1254 HTML files); no rebuild, so the checker was not re-run here (the ai-discovery entry above records it passing).
+- **Per-page (SEO), all pass:** `/daily/2026-11-27-when-hezekiah-gave-away-the-farm/` (title/desc 60/150), `/bible/2-kings-18-v-13-37/` (58/147), `/bible/2-kings-19-v-1-37/` (57/139), `/bible/ephesians-2-v-1-22/` (58/145), `/bible/ephesians-3-v-1-21/` (58/152), `/bible/proverbs-8-v-19-26/` (58/142). Each has a globally unique title and description (0 duplicates site-wide), one topic-matching H1, a self HTTPS canonical, non-empty alt on every `<img>` (logo `loading="eager"`), 0 broken internal links (25–33 per page) and a sitemap entry.
+- **Existing advisory (SEO):** the empty-src lightbox placeholder (alt "Enlarged view") remains on every page.
+- **Research (SEO):** reused the 2026-11-26 title-link, snippet and image findings; nothing new adopted. No build or checker change; no author content touched. `site/` left for the parent to remove.

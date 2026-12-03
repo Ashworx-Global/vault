@@ -89,7 +89,10 @@ Then remove `site/` (it is git-ignored and never pushed).
 
 ## Ideas that are not built yet (ask before doing)
 
-- Per-page social preview images (currently every page uses the logo).
+- Per-page social preview images for verse and blog pages. (Built for daily pages: the
+  day's scripture image from `Resources/Scripture-Images/` is `og:image`, the RSS enclosure,
+  and a tall 1000x1500 pin at `og/pin/<slug>.jpg` listed in `pinterest.xml`. Resource pages
+  use their `image:` cover. Other pages still use the logo.)
 - Product structured data once the shop opens.
 - Submitting the sitemap to Google Search Console and Bing Webmaster Tools (a manual step
   for the site owner; Bing's index feeds several AI search tools).
