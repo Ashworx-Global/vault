@@ -58,10 +58,15 @@ SITE_DESC = ("Free daily Bible reading notes, verse pages and resources for men 
              "grow closer to God through His Word.")
 SITE_SOCIAL = ["https://www.patreon.com/c/ManOfGodSA",
                "https://www.facebook.com/profile.php?id=61596013522180",
+               "https://za.pinterest.com/manofgodsa/",
                "https://github.com/Ashworx-Global/vault"]
 # Patreon is the reader list: free members get every post by email, so "join free" is the
 # main call to action. Every outbound link carries UTM tags so analytics can tell what converts.
 PATREON_URL = "https://www.patreon.com/c/ManOfGodSA"
+FACEBOOK_URL = "https://www.facebook.com/profile.php?id=61596013522180"
+PINTEREST_URL = "https://za.pinterest.com/manofgodsa/"
+# Ashworx publishes the site; linking both ways passes visitors and search credit between them.
+ASHWORX_URL = "https://www.ashworx.co.za/"
 PATREON_JOIN = f"{PATREON_URL}/membership"
 # GoatCounter (cookie-free analytics, no consent banner). Set the repository variable
 # GOATCOUNTER_CODE (the "code" in https://<code>.goatcounter.com); empty = no analytics.
@@ -219,7 +224,7 @@ BASE_TMPL = """<!DOCTYPE html>
 <div class="max-w-6xl mx-auto px-4 py-8 grid gap-6 md:grid-cols-3 text-sm" style="color: #a8a29e;">
 <div><h3 class="font-display text-gold mb-2">Man of God Daily Readings</h3><p>Bible readings and personal reflections to help men grow closer to God. Read the passages for yourself: Scripture is the authority, and these reflections are personal thoughts.</p><p class="mt-3"><a href="@@BASE@@/accept-jesus/">Explore faith in Jesus →</a></p></div>
 <div><h3 class="font-display text-gold mb-2">Browse</h3><p><a class="hover:text-gold" href="@@BASE@@/about/">About</a> · <a class="hover:text-gold" href="@@BASE@@/daily/">Daily notes</a> · <a class="hover:text-gold" href="@@BASE@@/blog/">Blog</a> · <a class="hover:text-gold" href="@@BASE@@/bible/">Verse pages</a> · <a class="hover:text-gold" href="@@BASE@@/books/">Books</a> · <a class="hover:text-gold" href="@@BASE@@/tags/">Topics</a> · <a class="hover:text-gold" href="@@BASE@@/art/">Art</a> · <a class="hover:text-gold" href="@@BASE@@/resources/">Resources</a> · <a class="hover:text-gold" href="@@BASE@@/graph/">Graph</a></p></div>
-<div><h3 class="font-display text-gold mb-2">Follow &amp; support</h3><p><a class="hover:text-gold" href="https://www.patreon.com/c/ManOfGodSA?utm_source=manofgod.online&amp;utm_medium=site&amp;utm_campaign=footer" target="_blank" rel="noopener">Patreon</a> · <a class="hover:text-gold" href="https://www.facebook.com/profile.php?id=61596013522180" target="_blank" rel="noopener">Facebook</a> · <a class="hover:text-gold" href="/feed.xml">RSS</a></p><p class="mt-2"><a class="hover:text-gold" href="https://github.com/Ashworx-Global/vault" target="_blank" rel="noopener">Source on GitHub</a> · <a class="hover:text-gold" href="@@BASE@@/llms.txt">AI guide (llms.txt)</a></p></div>
+<div><h3 class="font-display text-gold mb-2">Follow &amp; support</h3><p><a class="hover:text-gold" href="https://www.patreon.com/c/ManOfGodSA?utm_source=manofgod.online&amp;utm_medium=site&amp;utm_campaign=footer" target="_blank" rel="noopener">Patreon</a> · <a class="hover:text-gold" href="https://www.facebook.com/profile.php?id=61596013522180&amp;utm_source=manofgod.online&amp;utm_medium=site&amp;utm_campaign=footer" target="_blank" rel="noopener">Facebook</a> · <a class="hover:text-gold" href="https://za.pinterest.com/manofgodsa/?utm_source=manofgod.online&amp;utm_medium=site&amp;utm_campaign=footer" target="_blank" rel="noopener">Pinterest</a> · <a class="hover:text-gold" href="/feed.xml">RSS</a></p><p class="mt-2"><a class="hover:text-gold" href="https://github.com/Ashworx-Global/vault" target="_blank" rel="noopener">Source on GitHub</a> · <a class="hover:text-gold" href="@@BASE@@/llms.txt">AI guide (llms.txt)</a></p><p class="mt-2">A project of <a class="hover:text-gold" href="https://www.ashworx.co.za/?utm_source=manofgod.online&amp;utm_medium=site&amp;utm_campaign=footer" target="_blank" rel="noopener">Ashworx</a></p></div>
 </div>
 </footer>
 <div id="lightbox">
@@ -1260,7 +1265,8 @@ def main() -> int:
             graph = [{"@type": "WebSite", "@id": f"{SITE_URL}/#website", "url": f"{SITE_URL}/", "name": SITE_NAME,
                       "description": SITE_DESC, "inLanguage": "en", "publisher": {"@id": f"{SITE_URL}/#organization"}},
                      {"@type": "Organization", "@id": f"{SITE_URL}/#organization", "name": SITE_NAME, "url": f"{SITE_URL}/",
-                      "logo": f"{SITE_URL}{base}/logos/icon-256.png", "sameAs": SITE_SOCIAL}]
+                      "logo": f"{SITE_URL}{base}/logos/icon-256.png", "sameAs": SITE_SOCIAL,
+                      "parentOrganization": {"@type": "Organization", "name": "Ashworx", "url": ASHWORX_URL}}]
             graph += extra or []
             if article:
                 graph.append({"@type": "Article", "headline": title, "description": desc[:160], "url": url,
@@ -1384,7 +1390,10 @@ def main() -> int:
                 + '<p class="mb-4">Share your answer with other men reading along. Members get every new reading by email, free.</p>'
                 + f'<div class="flex flex-wrap items-center gap-3">{answer}'
                 + f'<a class="btn" href="{join}" target="_blank" rel="noopener" data-goatcounter-click="patreon-join-reading">Join free on Patreon</a></div>'
-                + '<p class="mt-3 text-sm" style="color:#a8a29e;">Free membership: no payment needed. Choose the free option when you join.</p></section>')
+                + '<p class="mt-3 text-sm" style="color:#a8a29e;">Free membership: no payment needed. Choose the free option when you join.</p>'
+                + f'<p class="mt-2 text-sm" style="color:#a8a29e;">Follow Man of God on '
+                  f'<a class="text-gold hover:underline" href="{esc(utm(FACEBOOK_URL, "site", "reading-follow"))}" target="_blank" rel="noopener" data-goatcounter-click="facebook-reading">Facebook</a> and '
+                  f'<a class="text-gold hover:underline" href="{esc(utm(PINTEREST_URL, "site", "reading-follow"))}" target="_blank" rel="noopener" data-goatcounter-click="pinterest-reading">Pinterest</a>.</p></section>')
 
     # ---- daily index + pages
     write("daily", "Daily notes", "Chronological daily Bible reading notes.",
@@ -1743,7 +1752,7 @@ def main() -> int:
                      f'<div class="prose-custom">{render_blocks(p["body"], linkmap, base, books)}</div>'
                      f'<p class="mt-10 text-sm"><a class="text-gold hover:underline" href="{base}/blog/">← All articles</a></p>'
                       + f'<div class="mt-10 flex flex-wrap items-center justify-between gap-3"><a class="text-gold hover:underline" href="{prev_url}">← Previous post</a><a class="text-gold hover:underline" href="{next_url}">Next post →</a></div>'
-                      + '<div class="mt-6 p-4 rounded border border-gold/30"><p class="font-display text-gold mb-1">Enjoying this?</p><p class="text-sm" style="color:#a8a29e;">Support the work on <a class="text-gold hover:underline" href="https://www.patreon.com/c/ManOfGodSA?utm_source=manofgod.online&amp;utm_medium=site&amp;utm_campaign=blog-cta" target="_blank" rel="noopener">Patreon</a>.</p></div>')
+                      + '<div class="mt-6 p-4 rounded border border-gold/30"><p class="font-display text-gold mb-1">Enjoying this?</p><p class="text-sm" style="color:#a8a29e;">Support the work on <a class="text-gold hover:underline" href="https://www.patreon.com/c/ManOfGodSA?utm_source=manofgod.online&amp;utm_medium=site&amp;utm_campaign=blog-cta" target="_blank" rel="noopener">Patreon</a>, or follow along on <a class="text-gold hover:underline" href="https://www.facebook.com/profile.php?id=61596013522180&amp;utm_source=manofgod.online&amp;utm_medium=site&amp;utm_campaign=blog-cta" target="_blank" rel="noopener">Facebook</a>.</p></div>')
         write_md(f"blog/{p['slug']}", p["title"], p["desc"], p["date"], p["tags"], p["body"])
         write(f"blog/{p['slug']}", p["title"], p["desc"] or p["title"], body_html, article={"date": p["date"], "tags": p["tags"]})
 
@@ -1764,7 +1773,7 @@ def main() -> int:
                  '<p>We are working on daily devotionals, comic books and animations, with plans for manly soaps, shirts, braai gear and other goods for men. These projects are still taking shape—join us on Patreon and tell us what you would love to see.</p></div>'
                  '<a class="btn" href="https://www.patreon.com/c/ManOfGodSA?utm_source=manofgod.online&amp;utm_medium=site&amp;utm_campaign=homepage-cta" target="_blank" rel="noopener">Join us on Patreon</a>'
                  '<p class="mt-3 text-sm" style="color:#a8a29e;">New to Patreon? Sign in or create an account, then check the membership options on the Man of God page to take part.</p>'
-                 '<p class="mt-4 text-sm">You can also <a href="https://www.facebook.com/profile.php?id=61596013522180" target="_blank" rel="noopener">follow Man of God on Facebook</a>.</p></section>')
+                 '<p class="mt-4 text-sm">You can also follow Man of God on <a href="https://www.facebook.com/profile.php?id=61596013522180&amp;utm_source=manofgod.online&amp;utm_medium=site&amp;utm_campaign=homepage" target="_blank" rel="noopener">Facebook</a> and save the daily readings from <a href="https://za.pinterest.com/manofgodsa/?utm_source=manofgod.online&amp;utm_medium=site&amp;utm_campaign=homepage" target="_blank" rel="noopener">Pinterest</a>.</p></section>')
     write("", SITE_NAME, SITE_DESC, hero + (top_html if top_resources else "") + community)
 
     # ---- standalone pages: Pages/<slug>.md (frontmatter: title, description) -> /<slug>/
@@ -1853,7 +1862,9 @@ def main() -> int:
     guide += ["", "## Follow and support",
               "- [Patreon](https://www.patreon.com/c/ManOfGodSA): posts from the daily readings",
               "- [Facebook](https://www.facebook.com/profile.php?id=61596013522180): sharing the daily readings",
-              "- [Source on GitHub](https://github.com/Ashworx-Global/vault): the vault and the build that makes this site"]
+              "- [Pinterest](https://za.pinterest.com/manofgodsa/): a pin for every daily reading and scripture image",
+              "- [Source on GitHub](https://github.com/Ashworx-Global/vault): the vault and the build that makes this site",
+              "- [Ashworx](https://www.ashworx.co.za/): the company behind Man of God Daily Readings"]
     (out / "llms.txt").write_text("\n".join(guide) + "\n", encoding="utf-8")
 
     full = [f"# {SITE_NAME} - full text", "", f"> {SITE_DESC}", f"Source: {site}/", ""]
