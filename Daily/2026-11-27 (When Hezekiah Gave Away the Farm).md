@@ -7,6 +7,7 @@ tags:
   - grace
   - gift-of-god
   - wisdom
+patreon: https://www.patreon.com/ManOfGodSA/posts/when-hezekiah-177100570
 ---
 
 ## 2 Kings 18:13–19:37
