@@ -17,7 +17,7 @@ so new content is discoverable as soon as it is built and deployed. Never hand-e
 | `<link rel="canonical">` on every page | one address per page, no duplicates | `render_page()` |
 | Open Graph + Twitter tags | link previews on Facebook, X, Patreon, chat apps | `render_page()` |
 | Real meta descriptions | the snippet search and AI tools show | `write(...)` desc argument |
-| JSON-LD `@graph`: WebSite + Organization on every page | identity, sameAs links to Patreon, Facebook, GitHub | `render_page()` |
+| JSON-LD `@graph`: WebSite + Organization on every page | identity, sameAs links to Patreon, Facebook, Pinterest, GitHub; parentOrganization Ashworx | `render_page()` |
 | JSON-LD `Article` on daily, verse, blog, resource pages | date, headline, keywords (tags) | `write(..., article=...)` |
 | `robots.txt` naming GPTBot, ClaudeBot, PerplexityBot and others, allowed | AI crawlers may read and quote | end of `main()` |
 | `sitemap.xml` (POSIX URLs) | discovery by search engines | end of `main()` |

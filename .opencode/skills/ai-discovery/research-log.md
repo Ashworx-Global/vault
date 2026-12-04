@@ -333,3 +333,16 @@ site-growth agent writes here after each research pass.
 - **Per-page (SEO), all pass:** `/daily/2026-11-27-when-hezekiah-gave-away-the-farm/` (title/desc 60/150), `/bible/2-kings-18-v-13-37/` (58/147), `/bible/2-kings-19-v-1-37/` (57/139), `/bible/ephesians-2-v-1-22/` (58/145), `/bible/ephesians-3-v-1-21/` (58/152), `/bible/proverbs-8-v-19-26/` (58/142). Each has a globally unique title and description (0 duplicates site-wide), one topic-matching H1, a self HTTPS canonical, non-empty alt on every `<img>` (logo `loading="eager"`), 0 broken internal links (25–33 per page) and a sitemap entry.
 - **Existing advisory (SEO):** the empty-src lightbox placeholder (alt "Enlarged view") remains on every page.
 - **Research (SEO):** reused the 2026-11-26 title-link, snippet and image findings; nothing new adopted. No build or checker change; no author content touched. `site/` left for the parent to remove.
+
+## 2026-12-04 — ai-discovery review (The Unity of Believers)
+
+- **Health:** built 461 pages (67 daily, 394 verse); `check_site_ai.py` passed 1269 pages / 70 llms.txt content URLs.
+- **Per-page:** `/daily/2026-11-28-the-unity-of-believers/` has `index.md`, the markdown alternate link and an llms.txt entry pointing at the copy; `og:image` is the generated card `og/daily/2026-11-28-the-unity-of-believers.png` (no matching scripture image). Its four verse pages (2 Kings 20, 2 Kings 21, Ephesians 4, Proverbs 8:27–36) have canonical links and JSON-LD.
+- **Skill fix:** the build table listed sameAs as Patreon, Facebook, GitHub; the 2026-12-03 site change added Pinterest to sameAs and Ashworx as `parentOrganization`, so the row now says so.
+
+## 2026-12-04 — SEO scoped review (The Unity of Believers)
+
+- **Health (SEO):** reviewed the existing build in `site/dist` (no rebuild; the ai-discovery entry above records the checker passing 1269 pages).
+- **Per-page (SEO), all pass:** `/daily/2026-11-28-the-unity-of-believers/` (title/desc 60/136), `/bible/2-kings-20-v-1-21/` (57/145), `/bible/2-kings-21-v-1-26/` (57/141), `/bible/ephesians-4-v-1-32/` (58/139), `/bible/proverbs-8-v-27-36/` (58/147). Each has a globally unique title and description (0 duplicate titles or descriptions site-wide), one topic-matching H1, a self HTTPS canonical, non-empty alt on every `<img>` (logo `loading="eager"`), 0 broken internal links (32–47 per page) and a sitemap entry.
+- **Advisories (SEO, not changed):** (1) the daily title is "The Unity of Believers: Hezekiah", where the first tag (Hezekiah) does not match the unity theme; a first tag such as `unity` would give a closer title. (2) Verse descriptions join tag labels with commas only ("Manasseh, High Places, Idolatry"); left alone because tag labels themselves contain "and" ("Prayer and Tears"), so adding a joining "and" would read badly. (3) The empty-src lightbox placeholder (alt "Enlarged view") remains on every page.
+- **Research (SEO):** reused the 2026-11-26 title-link, snippet and image findings; nothing new adopted. No build or checker change; no author content touched. `site/` left for the parent to remove.
