@@ -346,3 +346,17 @@ site-growth agent writes here after each research pass.
 - **Per-page (SEO), all pass:** `/daily/2026-11-28-the-unity-of-believers/` (title/desc 60/136), `/bible/2-kings-20-v-1-21/` (57/145), `/bible/2-kings-21-v-1-26/` (57/141), `/bible/ephesians-4-v-1-32/` (58/139), `/bible/proverbs-8-v-27-36/` (58/147). Each has a globally unique title and description (0 duplicate titles or descriptions site-wide), one topic-matching H1, a self HTTPS canonical, non-empty alt on every `<img>` (logo `loading="eager"`), 0 broken internal links (32–47 per page) and a sitemap entry.
 - **Advisories (SEO, not changed):** (1) the daily title is "The Unity of Believers: Hezekiah", where the first tag (Hezekiah) does not match the unity theme; a first tag such as `unity` would give a closer title. (2) Verse descriptions join tag labels with commas only ("Manasseh, High Places, Idolatry"); left alone because tag labels themselves contain "and" ("Prayer and Tears"), so adding a joining "and" would read badly. (3) The empty-src lightbox placeholder (alt "Enlarged view") remains on every page.
 - **Research (SEO):** reused the 2026-11-26 title-link, snippet and image findings; nothing new adopted. No build or checker change; no author content touched. `site/` left for the parent to remove.
+
+## 2026-12-05 — ai-discovery review (Revitalization, Moving Beyond the Catch Word)
+
+- **Health:** built 466 pages (68 daily, 398 verse); `check_site_ai.py` passed 1288 pages / 71 llms.txt content URLs.
+- **Per-page:** `/daily/2026-11-29-revitalization-moving-beyond-the-catch-word/` has `index.md`, the markdown alternate link and an llms.txt entry pointing at the copy; `og:image` is the scripture image `proverbs-96-widescreen.png`. Its four verse pages (2 Kings 22, 2 Kings 23, Ephesians 5, Proverbs 9:1–12) have canonical links and JSON-LD.
+- **Note:** the note arrived named `29-11-2026 (...)`; the build and `patreon_post.py` only read a leading `YYYY-MM-DD`, so it was renamed to `2026-11-29 (...)` before harvesting. No build or checker change; the skill's tool list still matches the build.
+
+## 2026-12-05 — SEO scoped review (Revitalization, Moving Beyond the Catch Word)
+
+- **Health (SEO):** reviewed the existing build in `site/dist` (no rebuild; the ai-discovery entry above records the checker passing 1288 pages).
+- **Per-page (SEO), all pass:** `/daily/2026-11-29-revitalization-moving-beyond-the-catch-word/` (title/desc 57/157), `/bible/2-kings-22-v-1-20/` (57/147), `/bible/2-kings-23-v-1-27/` (57/134), `/bible/ephesians-5-v-1-33/` (58/139), `/bible/proverbs-9-v-1-12/` (57/149). Each has a globally unique title and description (0 duplicate titles or descriptions site-wide), one topic-matching H1, a self HTTPS canonical, non-empty alt on every `<img>` (logo has `loading`), 0 broken internal links (35–44 per page) and a sitemap entry.
+- **Long-title check (SEO):** the 44-character note title produced "Revitalization, Moving Beyond the Catch Word | Man of God" (57 chars): the daily template drops the tag suffix when the title is long and keeps the brand at the end. Descriptive and distinct, so no template change.
+- **Advisory (SEO, not changed):** the empty-src lightbox placeholder (alt "Enlarged view") remains on every page.
+- **Research (SEO):** reused the 2026-11-26 title-link, snippet and image findings; nothing new adopted. No build or checker change; no author content touched. `site/` left for the parent to remove.
