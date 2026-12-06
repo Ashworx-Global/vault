@@ -360,3 +360,17 @@ site-growth agent writes here after each research pass.
 - **Long-title check (SEO):** the 44-character note title produced "Revitalization, Moving Beyond the Catch Word | Man of God" (57 chars): the daily template drops the tag suffix when the title is long and keeps the brand at the end. Descriptive and distinct, so no template change.
 - **Advisory (SEO, not changed):** the empty-src lightbox placeholder (alt "Enlarged view") remains on every page.
 - **Research (SEO):** reused the 2026-11-26 title-link, snippet and image findings; nothing new adopted. No build or checker change; no author content touched. `site/` left for the parent to remove.
+
+## 2026-12-06 — ai-discovery review (Genesis 1 v 1-2)
+
+- **Health:** built 469 pages (70 daily, 399 verse; the local count includes the uncommitted 2026-11-30 note); `check_site_ai.py` passed 1298 pages / 73 llms.txt content URLs.
+- **Per-page:** `/daily/2026-11-06-genesis-1-v-1-2/` has `index.md`, the markdown alternate link and an llms.txt entry pointing at the copy; `og:image` is the generated `og/daily/` card (no scripture image for this day). Its one verse page, `/bible/genesis-1-v-1-2/`, has a canonical link and JSON-LD.
+- **Note:** the note listed its reading only as plain-text ESV/NIV blocks, so a `[Gen 1:1-2](ref.ly)` link line was added for the harvester. The verse page keeps the ESV placeholder: the only text in the note is ESV/NIV, which the verse-pages rules allow but rule 7 here forbids publishing. No build or checker change; the skill's tool list still matches the build.
+
+## 2026-12-06 — SEO scoped review (Genesis 1 v 1-2)
+
+- **Health (SEO):** reviewed the existing build in `site/dist` (no rebuild; the ai-discovery entry above records the checker passing 1298 pages).
+- **Per-page (SEO), all pass:** `/daily/2026-11-06-genesis-1-v-1-2/` (title/desc 53/148), `/bible/genesis-1-v-1-2/` (55/153). Each has a globally unique title and description (0 duplicate titles or descriptions site-wide), one topic-matching H1, a self HTTPS canonical, non-empty alt on every `<img>` (logo `loading="eager"`), 0 broken internal links (35 per page) and a sitemap entry.
+- **Placeholder verse page (SEO, not changed):** `/bible/genesis-1-v-1-2/` shows only the "ESV — paste from Logos" placeholder, tags, the citing daily note and the "Also known as" list, so it is thin content. Its template description still says "Read the passage", which the page cannot deliver yet. 26 verse pages in the build carry the same placeholder. Suggestion for the author: add the WEB (public-domain) text or an ESV link line to the verse note. Possible later build change: drop "Read the passage" from the description when the placeholder is the only Scripture block.
+- **Advisory (SEO, not changed):** the empty-src lightbox placeholder (alt "Enlarged view") remains on every page.
+- **Research (SEO):** reused the 2026-11-26 title-link, snippet and image findings; nothing new adopted. No build or checker change; no author content touched. `site/` left for the parent to remove.
