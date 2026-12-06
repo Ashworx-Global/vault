@@ -54,3 +54,6 @@ yarn-error.log*
 .substack-articles.json
 .substack/
 .share/
+
+# Phone sync state (scripts/phone-sync.py)
+.phone-sync/
