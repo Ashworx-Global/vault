@@ -46,6 +46,7 @@ BIBLE_DIR = REPO / "Bible"
 ART_DIR = REPO / "Art"
 RESOURCE_DIR = REPO / "Resources"
 SCRIPTURE_IMG_DIR = RESOURCE_DIR / "Scripture-Images"
+PIXEL_HEADER_DIR = DAILY_DIR / "Pixel-Headers"   # PixelLab headers made by scripts/pixel_header.py
 PAGES_DIR = REPO / "Pages"
 BLOG_DIR = REPO / "Blog"
 
@@ -564,6 +565,36 @@ def image_added_dates() -> dict[str, int]:
         for name in lines[1:]:
             dates.setdefault(_img_key(Path(name).name), when)   # log is newest first: keep the latest add
     return dates
+
+
+PIXEL_HEADER_RE = re.compile(r"^[ \t]*!\[\[(?:Daily/)?Pixel-Headers/([^\]|#]+?\.(?:png|jpe?g|webp))(?:\|([^\]]*))?\]\][ \t]*(?:\n|$)",
+                             re.M | re.I)
+
+
+def split_pixel_header(body: str) -> tuple[dict | None, str]:
+    """Take the note's pixel-art header embed (![[Daily/Pixel-Headers/x.png|alt]]) out of the body.
+
+    Returns ({"path", "alt", "size"} or None, body without the embed line). The embed is always
+    removed so it never shows as raw text; the header is returned only when the file exists.
+    """
+    m = PIXEL_HEADER_RE.search(body)
+    if not m:
+        return None, body
+    rest = body[:m.start()] + body[m.end():]
+    if not body[:m.start()].strip():   # header was the first line: drop the blank line after it too
+        rest = rest.lstrip("\n")
+    path = PIXEL_HEADER_DIR / m.group(1)
+    if not path.is_file():
+        print(f"  ⚠ pixel header missing: {path.relative_to(REPO)}")
+        return None, rest
+    alt = (m.group(2) or "").strip()
+    if not alt or alt.isdigit() or re.fullmatch(r"\d+x\d+", alt):
+        alt = ""
+    size = None
+    head = path.read_bytes()[:24]
+    if head[:8] == b"\x89PNG\r\n\x1a\n":
+        size = (int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big"))
+    return {"path": path, "alt": alt, "size": size}, rest
 
 
 def scripture_image_for(body: str) -> Path | None:
@@ -1212,10 +1243,11 @@ def main() -> int:
         linkmap[stem.lower()] = url
         linkmap[slug] = url
         fm, body = split_frontmatter(f.read_text(encoding="utf-8", errors="replace"))
+        pixel_header, body = split_pixel_header(body)
         m = re.match(r"(\d{4}-\d{2}-\d{2})", stem)
         pages.append({"kind": "daily", "file": f, "stem": stem, "slug": slug, "url": url,
                       "title": re.sub(r"^\d{4}-\d{2}-\d{2}\s*", "", stem).strip("() "),
-                      "fm": fm, "body": body, "date": m.group(1) if m else "",
+                      "fm": fm, "body": body, "pixel_header": pixel_header, "date": m.group(1) if m else "",
                       "book": "", "chapter": "", "verse": ""})
 
     for p in pages:  # aliases resolve too
@@ -1411,7 +1443,21 @@ def main() -> int:
             u = linkmap.get(ref.lower()) or linkmap.get(slugify(ref))
             if u:
                 links.append(f'<a class="tag" href="{u}">{esc(ref)}</a>')
-        body_html = (f'<p class="text-sm font-medium" style="color: var(--color-gold);">{esc(p.get("date",""))}</p>'
+        # Pixel-art header (scripts/pixel_header.py), centred above the date and title.
+        header_html = ""
+        ph = p.get("pixel_header")
+        if ph:
+            ph_rel = f"daily/{p['slug']}/pixel-header{ph['path'].suffix.lower()}"
+            (out / ph_rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(ph["path"], out / ph_rel)
+            alt = ph["alt"] or f"Pixel art illustration for {p['title']}"
+            wh = (f' width="{ph["size"][0]}" height="{ph["size"][1]}"' if ph["size"] else "")
+            header_html = (f'<figure class="pixel-header" style="margin: 0 auto 1.5rem; text-align: center;">'
+                           f'<img src="{base}/{ph_rel}" alt="{esc(alt)}"{wh} loading="eager" '
+                           f'style="display: block; margin: 0 auto; width: 100%; max-width: 800px; height: auto; '
+                           f'image-rendering: pixelated; border-radius: 6px;"></figure>')
+        body_html = (header_html
+                     + f'<p class="text-sm font-medium" style="color: var(--color-gold);">{esc(p.get("date",""))}</p>'
                      f'<h1 class="font-display text-3xl md:text-4xl font-black mb-3">{esc(p["title"])}</h1>'
                      f'<div class="mb-6">{tag_pills(p["fm"].get("tags", []))}</div>'
                      f'<div class="prose-custom daily-note">{html_body}</div>'

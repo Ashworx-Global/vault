@@ -26,6 +26,7 @@ so new content is discoverable as soon as it is built and deployed. Never hand-e
 | `feed.xml` (RSS 2.0) + `blog/feed.xml` | syndication feed for new readings and articles; auto-discovery on every page | end of `main()` |
 | `<link rel="alternate" type="application/rss+xml">` on every page | lets browsers and feed readers find the feed | `render_page()` |
 | `index.md` clean markdown copy beside each daily, blog, resource and standalone page | text an AI tool can read without HTML noise (llms.txt v2 convention) | `write_md(...)` |
+| Pixel-art header on daily pages (`<figure class="pixel-header">`, centred above the date and `<h1>`, with alt text `Pixel art: <Ref>`) | the reading's PixelLab picture from `Daily/Pixel-Headers/`, made by `scripts/pixel_header.py`; the embed line is stripped from the body, the markdown copy and `llms-full.txt` | `split_pixel_header()` + daily page loop |
 | `<link rel="alternate" type="text/markdown">` and `<link rel="describedby" href="/llms.txt">` | lets tools find the markdown copy and the guide from the HTML page | `render_page()` |
 
 ## Rules when you change content or the build

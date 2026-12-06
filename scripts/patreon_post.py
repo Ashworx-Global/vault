@@ -135,6 +135,8 @@ def build_body(body: str) -> str:
             continue
         if re.fullmatch(r"\s*(\[\[[^\]]+\]\]\s*)+", ln):   # backlink line
             continue
+        if re.fullmatch(r"\s*!\[\[[^\]]+\]\]\s*", ln):     # image embed (pixel header): add it in Patreon by hand
+            continue
         if re.fullmatch(r"\s*(\[[^\]]+\]\([^)]+\)\s*\*?\s*)+", ln) and not headings[-1]:
             continue                                         # plain reading-links line
         parts[-1].append(ln)
