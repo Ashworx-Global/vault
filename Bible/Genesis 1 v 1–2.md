@@ -13,6 +13,6 @@ cssclasses:
   - verse
 ---
 
-[[2026-12-06 (Genesis 1 v 1-2)]]
+[[2026-12-06 (Genesis 1 v 1-2)]] · [[Genesis 1 v 3–5]]
 
 > **ESV** — _paste from Logos:_
