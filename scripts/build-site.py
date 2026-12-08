@@ -177,6 +177,7 @@ header { background: rgba(18,24,33,.95); backdrop-filter: blur(8px); border-bott
 .nav-more a { display: block; padding: .7rem; }
 a:focus-visible, summary:focus-visible, button:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 4px; }
 .daily-note { max-width: 72ch; font-size: 1.05rem; }
+:lang(he) { font-family: "Noto Serif Hebrew", "SBL Hebrew", "Ezra SIL", serif; font-size: 1.2em; line-height: 1.6; font-style: normal; }
 .home-hero { padding: clamp(1.5rem, 5vw, 3rem); border: 1px solid #292524; border-radius: 1rem; background: var(--color-panel); }
 .home-hero h1 { max-width: 18ch; font-size: clamp(2.25rem, 5vw, 3.8rem); line-height: 1.1; }
 @media (max-width: 640px) { header { position: static; } .nav-links { gap: .25rem .5rem; } }
@@ -195,7 +196,7 @@ BASE_TMPL = """<!DOCTYPE html>
 <link rel="apple-touch-icon" href="@@BASE@@/logos/icon-256.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+Hebrew:wght@400;600&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com"></script>
 <style>@@THEME_CSS@@</style>
 </head>
@@ -469,6 +470,31 @@ def clip_desc(text: str, limit: int = 160) -> str:
 
 def esc(t: str) -> str:
     return html.escape(t, quote=False)
+
+
+# A small set of HTML that notes may use directly (e.g. Hebrew/Greek words with their
+# direction and language). Everything else is still escaped and shown as text.
+INLINE_HTML_TAGS = {"span", "em", "strong", "i", "b", "bdi", "bdo", "sup", "sub", "small", "mark", "br"}
+ESCAPED_TAG_RE = re.compile(r"&lt;(/?)([a-zA-Z][a-zA-Z0-9]*)((?:\s[^<>&]*)?)\s*/?&gt;")
+HTML_P_RE = re.compile(r"^<p((?:\s[^<>]*)?)>(.*)</p>$", re.I)
+ATTR_RE = re.compile(r'([a-zA-Z-]+)\s*=\s*"([^"]*)"')
+LANG_VALUE_RE = re.compile(r"[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*")
+
+
+def safe_attrs(raw: str, allow_align: bool = False) -> str:
+    """Keep only dir, lang and (for blocks) text-align; drop every other attribute."""
+    keep = []
+    for name, value in ATTR_RE.findall(raw or ""):
+        name, value = name.lower(), value.strip()
+        if name == "dir" and value.lower() in ("rtl", "ltr", "auto"):
+            keep.append(f'dir="{value.lower()}"')
+        elif name == "lang" and LANG_VALUE_RE.fullmatch(value):
+            keep.append(f'lang="{value}"')
+        elif name == "style" and allow_align:
+            m = re.search(r"text-align\s*:\s*(left|right|center|start|end)\b", value, re.I)
+            if m:
+                keep.append(f'style="text-align:{m.group(1).lower()}"')
+    return "".join(" " + a for a in keep)
 
 
 # Words in frontmatter tags that must keep a capital (or possessive) in prose, so
@@ -805,6 +831,22 @@ def render_inline(text: str, linkmap: dict, base: str, books: set[str]) -> str:
 
     text = CODE_SPAN_RE.sub(_code, esc(text))
 
+    # allowed inline HTML tags (escaped above) -> placeholders, rebuilt with safe attributes only
+    def _tag(m: re.Match) -> str:
+        closing, name = m.group(1), m.group(2).lower()
+        if name not in INLINE_HTML_TAGS:
+            return m.group(0)
+        if name == "br":
+            tag = "<br>"
+        elif closing:
+            tag = f"</{name}>"
+        else:
+            tag = f"<{name}{safe_attrs(m.group(3))}>"
+        codes.append(tag)
+        return f"{len(codes) - 1}"
+
+    text = ESCAPED_TAG_RE.sub(_tag, text)
+
     # images
     text = IMAGE_RE.sub(
         lambda m: f'<img src="{esc(m.group(2))}" alt="{m.group(1)}" loading="lazy" class="rounded-lg shadow-sm my-6 max-w-full">',
@@ -966,10 +1008,16 @@ def render_blocks(body: str, linkmap: dict, base: str, books: set[str], daily_he
                 inner = "\n".join(buf)
                 out.append(f"<blockquote>{render_blocks(inner, linkmap, base, books, daily_headings)}</blockquote>")
             continue
+        # a paragraph written as HTML, e.g. <p style="text-align: right">…</p>
+        m = HTML_P_RE.match(s)
+        if m:
+            out.append(f"<p{safe_attrs(m.group(1), allow_align=True)}>{render_inline(m.group(2), linkmap, base, books)}</p>")
+            i += 1
+            continue
         # plain paragraph (collect wrapped lines); highlighted verses become their own quote
         buf = [line]
         i += 1
-        while i < len(lines) and lines[i].strip() and not lines[i].strip().startswith(("#", ">", "-", "*", "```", "|")) and not re.match(r"^\d+[.)]\s", lines[i].strip()):
+        while i < len(lines) and lines[i].strip() and not lines[i].strip().startswith(("#", ">", "-", "*", "```", "|")) and not re.match(r"^\d+[.)]\s", lines[i].strip()) and not HTML_P_RE.match(lines[i].strip()):
             buf.append(lines[i])
             i += 1
         for kind, seg in quote_blocks.segments(buf):
@@ -990,8 +1038,7 @@ body{font-family:Inter,system-ui,sans-serif}
 .prose-custom p{line-height:1.75;margin-bottom:1rem;color:#44403c}
 .prose-custom a{color:#15803d;text-underline-offset:2px}
 .prose-custom a:hover{text-decoration:underline}
-.prose-custom mark{background:#fef08a;color:inherit;padding:0 .15em;border-radius:.2em}
-.prose-custom blockquote.scripture p{margin-bottom:.25rem}
+.prose-custom mark{background:#fef08a;color:inherit;padding:0 .15em;border-radius:.2em}.prose-custom blockquote.scripture p{margin-bottom:.25rem}
 .prose-custom blockquote .cite{font-style:normal;font-size:.875rem;color:#57534e;margin:0}
 .prose-custom blockquote{border-left:4px solid #4ade80;background:#f0fdf4;padding:.75rem 1.25rem;border-radius:0 .75rem .75rem 0;margin:1.25rem 0;font-style:italic;color:#3f3f46}
 details.bible{border:1px solid #bfdbfe;background:#eff6ff;border-radius:.75rem;margin:1rem 0;overflow:hidden}
