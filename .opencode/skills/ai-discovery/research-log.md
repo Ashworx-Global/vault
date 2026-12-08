@@ -390,3 +390,19 @@ site-growth agent writes here after each research pass.
 - **Placeholder verse page (SEO, not changed):** `/bible/genesis-1-v-3-5/` shows only the "ESV — paste from Logos" placeholder, so it is thin, and its description still says "Read the passage". Same suggestion as 2026-12-06: add WEB text or an ESV link line to the verse note.
 - **Advisory (SEO, not changed):** the empty-src lightbox placeholder (alt "Enlarged view") remains on every page.
 - **Research (SEO):** reused the 2026-11-26 title-link, snippet and image findings; nothing new adopted. No build or checker change; no author content touched. `site/` left for the parent to remove.
+
+## 2026-12-08 — ai-discovery review (Genesis 1 v 6 to 8)
+
+- **Health:** built 473 pages (72 daily, 401 verse); `check_site_ai.py` passed 1312 pages / 75 llms.txt content URLs.
+- **Per-page:** `/daily/2026-12-08-genesis-1-v-6-to-8/` has `index.md`, the markdown alternate link and an llms.txt entry pointing at the copy. `pixel-header.png` sits in a centred `<figure class="pixel-header">` before the `<h1>` with alt "Pixel art: Genesis 1:6–8"; the embed line is absent from `index.md`. Its verse page `/bible/genesis-1-v-6-8/` has a canonical link and JSON-LD.
+- **Note:** the reading was plain-text NIV/ESV blocks, so a `[Gen 1:6-8](ref.ly)` link line was added. `pixel_header.py` inserted the embed above the frontmatter (it was moved below by hand); worth checking its frontmatter detection. No build or checker change; the skill's tool list still matches the build.
+
+## 2026-12-08 — SEO scoped review (Genesis 1 v 6 to 8)
+
+- **Health (SEO):** reviewed the existing build in `site/dist` (no rebuild; the ai-discovery entry above records the checker passing 1312 pages).
+- **Per-page (SEO), all pass:** `/daily/2026-12-08-genesis-1-v-6-to-8/` (title/desc 56/151), `/bible/genesis-1-v-6-8/` (55/153). Each has a globally unique title and description (0 duplicates site-wide), one topic-matching H1, a self HTTPS canonical, non-empty alt on every `<img>` (logo `loading="eager"`), 0 broken internal links (24 and 31) and a sitemap entry.
+- **Pixel header (SEO), pass:** alt "Pixel art: Genesis 1:6–8", `width="400" height="224"`, `loading="eager"`, no second `<h1>`; same setup as 2026-12-07.
+- **Title wording (SEO, not changed):** the daily title uses "6 to 8" while the verse page normalises to "6–8"; both read cleanly, so no change.
+- **Placeholder verse page (SEO, not changed):** `/bible/genesis-1-v-6-8/` shows only the "ESV — paste from Logos" placeholder, so it is thin, and its "Read the passage" description over-promises; same suggestion as 2026-12-06 (WEB text or an ESV link line in the verse note).
+- **Advisory (SEO, not changed):** the empty-src lightbox placeholder (alt "Enlarged view") remains on every page.
+- **Research (SEO):** reused the 2026-11-26 findings; nothing new adopted. No build or checker change; no author content touched. `site/` left for the parent to remove.
