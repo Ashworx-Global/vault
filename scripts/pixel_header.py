@@ -124,6 +124,30 @@ def _translation_text(body: str, label: str) -> tuple[str, str] | None:
     return None
 
 
+SUBJECT_HINTS = [
+    (r"\bsea creatures?\b|\bgreat sea creatures?\b", "sea creatures such as whales and dolphins swimming in the water"),
+    (r"\bbirds?\b|\bwinged\b|\bfowl\b", "birds flying across the sky"),
+    (r"\blivestock\b|\bcattle\b", "livestock grazing"),
+    (r"\bbeasts? of the earth\b|\bwild animals\b|\bcreeping things?\b", "wild animals on the land"),
+    (r"\bfish\b", "fish in the water"),
+    (r"\bstars?\b", "stars in the sky"),
+    (r"\bsun\b", "the sun"),
+    (r"\bmoon\b", "the moon"),
+    (r"\btrees?\b", "trees"),
+    (r"\bplants?\b|\bvegetation\b|\bseed\b", "plants and vegetation"),
+]
+
+
+def subject_clause(verse: str | None) -> str:
+    if not verse:
+        return ""
+    low = verse.lower()
+    subjects = [hint for pattern, hint in SUBJECT_HINTS if re.search(pattern, low)]
+    if not subjects:
+        return ""
+    return " The scene must clearly show " + "; and ".join(subjects) + "."
+
+
 def build_prompt(ref: str, verse: str | None) -> str:
     if verse:
         if len(verse) > MAX_VERSE_CHARS:
@@ -131,8 +155,9 @@ def build_prompt(ref: str, verse: str | None) -> str:
         scene = f'{ref}: "{verse.rstrip(". ")}"'
     else:
         scene = ref
-    return (f"Pixel art illustration of {scene}. Reverent, majestic biblical scene, rich colours, "
-            f"soft dramatic light, wide cinematic landscape composition. No text, no letters, no words.")
+    return (f"Pixel art illustration of {scene}.{subject_clause(verse)} Reverent, majestic biblical scene, "
+            f"rich colours, soft dramatic light, wide cinematic landscape composition. "
+            f"No text, no letters, no words.")
 
 
 def api_key() -> str | None:
