@@ -125,9 +125,10 @@ def _translation_text(body: str, label: str) -> tuple[str, str] | None:
 
 
 SUBJECT_HINTS = [
+    (r"\bmale and female\b", "exactly two human figures only, a bearded man and a woman with long hair, standing together in the lush Garden of Eden surrounded by wild trees, vines and tall grass; they are unclothed but modestly covered by the surrounding vines and grass, not by fig leaves, since that has not happened yet in the story; no robes, no modern clothing, no houses, no farm buildings, no fences, no crop rows"),
     (r"\bsea creatures?\b|\bgreat sea creatures?\b", "sea creatures such as whales and dolphins swimming in the water"),
     (r"\bbirds?\b|\bwinged\b|\bfowl\b", "birds flying across the sky"),
-    (r"\blivestock\b|\bcattle\b", "livestock grazing"),
+    (r"\blivestock\b|\bcattle\b", "a few wild grazing animals, not farm livestock and not a farm"),
     (r"\bbeasts? of the earth\b|\bwild animals\b|\bcreeping things?\b", "wild animals on the land"),
     (r"\bfish\b", "fish in the water"),
     (r"\bstars?\b", "stars in the sky"),
@@ -149,13 +150,14 @@ def subject_clause(verse: str | None) -> str:
 
 
 def build_prompt(ref: str, verse: str | None) -> str:
+    hints = subject_clause(verse)
     if verse:
         if len(verse) > MAX_VERSE_CHARS:
             verse = verse[:MAX_VERSE_CHARS].rsplit(" ", 1)[0] + "…"
         scene = f'{ref}: "{verse.rstrip(". ")}"'
     else:
         scene = ref
-    return (f"Pixel art illustration of {scene}.{subject_clause(verse)} Reverent, majestic biblical scene, "
+    return (f"Pixel art illustration of {scene}.{hints} Reverent, majestic biblical scene, "
             f"rich colours, soft dramatic light, wide cinematic landscape composition. "
             f"No text, no letters, no words.")
 
