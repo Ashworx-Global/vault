@@ -16,6 +16,12 @@ The API key is read from PIXELLAB_API_KEY in the environment or in the vault's .
 Usage:
     python3 scripts/pixel_header.py "Daily/<note>.md" [--dry-run] [--force] [--size 400x224]
                                     [--model pixflux|pixen] [--seed N]
+                                    [--prompt "verse text"] [--ref "Genesis 2:7"] [--overlay "verse text"]
+
+--prompt replaces the note's verse text in the image prompt, and --ref the reference shown with it.
+--overlay writes that text (with the reference) over the bottom of the finished picture to promote
+the verse. Pixel-art models garble lettering, so the text is drawn afterwards with Pillow, on a
+2x nearest-neighbour copy so both the pixels and the letters stay sharp on the site.
 """
 from __future__ import annotations
 
@@ -125,6 +131,10 @@ def _translation_text(body: str, label: str) -> tuple[str, str] | None:
 
 
 SUBJECT_HINTS = [
+    (r"\bformed (?:a|the) man\b.*\bdust\b|\bdust of the ground\b",
+     "one man, newly shaped from reddish-brown earth, lying on the bare ground in a quiet misty land "
+     "beside a gentle stream; a soft beam of golden light and a gentle glowing breath descend from the "
+     "sky onto his face as he comes to life; no explosion, no fire, no smoke cloud, no mushroom cloud"),
     (r"\bmale and female\b", "exactly two human figures only, a bearded man and a woman with long hair, standing together in the lush Garden of Eden surrounded by wild trees, vines and tall grass; they are unclothed but modestly covered by the surrounding vines and grass, not by fig leaves, since that has not happened yet in the story; no robes, no modern clothing, no houses, no farm buildings, no fences, no crop rows"),
     (r"\bsea creatures?\b|\bgreat sea creatures?\b", "sea creatures such as whales and dolphins swimming in the water"),
     (r"\bbirds?\b|\bwinged\b|\bfowl\b", "birds flying across the sky"),
@@ -149,17 +159,20 @@ def subject_clause(verse: str | None) -> str:
     return " The scene must clearly show " + "; and ".join(subjects) + "."
 
 
-def build_prompt(ref: str, verse: str | None) -> str:
+def build_prompt(ref: str, verse: str | None, show_ref: bool = True, overlay: bool = False) -> str:
+    """show_ref=False keeps the reference out of the prompt (models tend to letter it into the
+    picture); overlay=True keeps the subject clear of the bottom third, where the text goes."""
     hints = subject_clause(verse)
     if verse:
         if len(verse) > MAX_VERSE_CHARS:
             verse = verse[:MAX_VERSE_CHARS].rsplit(" ", 1)[0] + "…"
-        scene = f'{ref}: "{verse.rstrip(". ")}"'
+        scene = f'{ref}: "{verse.rstrip(". ")}"' if show_ref else f'the Bible verse "{verse.rstrip(". ")}"'
     else:
         scene = ref
+    layout = " Keep the main subject in the upper two thirds of the picture." if overlay else ""
     return (f"Pixel art illustration of {scene}.{hints} Reverent, majestic biblical scene, "
-            f"rich colours, soft dramatic light, wide cinematic landscape composition. "
-            f"No text, no letters, no words.")
+            f"rich colours, soft dramatic light, wide cinematic landscape composition.{layout} "
+            f"No text, no letters, no words, no signature, no watermark.")
 
 
 def api_key() -> str | None:
@@ -209,6 +222,84 @@ def generate(prompt: str, size: tuple[int, int], model: str, seed: int | None, k
     return base64.b64decode(b64)
 
 
+OVERLAY_FONTS = [
+    "/usr/share/fonts/truetype/noto/NotoSerif-Bold.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf",
+    "/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf",
+    "/Library/Fonts/Georgia Bold.ttf", "C:/Windows/Fonts/georgiab.ttf",
+]
+
+
+def _font(size: int):
+    from PIL import ImageFont
+    for path in OVERLAY_FONTS:
+        if Path(path).is_file():
+            return ImageFont.truetype(path, size)
+    return ImageFont.load_default(size)
+
+
+def add_overlay(png: bytes, text: str, ref: str, scale: int = 2) -> bytes:
+    """Upscale the picture (nearest neighbour) and write the verse and reference across the bottom."""
+    import io
+    from PIL import Image, ImageDraw
+
+    img = Image.open(io.BytesIO(png)).convert("RGBA")
+    img = img.resize((img.width * scale, img.height * scale), Image.NEAREST)
+    w, h = img.size
+    pad = round(w * 0.035)
+    quote = f"“{' '.join(text.split()).strip('“”\" ')}”"
+
+    def wrap(font) -> list[str]:
+        lines, line = [], ""
+        for word in quote.split():
+            trial = f"{line} {word}".strip()
+            if font.getlength(trial) <= w - 2 * pad:
+                line = trial
+            else:
+                lines.append(line)
+                line = word
+        return lines + [line]
+
+    # Keep the text a low, compact band so it covers as little of the picture as possible:
+    # two lines if the verse fits at a readable size, otherwise three, shrinking to fit.
+    size, lines = 12, [quote]
+    for max_lines, floor in ((2, round(h * 0.048)), (3, 12)):
+        for s in range(round(h * 0.066), floor - 1, -1):
+            if len(wrap(_font(s))) <= max_lines:
+                size, lines = s, wrap(_font(s))
+                break
+        else:
+            continue
+        break
+    font = _font(size)
+    ref_font = _font(max(12, round(size * 0.72)))
+    line_h = round(size * 1.25)
+    block_h = line_h * len(lines) + round(size * 1.1)
+    top = h - pad * 0.6 - block_h
+
+    # darken just the strip behind the text so it reads on any picture
+    shade = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    sd = ImageDraw.Draw(shade)
+    fade_start = max(0, int(top - h * 0.07))
+    for y in range(fade_start, h):
+        a = int(205 * min(1, (y - fade_start) / max(1, top - fade_start + h * 0.05)))
+        sd.line([(0, y), (w, y)], fill=(12, 8, 4, a))
+    img = Image.alpha_composite(img, shade)
+
+    d = ImageDraw.Draw(img)
+    y = top
+    for ln in lines:
+        d.text((w / 2, y), ln, font=font, anchor="ma", fill=(255, 248, 232),
+               stroke_width=max(1, size // 12), stroke_fill=(20, 12, 4))
+        y += line_h
+    d.text((w / 2, y + round(size * 0.15)), f"— {ref}", font=ref_font, anchor="ma",
+           fill=(234, 192, 98), stroke_width=max(1, size // 14), stroke_fill=(20, 12, 4))
+
+    out = io.BytesIO()
+    img.convert("RGB").save(out, "PNG", optimize=True)
+    return out.getvalue()
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("note")
@@ -217,6 +308,9 @@ def main() -> None:
     ap.add_argument("--size", default="400x224", help="WIDTHxHEIGHT (pixflux max 400 a side; pixen max 512x512 area)")
     ap.add_argument("--model", choices=["pixflux", "pixen"], default="pixflux")
     ap.add_argument("--seed", type=int)
+    ap.add_argument("--prompt", help="verse text to illustrate instead of the note's translation block")
+    ap.add_argument("--ref", help="reference for the prompt, overlay and alt text (default: the note's heading)")
+    ap.add_argument("--overlay", help="text to write over the bottom of the picture (with the reference)")
     a = ap.parse_args()
 
     note = Path(a.note)
@@ -228,20 +322,28 @@ def main() -> None:
     fm, body = split_frontmatter(text)
     w, h = (int(x) for x in a.size.lower().split("x"))
 
-    ref = heading_ref(note, body)
+    ref = pretty_ref(a.ref) if a.ref else heading_ref(note, body)
     if not ref:
         sys.exit("no verse found in the note's heading, reading callouts or link line; nothing generated")
-    verse, version = verse_text(body)
-    prompt = build_prompt(ref, verse)
+    if a.prompt:
+        verse, version = " ".join(a.prompt.split()), "--prompt"
+    else:
+        verse, version = verse_text(body)
+    prompt = build_prompt(ref, verse, show_ref=not a.prompt, overlay=bool(a.overlay))
     img = HEADER_DIR / f"{slugify(note.stem)}.png"
     rel = img.relative_to(REPO).as_posix()
-    embed = f"![[{rel}|Pixel art: {ref}]]"
+    alt = f"Pixel art: {ref}"
+    if a.overlay:  # the verse is in the picture, so screen readers and search need it in the alt text
+        alt += f" — “{' '.join(a.overlay.split()).strip('“”\" ')}”"
+    embed = f"![[{rel}|{alt.replace(']', '')}]]"
     has_embed = bool(HEADER_RE.search(body))
 
     print(f"note:   {note.relative_to(REPO)}")
-    print(f"verse:  {ref} ({f'{version} text from the note' if verse else 'no verse text found - reference only'})")
+    print(f"verse:  {ref} ({'text from --prompt' if a.prompt else f'{version} text from the note' if verse else 'no verse text found - reference only'})")
     print(f"prompt: {prompt}")
     print(f"image:  {rel} ({w}x{h}, {a.model})")
+    if a.overlay:
+        print(f"overlay: “{' '.join(a.overlay.split())}” — {ref} (picture saved at 2x, {w * 2}x{h * 2})")
     if has_embed and img.is_file() and not a.force:
         print("skip:   note already has a pixel header (use --force to regenerate)")
         return
@@ -254,6 +356,11 @@ def main() -> None:
                  "get a key at https://www.pixellab.ai/account")
 
     png = generate(prompt, (w, h), a.model, a.seed, key)
+    if a.overlay:
+        raw = REPO / ".cache" / "pixel-headers" / img.name  # clean picture, so the overlay can be redone
+        raw.parent.mkdir(parents=True, exist_ok=True)
+        raw.write_bytes(png)
+        png = add_overlay(png, a.overlay, ref)
     HEADER_DIR.mkdir(parents=True, exist_ok=True)
     img.write_bytes(png)
     print(f"saved:  {rel} ({len(png) // 1024} KB)")

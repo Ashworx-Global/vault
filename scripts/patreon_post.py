@@ -67,6 +67,7 @@ def inline(line: str) -> str:
     text = "".join(out)
     text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
     text = re.sub(r"==(?=\S)(.+?)(?<=\S)==", r"<mark>\1</mark>", text)   # Obsidian ==highlight==
+    text = re.sub(r"(?<![\w*])\*(?=\S)(.+?)(?<=\S)\*(?![\w*])", r"<em>\1</em>", text)   # *italic*
     return re.sub(r"(?<![\w*])_(.+?)_(?![\w*])", r"<em>\1</em>", text)
 
 
