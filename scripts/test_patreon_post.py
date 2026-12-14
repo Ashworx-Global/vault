@@ -165,7 +165,9 @@ Our reflection.
     def test_closing_default_question_and_join_line(self):
         out = patreon_post.closing({}, "Genesis 2:3–7", "Our reflection.", "https://manofgod.online/daily/x/")
         self.assertIn("<p>What stood out to you in Genesis 2:3–7? Share it in the comments below.</p>", out)
-        self.assertIn('href="https://manofgod.online/daily/x/"', out)
+        # site link is tagged for analytics, but its visible text stays the clean address
+        self.assertIn('href="https://manofgod.online/daily/x/?utm_source=patreon&amp;utm_medium=post'
+                      '&amp;utm_campaign=daily-reading">https://manofgod.online/daily/x/</a>', out)
         self.assertIn("utm_source=patreon&amp;utm_medium=post&amp;utm_campaign=reading-join", out)
         self.assertLess(out.index("Your turn"), out.index("Join free"))
 

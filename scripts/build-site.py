@@ -917,8 +917,8 @@ def render_blocks(body: str, linkmap: dict, base: str, books: set[str], daily_he
     def para(buf: list[str]) -> None:
         if not buf:
             return
-        text = " ".join(s.strip() for s in buf)
-        if not text:
+        text = OBSIDIAN_COMMENT_RE.sub("", " ".join(s.strip() for s in buf)).strip()
+        if not text:   # nothing left once %% comments (e.g. template guidance) are removed
             return
         m = re.match(r"\*\*(\d+[a-z]?)\*\*\s?(.*)$", text)
         if m:

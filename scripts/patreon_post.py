@@ -47,6 +47,8 @@ REPO = Path(__file__).resolve().parent.parent
 # which members came from the posts themselves.
 JOIN_URL = ("https://www.patreon.com/c/ManOfGodSA/membership"
             "?utm_source=patreon&utm_medium=post&utm_campaign=reading-join")
+# Tags on the "Read it on the site" link, so GoatCounter shows visits that came from Patreon posts.
+SITE_UTM = "utm_source=patreon&utm_medium=post&utm_campaign=daily-reading"
 PIXEL_EMBED_RE = re.compile(r"^[ \t]*!\[\[((?:Daily/)?Pixel-Headers/[^\]|]+)(?:\|([^\]]*))?\]\][ \t]*$", re.M)
 BARE_REF_RE = re.compile(
     r"^((?:[1-3]\s)?[A-Z][a-z]+(?:\s(?:of\s)?[A-Z][a-z]+)*)\s+(\d+)\s*(?:v|:)\s*(\d+)"
@@ -156,7 +158,8 @@ def closing(fields: dict, ref, body: str, site_url: str) -> str:
             + " Share it in the comments below."
     if question:
         out.append(f"<h1>Your turn</h1>\n<p>{inline(question)}</p>")
-    out.append(f'<p>Read it on the site: <a href="{site_url}">{site_url}</a></p>')
+    tagged = html.escape(f"{site_url}?{SITE_UTM}")
+    out.append(f'<p>Read it on the site: <a href="{tagged}">{site_url}</a></p>')
     out.append(f'<p><strong>Join free to get each day\'s reading by email:</strong> '
                f'<a href="{html.escape(JOIN_URL)}">patreon.com/c/ManOfGodSA</a></p>')
     return "\n".join(out)

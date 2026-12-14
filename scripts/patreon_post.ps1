@@ -57,6 +57,8 @@ $SKIP_FROM = '## Harvested verse pages'
 $VAULT = Split-Path -Parent $PSScriptRoot
 # Same "join free" target as the site (build-site.py PATREON_JOIN), tagged for analytics.
 $JOIN_URL = 'https://www.patreon.com/c/ManOfGodSA/membership?utm_source=patreon&utm_medium=post&utm_campaign=reading-join'
+# Tags on the "Read it on the site" link, so GoatCounter shows visits that came from Patreon posts.
+$SITE_UTM = 'utm_source=patreon&utm_medium=post&utm_campaign=daily-reading'
 $PIXEL_EMBED = '(?m)^[ \t]*!\[\[((?:Daily/)?Pixel-Headers/[^\]|]+)(?:\|([^\]]*))?\]\][ \t]*$'
 $BARE_REF = '^((?:[1-3]\s)?[A-Z][a-z]+(?:\s(?:of\s)?[A-Z][a-z]+)*)\s+(\d+)\s*(?:v|:)\s*(\d+)(?:\s*(?:to|-|–)\s*(\d+))?$'
 $SMALL_WORDS = @('a','an','and','as','at','but','by','for','from','in','into','of','on','or','the','to','with')
@@ -151,7 +153,8 @@ function Get-Closing([hashtable]$Fields, $Ref, [string]$Body, [string]$SiteUrl) 
             ' Share it in the comments below.'
     }
     if ($question) { $out.Add("<h1>Your turn</h1>`n<p>$(ConvertTo-Inline $question)</p>") }
-    $out.Add("<p>Read it on the site: <a href=`"$SiteUrl`">$SiteUrl</a></p>")
+    $tagged = [System.Net.WebUtility]::HtmlEncode("${SiteUrl}?$SITE_UTM")
+    $out.Add("<p>Read it on the site: <a href=`"$tagged`">$SiteUrl</a></p>")
     $out.Add("<p><strong>Join free to get each day's reading by email:</strong> " +
         "<a href=`"$([System.Net.WebUtility]::HtmlEncode($JOIN_URL))`">patreon.com/c/ManOfGodSA</a></p>")
     return ($out -join "`n")
