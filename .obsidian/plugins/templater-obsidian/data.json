@@ -1,0 +1,9 @@
+{
+  "templates_folder": "Templates",
+  "trigger_on_file_creation": true,
+  "auto_jump_to_cursor": true,
+  "enable_folder_templates": false,
+  "folder_templates": [],
+  "enable_file_templates": false,
+  "file_templates": []
+}
