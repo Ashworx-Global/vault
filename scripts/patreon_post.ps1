@@ -8,12 +8,20 @@ Windows / PowerShell Core port of scripts/patreon_post.py. The Patreon API v2
 is read-only, so posts are created in the browser. This script prepares
 everything the browser step needs:
 
-  * title        - the part of the note name in brackets, e.g. "Big Picture Hope"
+  * title        - the part of the note name in brackets, e.g. "Big Picture Hope".
+                   A bare reference ("Genesis 2 v 3 to 7") gets a theme in front:
+                   "Formed From the Dust: Genesis 2:3-7" (frontmatter patreon_title,
+                   else the first harvested verse page's thematic alias, else the
+                   first tag)
   * date         - the note's own date (used as the publish date)
   * tags         - the note's frontmatter tags (the same ones the site uses)
   * site_url     - the published vault page for the note
-  * body (html)  - intro, then per reading: a linked heading, the quoted
-                   verses and the commentary, with Obsidian syntax removed
+  * image        - the note's pixel header PNG (local path), if it has one
+  * body (html)  - the pixel header picture, the intro, then per reading: a linked
+                   heading, the quoted verses and the commentary, with Obsidian
+                   syntax removed; then a question for the comments (frontmatter
+                   question, unless the note has its own question section), the
+                   site link and a "join free" line
 
 Writes DIR/post.json, DIR/post-body.html (the raw fragment, identical HTML to
 the macOS script) and DIR/post.html - an interactive review page. Open the
@@ -46,6 +54,12 @@ Set-StrictMode -Version Latest
 
 $SITE = 'https://manofgod.online'
 $SKIP_FROM = '## Harvested verse pages'
+$VAULT = Split-Path -Parent $PSScriptRoot
+# Same "join free" target as the site (build-site.py PATREON_JOIN), tagged for analytics.
+$JOIN_URL = 'https://www.patreon.com/c/ManOfGodSA/membership?utm_source=patreon&utm_medium=post&utm_campaign=reading-join'
+$PIXEL_EMBED = '(?m)^[ \t]*!\[\[((?:Daily/)?Pixel-Headers/[^\]|]+)(?:\|([^\]]*))?\]\][ \t]*$'
+$BARE_REF = '^((?:[1-3]\s)?[A-Z][a-z]+(?:\s(?:of\s)?[A-Z][a-z]+)*)\s+(\d+)\s*(?:v|:)\s*(\d+)(?:\s*(?:to|-|–)\s*(\d+))?$'
+$SMALL_WORDS = @('a','an','and','as','at','but','by','for','from','in','into','of','on','or','the','to','with')
 
 # ── helpers ──────────────────────────────────────────────────────────────────
 
@@ -65,6 +79,82 @@ function Split-Frontmatter([string]$Text) {
     $tags = @([regex]::Matches($m.Groups[1].Value, '(?m)^\s*-\s*(\S+)\s*$') |
         ForEach-Object { $_.Groups[1].Value })
     return $tags, $Text.Substring($m.Index + $m.Length)
+}
+
+function Get-FrontmatterFields([string]$Text) {
+    # Scalar frontmatter fields (question, patreon_title) as a hashtable.
+    $fields = @{}
+    $m = [regex]::Match($Text, '(?s)^---\r?\n(.*?)\r?\n---')
+    if (-not $m.Success) { return $fields }
+    foreach ($f in [regex]::Matches($m.Groups[1].Value, '(?m)^([A-Za-z_][\w-]*):[ \t]*(\S.*?)[ \t]*\r?$')) {
+        $v = $f.Groups[2].Value
+        if ($v.Length -ge 2 -and $v[0] -eq $v[-1] -and ($v[0] -eq '"' -or $v[0] -eq "'")) { $v = $v.Substring(1, $v.Length - 2) }
+        $fields[$f.Groups[1].Value] = $v
+    }
+    return $fields
+}
+
+function Get-TitleCase([string]$Text) {
+    # 'Formed From The Dust' -> 'Formed From the Dust' (small words lower, except first).
+    $words = $Text -split '\s+' | Where-Object { $_ }
+    $out = for ($i = 0; $i -lt $words.Count; $i++) {
+        if ($i -gt 0 -and $SMALL_WORDS -contains $words[$i].ToLower()) { $words[$i].ToLower() } else { $words[$i] }
+    }
+    return ($out -join ' ')
+}
+
+function Get-PrettyRef([string]$Title) {
+    # 'Genesis 2 v 3 to 7' -> 'Genesis 2:3–7'; $null when the title is more than a reference.
+    $m = [regex]::Match($Title.Trim(), $BARE_REF)
+    if (-not $m.Success) { return $null }
+    $ref = '{0} {1}:{2}' -f $m.Groups[1].Value, $m.Groups[2].Value, $m.Groups[3].Value
+    if ($m.Groups[4].Success) { $ref += [char]0x2013 + $m.Groups[4].Value }
+    return $ref
+}
+
+function Get-HarvestedTheme([string]$Body) {
+    # Thematic alias of the first page on the note's harvested-verse-pages line.
+    $i = $Body.IndexOf($SKIP_FROM)
+    if ($i -lt 0) { return $null }
+    $m = [regex]::Match($Body.Substring($i), '\[\[([^\]|#]+)')
+    if (-not $m.Success) { return $null }
+    $page = Join-Path (Join-Path $VAULT 'Bible') ($m.Groups[1].Value.Trim() + '.md')
+    if (-not (Test-Path -LiteralPath $page)) { return $null }
+    $fm = [regex]::Match([IO.File]::ReadAllText($page), '(?s)^---\r?\n(.*?)\r?\n---')
+    if (-not $fm.Success) { return $null }
+    $block = [regex]::Match($fm.Groups[1].Value + "`n", '(?m)^aliases:\s*\r?\n((?:[ \t]+-.*\r?\n?)+)')
+    if (-not $block.Success) { return $null }
+    foreach ($a in [regex]::Matches($block.Groups[1].Value, '(?m)^[ \t]+-[ \t]*(.+?)[ \t]*\r?$')) {
+        $alias = $a.Groups[1].Value.Trim('"', "'")
+        if ($alias -and $alias -notmatch '^(?:[1-3]\s?)?[A-Za-z ]+\s\d+:\d+') { return $alias }
+    }
+    return $null
+}
+
+function Get-PostTitle([string]$Name, [hashtable]$Fields, [string[]]$Tags, [string]$Body) {
+    # Keep descriptive titles; give a bare reference a theme so it reads as a reason to click.
+    $ref = Get-PrettyRef $Name
+    if (-not $ref) { return $Name }
+    $theme = if ($Fields['patreon_title']) { $Fields['patreon_title'] } else { Get-HarvestedTheme $Body }
+    if (-not $theme -and $Tags.Count) { $theme = (Get-Culture).TextInfo.ToTitleCase(($Tags[0] -replace '-', ' ')) }
+    if ($theme) { return '{0}: {1}' -f (Get-TitleCase $theme), $ref }
+    return $ref
+}
+
+function Get-Closing([hashtable]$Fields, $Ref, [string]$Body, [string]$SiteUrl) {
+    # Question for the comments, site link and the 'join free' line.
+    $out = [System.Collections.Generic.List[string]]::new()
+    $question = $Fields['question']
+    $main = ($Body -split [regex]::Escape($SKIP_FROM), 2)[0]
+    if (-not $question -and $main -notmatch '(?mi)^#{1,6}\s+.*\bquestions?\b') {
+        $question = $(if ($Ref) { "What stood out to you in ${Ref}?" } else { "What stood out to you in today's reading?" }) +
+            ' Share it in the comments below.'
+    }
+    if ($question) { $out.Add("<h1>Your turn</h1>`n<p>$(ConvertTo-Inline $question)</p>") }
+    $out.Add("<p>Read it on the site: <a href=`"$SiteUrl`">$SiteUrl</a></p>")
+    $out.Add("<p><strong>Join free to get each day's reading by email:</strong> " +
+        "<a href=`"$([System.Net.WebUtility]::HtmlEncode($JOIN_URL))`">patreon.com/c/ManOfGodSA</a></p>")
+    return ($out -join "`n")
 }
 
 function ConvertTo-Inline([string]$Line) {
@@ -88,6 +178,7 @@ function ConvertTo-Inline([string]$Line) {
     $out.Add((& $enc $line.Substring($pos)))
     $text = [string]::Concat($out)
     $text = [regex]::Replace($text, '\*\*(.+?)\*\*', '<strong>$1</strong>')
+    $text = [regex]::Replace($text, '(?<![\w*])\*(?=\S)(.+?)(?<=\S)\*(?![\w*])', '<em>$1</em>')   # *italic*
     return [regex]::Replace($text, '(?<![\w*])_(.+?)_(?![\w*])', '<em>$1</em>')
 }
 
@@ -142,6 +233,7 @@ function ConvertTo-PostBody([string]$Body) {
         $partsLast = $parts[$parts.Count - 1]
         $headLast = $headings[$headings.Count - 1]
         if ($trim -match '^(\[\[[^\]]+\]\]\s*)+$') { continue }                    # backlink line
+        if ($trim -match '^!\[\[[^\]]+\]\]$') { continue }                         # image embed (pixel header, added as <img> above)
         if ((-not $headLast) -and
             ($trim -match '^(\[[^\]]+\]\([^)]+\)\s*\*?\s*)+$')) {
             continue                                                              # plain reading-links line
@@ -214,9 +306,24 @@ $date, $title = $m.Groups[1].Value, $m.Groups[2].Value.Trim()
 
 $text = [IO.File]::ReadAllText($notePath)
 $tags, $body = Split-Frontmatter $text
-$siteUrl = "$SITE/daily/$(ConvertTo-Slug $stem)/"
+$tags = @($tags)
+$fields = Get-FrontmatterFields $text
+$slug = ConvertTo-Slug $stem
+$siteUrl = "$SITE/daily/$slug/"
+$noteName = $title
+$title = Get-PostTitle $noteName $fields $tags $body
 $postHtml = ConvertTo-PostBody $body
-$postHtml += "`n<p>Read it on the site: <a href=`"$siteUrl`">$siteUrl</a></p>"
+$image = $null
+$pm = [regex]::Match($body, $PIXEL_EMBED)
+if ($pm.Success) {
+    $rel = if ($pm.Groups[1].Value.StartsWith('Daily/')) { $pm.Groups[1].Value } else { 'Daily/' + $pm.Groups[1].Value }
+    $image = Join-Path $VAULT $rel
+    $alt = if ($pm.Groups[2].Value.Trim()) { $pm.Groups[2].Value.Trim() } else { "Pixel art for today's reading" }
+    $ext = [IO.Path]::GetExtension($rel).ToLower()
+    $postHtml = ('<p><img src="{0}" alt="{1}"></p>' -f "$SITE/daily/$slug/pixel-header$ext",
+        [System.Net.WebUtility]::HtmlEncode($alt)) + "`n" + $postHtml
+}
+$postHtml += "`n" + (Get-Closing $fields (Get-PrettyRef $noteName) $body $siteUrl)
 
 if (-not $Out) { $Out = Join-Path ([IO.Path]::GetTempPath()) "patreon-$date" }
 if (-not [IO.Path]::IsPathRooted($Out)) { $Out = Join-Path (Get-Location) $Out }
@@ -226,11 +333,11 @@ $utf8noBom = [Text.UTF8Encoding]::new($false)
 # post-body.html: raw fragment (same HTML the macOS script puts on its clipboard)
 [IO.File]::WriteAllText((Join-Path $Out 'post-body.html'), $postHtml, $utf8noBom)
 [IO.File]::WriteAllText((Join-Path $Out 'post.json'), (ConvertTo-Json (@{
-        title = $title; date = $date; tags = @($tags); site_url = $siteUrl }) -Depth 3),
+        title = $title; date = $date; tags = @($tags); site_url = $siteUrl; image = $image }) -Depth 3),
     $utf8noBom)
 
 # post.html: interactive review page - type your comment, then copy as rich text
-$json = ConvertTo-Json -Compress @{ title = $title; date = $date; tags = @($tags); site_url = $siteUrl }
+$json = ConvertTo-Json -Compress @{ title = $title; date = $date; tags = @($tags); site_url = $siteUrl; image = $image }
 $tagsHtml = [System.Net.WebUtility]::HtmlEncode(($tags -join ', '))
 $titleHtml = [System.Net.WebUtility]::HtmlEncode($title)
 $carbon = $json   # valid JS object literal (no angle brackets in these fields)
@@ -333,4 +440,4 @@ if ($Copy) { Copy-HtmlToClipboard $postHtml }
 if ($Open) { Start-Process (Join-Path $Out 'post.html') }
 
 ConvertTo-Json -Compress @{
-    title = $title; date = $date; tags = @($tags); site_url = $siteUrl }
+    title = $title; date = $date; tags = @($tags); site_url = $siteUrl; image = $image }

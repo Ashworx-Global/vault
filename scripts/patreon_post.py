@@ -4,12 +4,21 @@
 The Patreon API v2 is read-only, so posts are created in the browser. This
 script prepares everything the browser step needs:
 
-  * title        - the part of the note name in brackets, e.g. "Big Picture Hope"
+  * title        - the part of the note name in brackets, e.g. "Big Picture Hope".
+                   When that is only a reference ("Genesis 2 v 3 to 7") it gets a
+                   theme in front: "Formed From the Dust: Genesis 2:3–7". The theme is
+                   frontmatter `patreon_title:`, else the thematic alias of the first
+                   harvested verse page, else the first tag.
   * date         - the note's own date (used as the publish date)
   * tags         - the note's frontmatter tags (the same ones the site uses)
   * site_url     - the published vault page for the note
-  * body (html)  - intro, then per reading: a linked heading, the quoted
-                   verses and the commentary, with Obsidian syntax removed
+  * image        - the note's pixel header PNG (local path), if it has one, to upload
+                   as the post image in case Patreon drops the pasted picture
+  * body (html)  - the pixel header picture, the intro, then per reading: a linked
+                   heading, the quoted verses and the commentary, with Obsidian syntax
+                   removed; then a question for the comments (frontmatter `question:`,
+                   unless the note has its own question section), the site link and a
+                   "join free" line
 
 Usage:
   patreon_post.py "Daily/2026-10-19 (Big Picture Hope).md" --out DIR [--copy]
@@ -33,6 +42,18 @@ import quote_blocks  # noqa: E402
 
 SITE = "https://manofgod.online"
 SKIP_FROM = "## Harvested verse pages"
+REPO = Path(__file__).resolve().parent.parent
+# Same "join free" target as the site (build-site.py PATREON_JOIN), tagged so analytics can see
+# which members came from the posts themselves.
+JOIN_URL = ("https://www.patreon.com/c/ManOfGodSA/membership"
+            "?utm_source=patreon&utm_medium=post&utm_campaign=reading-join")
+PIXEL_EMBED_RE = re.compile(r"^[ \t]*!\[\[((?:Daily/)?Pixel-Headers/[^\]|]+)(?:\|([^\]]*))?\]\][ \t]*$", re.M)
+BARE_REF_RE = re.compile(
+    r"^((?:[1-3]\s)?[A-Z][a-z]+(?:\s(?:of\s)?[A-Z][a-z]+)*)\s+(\d+)\s*(?:v|:)\s*(\d+)"
+    r"(?:\s*(?:to|-|–)\s*(\d+))?$")
+REF_ALIAS_RE = re.compile(r"^(?:[1-3]\s?)?[A-Za-z ]+\s\d+:\d+")
+SMALL_WORDS = {"a", "an", "and", "as", "at", "but", "by", "for", "from", "in", "into", "of",
+               "on", "or", "the", "to", "with"}
 
 
 def slugify(name: str) -> str:
@@ -44,11 +65,101 @@ def slugify(name: str) -> str:
 
 def split_frontmatter(text: str):
     """Return (tags, body) from a note whose frontmatter starts on line 1."""
-    m = re.match(r"---\n(.*?)\n---\n", text, re.S)
+    tags, _fields, body = parse_frontmatter(text)
+    return tags, body
+
+
+def parse_frontmatter(text: str):
+    """Return (tags, scalar fields such as question/patreon_title, body)."""
+    m = re.match(r"---\n(.*?)\n---[ \t]*\n", text, re.S)
     if not m:
-        return [], text
-    tags = re.findall(r"^\s*-\s*(\S+)\s*$", m.group(1), re.M)
-    return tags, text[m.end():]
+        return [], {}, text
+    fm = m.group(1)
+    tags = re.findall(r"^\s*-\s*(\S+)\s*$", fm, re.M)
+    fields = {}
+    for key, value in re.findall(r"^([A-Za-z_][\w-]*):[ \t]*(\S.*?)[ \t]*$", fm, re.M):
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+            value = value[1:-1]
+        fields[key] = value
+    return tags, fields, text[m.end():]
+
+
+def title_case(text: str) -> str:
+    """'Formed From The Dust' -> 'Formed From the Dust' (small words lower, except first)."""
+    words = text.split()
+    return " ".join(w if i == 0 or w.lower() not in SMALL_WORDS else w.lower()
+                    for i, w in enumerate(words))
+
+
+def pretty_ref(title: str):
+    """'Genesis 2 v 3 to 7' -> 'Genesis 2:3–7'; None when the title is more than a reference."""
+    m = BARE_REF_RE.match(title.strip())
+    if not m:
+        return None
+    book, chapter, first, last = m.groups()
+    return f"{book} {chapter}:{first}" + (f"–{last}" if last else "")
+
+
+def harvested_theme(body: str, vault: Path = REPO):
+    """Thematic alias of the first page on the note's harvested-verse-pages line."""
+    _, _, tail = body.partition(SKIP_FROM)
+    m = re.search(r"\[\[([^\]|#]+)", tail)
+    if not m:
+        return None
+    page = vault / "Bible" / f"{m.group(1).strip()}.md"
+    if not page.is_file():
+        return None
+    fm = re.match(r"---\n(.*?)\n---", page.read_text(encoding="utf-8"), re.S)
+    block = re.search(r"^aliases:\s*\n((?:[ \t]+-.*\n?)+)", fm.group(1) + "\n", re.M) if fm else None
+    if not block:
+        return None
+    for alias in re.findall(r"^[ \t]+-[ \t]*(.+?)[ \t]*$", block.group(1), re.M):
+        alias = alias.strip("\"'")
+        if alias and not REF_ALIAS_RE.match(alias):
+            return alias
+    return None
+
+
+def post_title(name: str, fields: dict, tags: list, body: str, vault: Path = REPO) -> str:
+    """Keep descriptive titles; give a bare reference a theme so it reads as a reason to click."""
+    ref = pretty_ref(name)
+    if not ref:
+        return name
+    theme = fields.get("patreon_title") or harvested_theme(body, vault)
+    if not theme and tags:
+        theme = tags[0].replace("-", " ").title()
+    return f"{title_case(theme)}: {ref}" if theme else ref
+
+
+def pixel_header(body: str, slug: str, vault: Path = REPO):
+    """(img html for the post, local PNG path) for the note's pixel header embed, or (None, None)."""
+    m = PIXEL_EMBED_RE.search(body)
+    if not m:
+        return None, None
+    rel = m.group(1) if m.group(1).startswith("Daily/") else f"Daily/{m.group(1)}"
+    local = vault / rel
+    alt = (m.group(2) or "").strip() or "Pixel art for today's reading"
+    url = f"{SITE}/daily/{slug}/pixel-header{local.suffix.lower() or '.png'}"
+    return f'<p><img src="{html.escape(url)}" alt="{html.escape(alt)}"></p>', local
+
+
+def has_question_section(body: str) -> bool:
+    return bool(re.search(r"^#{1,6}\s+.*\bquestions?\b", body.split(SKIP_FROM)[0], re.M | re.I))
+
+
+def closing(fields: dict, ref, body: str, site_url: str) -> str:
+    """Question for the comments, site link and the 'join free' line."""
+    out = []
+    question = fields.get("question")
+    if not question and not has_question_section(body):
+        question = (f"What stood out to you in {ref}?" if ref else "What stood out to you in today's reading?") \
+            + " Share it in the comments below."
+    if question:
+        out.append(f"<h1>Your turn</h1>\n<p>{inline(question)}</p>")
+    out.append(f'<p>Read it on the site: <a href="{site_url}">{site_url}</a></p>')
+    out.append(f'<p><strong>Join free to get each day\'s reading by email:</strong> '
+               f'<a href="{html.escape(JOIN_URL)}">patreon.com/c/ManOfGodSA</a></p>')
+    return "\n".join(out)
 
 
 def inline(line: str) -> str:
@@ -203,26 +314,31 @@ def main():
     if not m:
         sys.exit(f"Can't read date/title from note name: {stem}")
     date = m.group(1)
-    title = re.sub(r"^\d{4}-\d{2}-\d{2}\s*", "", stem).strip("() ").strip()
+    title = note_name = re.sub(r"^\d{4}-\d{2}-\d{2}\s*", "", stem).strip("() ").strip()
 
-    tags, body = split_frontmatter(note.read_text(encoding="utf-8"))
-    site_url = f"{SITE}/daily/{slugify(stem)}/"
+    tags, fields, body = parse_frontmatter(note.read_text(encoding="utf-8"))
+    slug = slugify(stem)
+    site_url = f"{SITE}/daily/{slug}/"
+    title = post_title(title, fields, tags, body)
+    img_html, img_path = pixel_header(body, slug)
     post_html = build_body(body)
-    post_html += f'\n<p>Read it on the site: <a href="{site_url}">{site_url}</a></p>'
+    if img_html:
+        post_html = img_html + "\n" + post_html
+    post_html += "\n" + closing(fields, pretty_ref(note_name), body, site_url)
 
+    info = {"title": title, "date": date, "tags": tags, "site_url": site_url,
+            "image": str(img_path) if img_path else None}
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     preview_html = render_preview(title, post_html, tags)
     (out / "post.html").write_text(preview_html, encoding="utf-8")
-    (out / "post.json").write_text(json.dumps(
-        {"title": title, "date": date, "tags": tags, "site_url": site_url}, indent=2),
-        encoding="utf-8")
+    (out / "post.json").write_text(json.dumps(info, indent=2, ensure_ascii=False), encoding="utf-8")
     if args.copy:
         try:
             copy_html(post_html)
         except (RuntimeError, OSError, subprocess.CalledProcessError) as exc:
             ap.exit(1, f"Clipboard copy failed: {exc}\n")
-    print(json.dumps({"title": title, "date": date, "tags": tags, "site_url": site_url}))
+    print(json.dumps(info, ensure_ascii=False))
 
 
 if __name__ == "__main__":

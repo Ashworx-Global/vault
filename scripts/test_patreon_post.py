@@ -98,5 +98,84 @@ class ClipboardTests(unittest.TestCase):
         run.assert_not_called()
 
 
+class PostExtrasTests(unittest.TestCase):
+    """Themed title, pixel header picture, closing question and join line."""
+
+    NOTE_BODY = """![[Daily/Pixel-Headers/2026-12-14-genesis-2-v-3-to-7.png|Pixel art: Genesis 2:7]]
+
+Our reflection.
+## Harvested verse pages
+%% harvested-verse-pages %%
+[[Genesis 2 v 4–7]] · [[Genesis 2 v 7]]
+"""
+
+    def setUp(self):
+        import tempfile
+        from pathlib import Path
+        self.tmp = tempfile.TemporaryDirectory()
+        self.vault = Path(self.tmp.name)
+        (self.vault / "Bible").mkdir()
+        (self.vault / "Bible" / "Genesis 2 v 4–7.md").write_text(
+            '---\ntags:\n  - genesis\naliases:\n  - "Genesis 2:4–7"\n  - Formed From The Dust\n'
+            "cssclasses:\n  - verse\n---\n", encoding="utf-8")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_frontmatter_keeps_tags_and_reads_scalar_fields(self):
+        text = '---\ntags:\n  - creation\n  - work\nquestion: "Where do you see God at work?"\n---\nBody\n'
+        tags, fields, body = patreon_post.parse_frontmatter(text)
+        self.assertEqual(tags, ["creation", "work"])
+        self.assertEqual(fields["question"], "Where do you see God at work?")
+        self.assertEqual(body, "Body\n")
+        self.assertEqual(patreon_post.split_frontmatter(text), (["creation", "work"], "Body\n"))
+
+    def test_pretty_ref_only_for_bare_references(self):
+        self.assertEqual(patreon_post.pretty_ref("Genesis 2 v 3 to 7"), "Genesis 2:3–7")
+        self.assertEqual(patreon_post.pretty_ref("Genesis 1 v 3- 5"), "Genesis 1:3–5")
+        self.assertEqual(patreon_post.pretty_ref("1 John 4 v 8"), "1 John 4:8")
+        self.assertEqual(patreon_post.pretty_ref("Song of Solomon 2 v 1-4"), "Song of Solomon 2:1–4")
+        self.assertIsNone(patreon_post.pretty_ref("When Love Is Lost, Labor Is in Vain"))
+
+    def test_bare_reference_title_gets_harvested_theme(self):
+        title = patreon_post.post_title("Genesis 2 v 3 to 7", {}, ["creation"], self.NOTE_BODY, self.vault)
+        self.assertEqual(title, "Formed from the Dust: Genesis 2:3–7")
+
+    def test_title_theme_order(self):
+        body = "No harvested pages."
+        self.assertEqual(
+            patreon_post.post_title("Genesis 2 v 3 to 7", {"patreon_title": "Breath Of Life"}, ["x"],
+                                    self.NOTE_BODY, self.vault),
+            "Breath of Life: Genesis 2:3–7")
+        self.assertEqual(patreon_post.post_title("Genesis 1 v 1", {}, ["first-light"], body, self.vault),
+                         "First Light: Genesis 1:1")
+        self.assertEqual(patreon_post.post_title("Genesis 1 v 1", {}, [], body, self.vault), "Genesis 1:1")
+        self.assertEqual(patreon_post.post_title("Big Picture Hope", {}, ["hope"], body, self.vault),
+                         "Big Picture Hope")
+
+    def test_pixel_header_picture(self):
+        img, local = patreon_post.pixel_header(self.NOTE_BODY, "2026-12-14-genesis-2-v-3-to-7", self.vault)
+        self.assertEqual(
+            img, '<p><img src="https://manofgod.online/daily/2026-12-14-genesis-2-v-3-to-7/pixel-header.png"'
+                 ' alt="Pixel art: Genesis 2:7"></p>')
+        self.assertEqual(local, self.vault / "Daily/Pixel-Headers/2026-12-14-genesis-2-v-3-to-7.png")
+        self.assertEqual(patreon_post.pixel_header("No picture.", "x", self.vault), (None, None))
+        self.assertNotIn("Pixel-Headers", patreon_post.build_body(self.NOTE_BODY))
+
+    def test_closing_default_question_and_join_line(self):
+        out = patreon_post.closing({}, "Genesis 2:3–7", "Our reflection.", "https://manofgod.online/daily/x/")
+        self.assertIn("<p>What stood out to you in Genesis 2:3–7? Share it in the comments below.</p>", out)
+        self.assertIn('href="https://manofgod.online/daily/x/"', out)
+        self.assertIn("utm_source=patreon&amp;utm_medium=post&amp;utm_campaign=reading-join", out)
+        self.assertLess(out.index("Your turn"), out.index("Join free"))
+
+    def test_closing_uses_frontmatter_question_and_respects_own_question_section(self):
+        out = patreon_post.closing({"question": "Where is *your* field?"}, None, "", "u")
+        self.assertIn("<p>Where is <em>your</em> field?</p>", out)
+        out = patreon_post.closing({}, "Genesis 2:3–7", "## Daily question\nWhat now?", "u")
+        self.assertNotIn("Your turn", out)
+        self.assertIn("Join free", out)
+
+
 if __name__ == "__main__":
     unittest.main()
