@@ -170,6 +170,7 @@ header { background: rgba(18,24,33,.95); backdrop-filter: blur(8px); border-bott
 .site-nav img { width: 56px; height: 56px; }
 .nav-links { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem .75rem; font-size: .9rem; }
 .nav-links > a, .nav-more summary { display: inline-flex; align-items: center; min-height: 44px; padding: .4rem .25rem; }
+.nav-links > a.nav-join { min-height: 36px; padding: .4rem .9rem; margin-right: .25rem; color: var(--color-ink); }
 .nav-more { position: relative; }
 .nav-more summary { cursor: pointer; color: var(--color-gold); }
 .nav-more summary::after { content: " ▾"; margin-left: .4rem; }
@@ -180,7 +181,7 @@ a:focus-visible, summary:focus-visible, button:focus-visible { outline: 2px soli
 :lang(he) { font-family: "Noto Serif Hebrew", "SBL Hebrew", "Ezra SIL", serif; font-size: 1.2em; line-height: 1.6; font-style: normal; }
 .home-hero { padding: clamp(1.5rem, 5vw, 3rem); border: 1px solid #292524; border-radius: 1rem; background: var(--color-panel); }
 .home-hero h1 { max-width: 18ch; font-size: clamp(2.25rem, 5vw, 3.8rem); line-height: 1.1; }
-@media (max-width: 640px) { header { position: static; } .nav-links { gap: .25rem .5rem; } }
+@media (max-width: 640px) { header { position: static; } .nav-links { gap: .25rem .5rem; } .nav-join-long { display: none; } .nav-links > a.nav-join { padding: .35rem .7rem; } }
 """
 
 BASE_TMPL = """<!DOCTYPE html>
@@ -206,6 +207,7 @@ BASE_TMPL = """<!DOCTYPE html>
 <nav class="site-nav" aria-label="Main navigation">
 <a href="@@BASE@@/" aria-label="Man of God home"><img src="@@BASE@@/logos/icon-256.png" alt="Man of God" loading="eager" width="56" height="56"></a>
 <div class="nav-links">
+<a class="btn nav-join" href="https://www.patreon.com/c/ManOfGodSA/membership?utm_source=manofgod.online&amp;utm_medium=site&amp;utm_campaign=nav-join" target="_blank" rel="noopener" data-goatcounter-click="patreon-join-nav" aria-label="Join free on Patreon">Join free<span class="nav-join-long">&nbsp;on Patreon</span></a>
 <a href="@@BASE@@/daily/">Readings</a>
 <a href="@@BASE@@/resources/">Resources</a>
 <a href="@@BASE@@/about/">About</a>
