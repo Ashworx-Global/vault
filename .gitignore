@@ -57,3 +57,6 @@ yarn-error.log*
 
 # Phone sync state (scripts/phone-sync.py)
 .phone-sync/
+
+# Outreach leads hold people's contact details: keep them off the public repo
+.opencode/plans/outreach/
