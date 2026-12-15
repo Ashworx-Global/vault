@@ -152,6 +152,13 @@ Our reflection.
         self.assertEqual(patreon_post.post_title("Genesis 1 v 1", {}, [], body, self.vault), "Genesis 1:1")
         self.assertEqual(patreon_post.post_title("Big Picture Hope", {}, ["hope"], body, self.vault),
                          "Big Picture Hope")
+        # a theme that is already a full title is used as it is, not given the reference twice
+        self.assertEqual(
+            patreon_post.post_title("Genesis 2 v 8 to 14", {"patreon_title": "A Garden Planted in Eden: Genesis 2:8–14"},
+                                    [], body, self.vault),
+            "A Garden Planted in Eden: Genesis 2:8–14")
+        self.assertEqual(patreon_post.post_title("Genesis 2 v 8 to 14", {"theme": "Eden"}, [], body, self.vault),
+                         "Eden: Genesis 2:8–14")
 
     def test_pixel_header_picture(self):
         img, local = patreon_post.pixel_header(self.NOTE_BODY, "2026-12-14-genesis-2-v-3-to-7", self.vault)

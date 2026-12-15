@@ -7,8 +7,9 @@ script prepares everything the browser step needs:
   * title        - the part of the note name in brackets, e.g. "Big Picture Hope".
                    When that is only a reference ("Genesis 2 v 3 to 7") it gets a
                    theme in front: "Formed From the Dust: Genesis 2:3–7". The theme is
-                   frontmatter `patreon_title:`, else the thematic alias of the first
-                   harvested verse page, else the first tag.
+                   frontmatter `theme:` (or `patreon_title:`), else the thematic alias of
+                   the first harvested verse page, else the first tag. The site
+                   (build-site.py) uses the same title for the daily page.
   * date         - the note's own date (used as the publish date)
   * tags         - the note's frontmatter tags (the same ones the site uses)
   * site_url     - the published vault page for the note
@@ -127,9 +128,11 @@ def post_title(name: str, fields: dict, tags: list, body: str, vault: Path = REP
     ref = pretty_ref(name)
     if not ref:
         return name
-    theme = fields.get("patreon_title") or harvested_theme(body, vault)
+    theme = fields.get("theme") or fields.get("patreon_title") or harvested_theme(body, vault)
     if not theme and tags:
         theme = tags[0].replace("-", " ").title()
+    if theme and re.search(r"\d+:\d+", theme):  # already a full title ("A Garden in Eden: Genesis 2:8–14")
+        return title_case(theme)
     return f"{title_case(theme)}: {ref}" if theme else ref
 
 

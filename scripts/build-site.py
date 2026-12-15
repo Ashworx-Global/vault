@@ -39,6 +39,7 @@ from urllib.parse import quote, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import quote_blocks  # noqa: E402  (shared with patreon_post.py and substack_article.py)
+import patreon_post  # noqa: E402  (themed daily titles, the same as the Patreon post's)
 
 REPO = Path(__file__).resolve().parent.parent
 DAILY_DIR = REPO / "Daily"
@@ -1291,11 +1292,18 @@ def main() -> int:
         url = page_url("daily", slug, base)
         linkmap[stem.lower()] = url
         linkmap[slug] = url
-        fm, body = split_frontmatter(f.read_text(encoding="utf-8", errors="replace"))
+        raw = f.read_text(encoding="utf-8", errors="replace")
+        fm, body = split_frontmatter(raw)
         pixel_header, body = split_pixel_header(body)
         m = re.match(r"(\d{4}-\d{2}-\d{2})", stem)
+        # A bare reference ("Genesis 2 v 3 to 7") becomes "Formed from the Dust: Genesis 2:3–7", so the
+        # search result and heading say what the reading is about (theme: frontmatter, else the first
+        # harvested verse page's thematic alias, else the first tag). The URL still comes from the file name.
+        name = re.sub(r"^\d{4}-\d{2}-\d{2}\s*", "", stem).strip("() ")
+        title = patreon_post.post_title(name, patreon_post.parse_frontmatter(raw)[1], fm.get("tags", []),
+                                        body, REPO)
         pages.append({"kind": "daily", "file": f, "stem": stem, "slug": slug, "url": url,
-                      "title": re.sub(r"^\d{4}-\d{2}-\d{2}\s*", "", stem).strip("() "),
+                      "title": title,
                       "fm": fm, "body": body, "pixel_header": pixel_header, "date": m.group(1) if m else "",
                       "book": "", "chapter": "", "verse": ""})
 

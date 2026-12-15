@@ -137,8 +137,9 @@ function Get-PostTitle([string]$Name, [hashtable]$Fields, [string[]]$Tags, [stri
     # Keep descriptive titles; give a bare reference a theme so it reads as a reason to click.
     $ref = Get-PrettyRef $Name
     if (-not $ref) { return $Name }
-    $theme = if ($Fields['patreon_title']) { $Fields['patreon_title'] } else { Get-HarvestedTheme $Body }
+    $theme = if ($Fields['theme']) { $Fields['theme'] } elseif ($Fields['patreon_title']) { $Fields['patreon_title'] } else { Get-HarvestedTheme $Body }
     if (-not $theme -and $Tags.Count) { $theme = (Get-Culture).TextInfo.ToTitleCase(($Tags[0] -replace '-', ' ')) }
+    if ($theme -match '\d+:\d+') { return (Get-TitleCase $theme) }   # already a full title
     if ($theme) { return '{0}: {1}' -f (Get-TitleCase $theme), $ref }
     return $ref
 }
