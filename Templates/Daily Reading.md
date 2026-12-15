@@ -61,10 +61,15 @@ if (existing) {
 }
 
 const passage = ((await tp.system.prompt("Bible passage (e.g. Genesis 2 v 8 to 14, or Gen 2:8-14)", "", false)) || "").trim();
-const custom = ((await tp.system.prompt("Title (leave blank to use the passage)", "", false)) || "").trim();
+let custom = ((await tp.system.prompt("Title (leave blank to use the passage)", "", false)) || "").trim();
 
 let display = passage, linkLine = "", gateway = "", logos = "";
-const m = passage.match(/^((?:[1-3]\s?)?[A-Za-z]+(?:\s+of\s+[A-Za-z]+)?)\.?\s+(\d+)(?:\s*(?::|v)\s*(\d+)(?:\s*(?:-|–|to)\s*(\d+))?)?$/i);
+// "Gen 2:8-14", "Genesis 2 v 8 to 14", "Genesis 2 vs 8–14", "Genesis 2.8-14"
+const REF = /^((?:[1-3]\s?)?[A-Za-z]+(?:\s+of\s+[A-Za-z]+)?)\.?\s+(\d+)(?:\s*(?::|\.|v{1,2}s?\.?)\s*(\d+)(?:\s*(?:-|–|—|to)\s*(\d+))?)?[.\s]*$/i;
+const parse = s => { const r = s.trim().match(REF); return r && byKey[key(r[1])] ? r : null; };
+// A passage typed into the title prompt (passage left blank) still gets its links.
+const m = parse(passage) || parse(custom);
+if (m && !parse(passage)) custom = "";  // the title was the passage: name the note "Genesis 2 v 8 to 14"
 const book = m && byKey[key(m[1])];
 if (book) {
   const [ch, v1, v2] = [m[2], m[3], m[4]];
