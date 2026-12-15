@@ -1,0 +1,13 @@
+{
+  "activeSessionId": "session-1796641748156",
+  "sessions": [
+    {
+      "id": "session-1796641748156",
+      "title": "Default session",
+      "createdAt": 1796641748156,
+      "updatedAt": 1796641748156,
+      "messages": [],
+      "proposals": []
+    }
+  ]
+}

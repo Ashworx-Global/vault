@@ -1,6 +1,7 @@
 {
   "endpoint": "public",
   "serverUrl": "https://api.languagetool.org",
+  "apikeySecret": "",
   "autoCheckDelay": 3000,
   "shouldAutoCheck": true,
   "synonyms": "en",
@@ -14,7 +15,7 @@
   },
   "dictionary": [],
   "syncDictionary": false,
-  "remoteDictionary": [],
+  "pendingDictEdits": [],
   "pickyMode": false,
   "enabledCategories": [],
   "disabledCategories": [],

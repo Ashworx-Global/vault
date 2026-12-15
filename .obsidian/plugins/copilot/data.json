@@ -30,7 +30,7 @@
   "defaultSaveFolder": "copilot/copilot-conversations",
   "defaultConversationTag": "copilot-conversation",
   "autosaveChat": true,
-  "autoAddActiveContentToContext": true,
+  "autoAttachActiveNote": true,
   "defaultOpenArea": "view",
   "defaultSendShortcut": "enter",
   "customPromptsFolder": "copilot/copilot-custom-prompts",
@@ -318,14 +318,17 @@
   "inlineEditCommands": [],
   "projectList": [],
   "lastDismissedVersion": null,
-  "lastShownStartupVersion": "4.0.20",
+  "lastShownStartupVersion": "4.1.2",
   "passMarkdownImages": true,
   "enableAutonomousAgent": true,
   "enableCustomPromptTemplating": true,
   "enableSelfHostMode": false,
   "enableMiyo": false,
-  "enableMiyoSearchSkill": false,
+  "enableMiyoSearchSkill": true,
   "miyoSearchAll": false,
+  "miyoExtraSearchFolders": [],
+  "miyoSearchMaxResults": 20,
+  "miyoSearchMaxVariants": 2,
   "relevantNotesLiveUpdate": true,
   "miyoServerUrl": "",
   "selfHostSearchProvider": "firecrawl",
@@ -334,7 +337,7 @@
   "parallelApiKey": "",
   "exaApiKey": "",
   "supadataApiKey": "",
-  "docProcessorBackend": "plus",
+  "enableMiyoDocumentProcessing": false,
   "enableLexicalBoosts": true,
   "suggestedDefaultCommands": false,
   "autonomousAgentEnabledToolIds": [
@@ -362,14 +365,29 @@
   "convertedDocOutputFolder": "",
   "agentMode": {
     "byok": {},
-    "activeBackend": "opencode",
-    "backends": {},
+    "activeBackend": "claude",
+    "backends": {
+      "claude": {
+        "defaultMode": "auto"
+      }
+    },
     "debugFullFrames": true,
+    "offerFeedbackCards": true,
     "notificationSound": true,
     "notificationSoundId": "piano",
-    "welcomeDismissed": false,
     "skills": {
       "folder": "copilot/skills"
+    },
+    "deviceProfiles": {
+      "564ab1af-0377-4671-af47-cbf756dd02de": {
+        "claudeCliPath": "/home/macmint/.nvm/versions/node/v22.23.5/bin/claude",
+        "opencode": {
+          "binaryPath": "/home/macmint/.obsidian-copilot/opencode/2.2.7/bin/opencode",
+          "binaryVersion": "2.2.7",
+          "binarySource": "managed",
+          "probeSessionId": "ses_dd57f9e3cffeGtv36CdmHV8ftk"
+        }
+      }
     }
   },
   "providers": {
@@ -383,6 +401,18 @@
       "requiresApiKey": false,
       "providerId": "a001e158-0fba-434f-9a62-5543abcd8436",
       "addedAt": 1792412902393,
+      "apiKeyKeychainId": null
+    },
+    "6de48ff5-e3aa-40f2-9145-ea44247b33ac": {
+      "providerType": "openai-compatible",
+      "displayName": "OpenCode",
+      "origin": {
+        "kind": "agent",
+        "agentType": "opencode"
+      },
+      "requiresApiKey": false,
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "addedAt": 1796009386468,
       "apiKeyKeychainId": null
     }
   },
@@ -410,16 +440,6 @@
     {
       "providerId": "a001e158-0fba-434f-9a62-5543abcd8436",
       "info": {
-        "id": "fable",
-        "displayName": "Fable 5.1",
-        "description": "For your toughest challenges"
-      },
-      "configuredModelId": "96d0a067-c711-4989-89c0-88662546ff21",
-      "configuredAt": 1792412904104
-    },
-    {
-      "providerId": "a001e158-0fba-434f-9a62-5543abcd8436",
-      "info": {
         "id": "sonnet",
         "displayName": "Sonnet 5.5",
         "description": "Most efficient for simpler tasks"
@@ -436,6 +456,4977 @@
       },
       "configuredModelId": "4f0f02d1-6e71-4e08-8aa7-b74ed4a0376a",
       "configuredAt": 1792412904104
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-5.5",
+        "displayName": "openai/GPT-5.5",
+        "modalities": {
+          "input": [
+            "text",
+            "image",
+            "pdf"
+          ],
+          "output": [
+            "text"
+          ]
+        },
+        "limits": {
+          "context": 1000000,
+          "output": 128000,
+          "input": 922000
+        },
+        "reasoning": true,
+        "toolCall": true,
+        "releaseDate": "2026-04-23",
+        "cost": {
+          "input": 5,
+          "output": 30
+        }
+      },
+      "configuredModelId": "306f0784-92ad-4ec9-a797-e9900e1142b9",
+      "configuredAt": 1796009387146
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-5.5-fast",
+        "displayName": "openai/GPT-5.5 Fast",
+        "modalities": {
+          "input": [
+            "text",
+            "image",
+            "pdf"
+          ],
+          "output": [
+            "text"
+          ]
+        },
+        "limits": {
+          "context": 1000000,
+          "output": 128000
+        },
+        "reasoning": true,
+        "toolCall": true,
+        "releaseDate": "2026-04-23",
+        "cost": {
+          "input": 12.5,
+          "output": 75,
+          "cacheRead": 1.25
+        }
+      },
+      "configuredModelId": "72ccbc5b-75cc-4dbb-9a58-712f660fe525",
+      "configuredAt": 1796009387148
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-5.6-luna",
+        "displayName": "openai/GPT-5.6 Luna",
+        "modalities": {
+          "input": [
+            "text",
+            "image",
+            "pdf"
+          ],
+          "output": [
+            "text"
+          ]
+        },
+        "limits": {
+          "context": 1050000,
+          "output": 128000,
+          "input": 922000
+        },
+        "reasoning": true,
+        "toolCall": true,
+        "releaseDate": "2026-07-09",
+        "cost": {
+          "input": 0.2,
+          "output": 1.2,
+          "cacheRead": 0.02,
+          "cacheWrite": 0.25
+        }
+      },
+      "configuredModelId": "95cd9db2-b66f-4952-ba76-16ee188e6944",
+      "configuredAt": 1796009387149
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-5.6-luna-fast",
+        "displayName": "openai/GPT-5.6 Luna Fast",
+        "modalities": {
+          "input": [
+            "text",
+            "image",
+            "pdf"
+          ],
+          "output": [
+            "text"
+          ]
+        },
+        "limits": {
+          "context": 1050000,
+          "output": 128000,
+          "input": 922000
+        },
+        "reasoning": true,
+        "toolCall": true,
+        "releaseDate": "2026-07-09",
+        "cost": {
+          "input": 0.4,
+          "output": 2.4,
+          "cacheRead": 0.04,
+          "cacheWrite": 0.5
+        }
+      },
+      "configuredModelId": "aa6cf095-50b6-48cf-9c69-598d0938bc0a",
+      "configuredAt": 1796009387149
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-5.6-sol",
+        "displayName": "openai/GPT-5.6 Sol",
+        "modalities": {
+          "input": [
+            "text",
+            "image",
+            "pdf"
+          ],
+          "output": [
+            "text"
+          ]
+        },
+        "limits": {
+          "context": 1050000,
+          "output": 128000,
+          "input": 922000
+        },
+        "reasoning": true,
+        "toolCall": true,
+        "releaseDate": "2026-07-09",
+        "cost": {
+          "input": 4,
+          "output": 20,
+          "cacheRead": 0.4,
+          "cacheWrite": 5
+        }
+      },
+      "configuredModelId": "877915a5-daf1-432a-9660-f7724fb2cca6",
+      "configuredAt": 1796009387150
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-5.6-sol-fast",
+        "displayName": "openai/GPT-5.6 Sol Fast",
+        "modalities": {
+          "input": [
+            "text",
+            "image",
+            "pdf"
+          ],
+          "output": [
+            "text"
+          ]
+        },
+        "limits": {
+          "context": 1050000,
+          "output": 128000,
+          "input": 922000
+        },
+        "reasoning": true,
+        "toolCall": true,
+        "releaseDate": "2026-07-09",
+        "cost": {
+          "input": 8,
+          "output": 40,
+          "cacheRead": 0.8,
+          "cacheWrite": 10
+        }
+      },
+      "configuredModelId": "284ee1cb-2482-4329-97a0-e981e4fc455a",
+      "configuredAt": 1796009387150
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-5.6-terra",
+        "displayName": "openai/GPT-5.6 Terra",
+        "modalities": {
+          "input": [
+            "text",
+            "image",
+            "pdf"
+          ],
+          "output": [
+            "text"
+          ]
+        },
+        "limits": {
+          "context": 1050000,
+          "output": 128000,
+          "input": 922000
+        },
+        "reasoning": true,
+        "toolCall": true,
+        "releaseDate": "2026-07-09",
+        "cost": {
+          "input": 2,
+          "output": 12,
+          "cacheRead": 0.2,
+          "cacheWrite": 2.5
+        }
+      },
+      "configuredModelId": "fa970e13-4f97-45e8-b401-1f2843d23513",
+      "configuredAt": 1796009387150
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-5.6-terra-fast",
+        "displayName": "openai/GPT-5.6 Terra Fast",
+        "modalities": {
+          "input": [
+            "text",
+            "image",
+            "pdf"
+          ],
+          "output": [
+            "text"
+          ]
+        },
+        "limits": {
+          "context": 1050000,
+          "output": 128000,
+          "input": 922000
+        },
+        "reasoning": true,
+        "toolCall": true,
+        "releaseDate": "2026-07-09",
+        "cost": {
+          "input": 4,
+          "output": 24,
+          "cacheRead": 0.4,
+          "cacheWrite": 5
+        }
+      },
+      "configuredModelId": "9d3e1c07-af26-4706-9e24-26ebb712200e",
+      "configuredAt": 1796009387150
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-6-astra",
+        "displayName": "openai/GPT-6 Astra",
+        "modalities": {
+          "input": [
+            "text",
+            "image",
+            "pdf"
+          ],
+          "output": [
+            "text"
+          ]
+        },
+        "limits": {
+          "context": 1050000,
+          "output": 128000,
+          "input": 922000
+        },
+        "reasoning": true,
+        "toolCall": true,
+        "releaseDate": "2026-09-04",
+        "cost": {
+          "input": 10,
+          "output": 50,
+          "cacheRead": 1,
+          "cacheWrite": 12.5
+        }
+      },
+      "configuredModelId": "2666f281-041c-4930-9aba-d688861e3d3a",
+      "configuredAt": 1796009387151
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-6-astra-fast",
+        "displayName": "openai/GPT-6 Astra Fast",
+        "modalities": {
+          "input": [
+            "text",
+            "image",
+            "pdf"
+          ],
+          "output": [
+            "text"
+          ]
+        },
+        "limits": {
+          "context": 1050000,
+          "output": 128000,
+          "input": 922000
+        },
+        "reasoning": true,
+        "toolCall": true,
+        "releaseDate": "2026-09-04",
+        "cost": {
+          "input": 20,
+          "output": 100,
+          "cacheRead": 2,
+          "cacheWrite": 25
+        }
+      },
+      "configuredModelId": "25fee950-ea46-4715-83e2-4de28cd8572d",
+      "configuredAt": 1796009387151
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-6-luna",
+        "displayName": "openai/GPT-6 Luna",
+        "modalities": {
+          "input": [
+            "text",
+            "image",
+            "pdf"
+          ],
+          "output": [
+            "text"
+          ]
+        },
+        "limits": {
+          "context": 1050000,
+          "output": 128000,
+          "input": 922000
+        },
+        "reasoning": true,
+        "toolCall": true,
+        "releaseDate": "2026-09-22",
+        "cost": {
+          "input": 0.1,
+          "output": 0.5,
+          "cacheRead": 0.01,
+          "cacheWrite": 0.125
+        }
+      },
+      "configuredModelId": "d13850ad-01ef-4686-814f-b21e1f17b744",
+      "configuredAt": 1796009387151
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-6-luna-fast",
+        "displayName": "openai/GPT-6 Luna Fast",
+        "modalities": {
+          "input": [
+            "text",
+            "image",
+            "pdf"
+          ],
+          "output": [
+            "text"
+          ]
+        },
+        "limits": {
+          "context": 1050000,
+          "output": 128000,
+          "input": 922000
+        },
+        "reasoning": true,
+        "toolCall": true,
+        "releaseDate": "2026-09-22",
+        "cost": {
+          "input": 0.2,
+          "output": 1,
+          "cacheRead": 0.02,
+          "cacheWrite": 0.25
+        }
+      },
+      "configuredModelId": "b9505d93-9aa9-47de-93b4-6c370787641b",
+      "configuredAt": 1796009387151
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-6-sol",
+        "displayName": "openai/GPT-6 Sol",
+        "modalities": {
+          "input": [
+            "text",
+            "image",
+            "pdf"
+          ],
+          "output": [
+            "text"
+          ]
+        },
+        "limits": {
+          "context": 1050000,
+          "output": 128000,
+          "input": 922000
+        },
+        "reasoning": true,
+        "toolCall": true,
+        "releaseDate": "2026-09-22",
+        "cost": {
+          "input": 2,
+          "output": 10,
+          "cacheRead": 0.2,
+          "cacheWrite": 2.5
+        }
+      },
+      "configuredModelId": "301f81aa-7886-4aec-b7c9-c9b996882159",
+      "configuredAt": 1796009387151
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-6-sol-fast",
+        "displayName": "openai/GPT-6 Sol Fast",
+        "modalities": {
+          "input": [
+            "text",
+            "image",
+            "pdf"
+          ],
+          "output": [
+            "text"
+          ]
+        },
+        "limits": {
+          "context": 1050000,
+          "output": 128000,
+          "input": 922000
+        },
+        "reasoning": true,
+        "toolCall": true,
+        "releaseDate": "2026-09-22",
+        "cost": {
+          "input": 4,
+          "output": 20,
+          "cacheRead": 0.4,
+          "cacheWrite": 5
+        }
+      },
+      "configuredModelId": "f6193e83-9ea6-497e-be80-ab14b0982926",
+      "configuredAt": 1796009387152
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-6.1-sol",
+        "displayName": "openai/GPT-6.1 Sol",
+        "modalities": {
+          "input": [
+            "text",
+            "image",
+            "pdf"
+          ],
+          "output": [
+            "text"
+          ]
+        },
+        "limits": {
+          "context": 1050000,
+          "output": 128000,
+          "input": 922000
+        },
+        "reasoning": true,
+        "toolCall": true,
+        "releaseDate": "2026-09-29",
+        "cost": {
+          "input": 2,
+          "output": 10,
+          "cacheRead": 0.1,
+          "cacheWrite": 2.5
+        }
+      },
+      "configuredModelId": "94ff6471-b18c-4b28-904c-15a0d15b083a",
+      "configuredAt": 1796009387152
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-6.1-sol-fast",
+        "displayName": "openai/GPT-6.1 Sol Fast",
+        "modalities": {
+          "input": [
+            "text",
+            "image",
+            "pdf"
+          ],
+          "output": [
+            "text"
+          ]
+        },
+        "limits": {
+          "context": 1050000,
+          "output": 128000,
+          "input": 922000
+        },
+        "reasoning": true,
+        "toolCall": true,
+        "releaseDate": "2026-09-29",
+        "cost": {
+          "input": 4,
+          "output": 20,
+          "cacheRead": 0.2,
+          "cacheWrite": 5
+        }
+      },
+      "configuredModelId": "4a3635fc-6398-4da1-a968-e6d691632034",
+      "configuredAt": 1796009387152
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-6.1-terra",
+        "displayName": "openai/GPT-6.1 Terra",
+        "modalities": {
+          "input": [
+            "text",
+            "image",
+            "pdf"
+          ],
+          "output": [
+            "text"
+          ]
+        },
+        "limits": {
+          "context": 1050000,
+          "output": 128000,
+          "input": 922000
+        },
+        "reasoning": true,
+        "toolCall": true,
+        "releaseDate": "2026-10-26",
+        "cost": {
+          "input": 1,
+          "output": 5,
+          "cacheRead": 0.05,
+          "cacheWrite": 1.25
+        }
+      },
+      "configuredModelId": "88cf3892-a1f5-4433-80f8-67b1f00acc1a",
+      "configuredAt": 1796009387152
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-6.1-terra-fast",
+        "displayName": "openai/GPT-6.1 Terra Fast",
+        "modalities": {
+          "input": [
+            "text",
+            "image",
+            "pdf"
+          ],
+          "output": [
+            "text"
+          ]
+        },
+        "limits": {
+          "context": 1050000,
+          "output": 128000,
+          "input": 922000
+        },
+        "reasoning": true,
+        "toolCall": true,
+        "releaseDate": "2026-10-26",
+        "cost": {
+          "input": 2,
+          "output": 10,
+          "cacheRead": 0.1,
+          "cacheWrite": 2.5
+        }
+      },
+      "configuredModelId": "c89d4e31-aebb-4956-9c38-0419bd9f5063",
+      "configuredAt": 1796009387153
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "opencode/big-pickle",
+        "displayName": "opencode/Big Pickle"
+      },
+      "configuredModelId": "762ac14c-8acd-442b-a74d-3f530cc745e2",
+      "configuredAt": 1796009387153
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "opencode/deepseek-v4.1-flash-free",
+        "displayName": "opencode/DeepSeek V4.1 Flash Free"
+      },
+      "configuredModelId": "62600fcf-bd95-4461-96a7-94c9ebd42b07",
+      "configuredAt": 1796009387153
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "opencode/hy4-flash-free",
+        "displayName": "opencode/Hy4 flash Free"
+      },
+      "configuredModelId": "d472631c-7813-49d5-851c-5c6852fd5ad2",
+      "configuredAt": 1796009387154
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "opencode/iceman-free",
+        "displayName": "opencode/Iceman Free"
+      },
+      "configuredModelId": "2a58a967-411f-48dd-877b-0d196becb11b",
+      "configuredAt": 1796009387154
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "opencode/mimo-v2.6-flash-free",
+        "displayName": "opencode/MiMo-V2.6-Flash Free"
+      },
+      "configuredModelId": "b9598000-a088-469b-985a-9eebc53d8edf",
+      "configuredAt": 1796009387154
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "opencode/nemotron-3.5-lightning-free",
+        "displayName": "opencode/Nemotron 3.5 Lightning Free"
+      },
+      "configuredModelId": "9472ad03-d408-469a-aff6-e3698389b8a4",
+      "configuredAt": 1796009387154
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "opencode/nemotron-3.5-super-vl-free",
+        "displayName": "opencode/Nemotron 3.5 Super VL Free"
+      },
+      "configuredModelId": "c69a4f5c-add3-4fe3-889b-2b28291694dd",
+      "configuredAt": 1796009387154
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "opencode/tidepool-alpha-free",
+        "displayName": "opencode/Tidepool Alpha Free"
+      },
+      "configuredModelId": "c34e20c5-5351-4de7-bb74-d384e5e44d8e",
+      "configuredAt": 1796009387155
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "opencode-go/claude-haiku-5-5",
+        "displayName": "opencode-go/Claude Haiku 5.5"
+      },
+      "configuredModelId": "9236b1d5-693b-45af-be8d-8ab16e604113",
+      "configuredAt": 1796009387155
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "opencode-go/deepseek-v4-pro",
+        "displayName": "opencode-go/DeepSeek V4 Pro"
+      },
+      "configuredModelId": "0a932c79-4d19-47fb-90c5-6cb79ab815b1",
+      "configuredAt": 1796009387156
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "opencode-go/deepseek-v4.1-flash",
+        "displayName": "opencode-go/DeepSeek V4.1 Flash 1214"
+      },
+      "configuredModelId": "2ed28e67-370b-4ce7-a4d4-ddea3f71428e",
+      "configuredAt": 1796009387156
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "opencode-go/gemini-4-argon",
+        "displayName": "opencode-go/Gemini 4 Argon"
+      },
+      "configuredModelId": "db821e16-dbac-4d8c-8a21-174e753c8392",
+      "configuredAt": 1796009387156
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "opencode-go/glm-5.3",
+        "displayName": "opencode-go/GLM-5.3"
+      },
+      "configuredModelId": "3851369c-87bd-4981-bb3a-60a22f0e399b",
+      "configuredAt": 1796009387156
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "opencode-go/glm-5.3-flash",
+        "displayName": "opencode-go/GLM-5.3-Flash"
+      },
+      "configuredModelId": "2e7a508d-19dc-43ce-9caa-7e8f6280b385",
+      "configuredAt": 1796009387156
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "opencode-go/gpt-5.6-luna",
+        "displayName": "opencode-go/GPT-5.6 Luna"
+      },
+      "configuredModelId": "50fb6c19-6023-4257-bb2a-66510aab160b",
+      "configuredAt": 1796009387156
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "opencode-go/gpt-6-luna",
+        "displayName": "opencode-go/GPT-6 Luna"
+      },
+      "configuredModelId": "f664fc2d-e170-42c2-83b9-e782b7a46d7f",
+      "configuredAt": 1796009387157
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "opencode-go/grok-4.7",
+        "displayName": "opencode-go/Grok 4.7"
+      },
+      "configuredModelId": "0ab61997-4167-41a6-aff4-d2e3bea92c37",
+      "configuredAt": 1796009387157
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "opencode-go/hy4",
+        "displayName": "opencode-go/Hy4"
+      },
+      "configuredModelId": "2c8d052c-bf26-41ee-b616-416ebe29883c",
+      "configuredAt": 1796009387157
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "opencode-go/iceman-contributor-free",
+        "displayName": "opencode-go/Iceman Contributor Free"
+      },
+      "configuredModelId": "94aa0a17-a295-447e-9403-2d4edee373e7",
+      "configuredAt": 1796009387158
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "opencode-go/kimi-k3",
+        "displayName": "opencode-go/Kimi K3"
+      },
+      "configuredModelId": "8d3beb49-21cc-4545-930a-984eb90ea9ff",
+      "configuredAt": 1796009387158
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "opencode-go/kimi-k3.1-pro",
+        "displayName": "opencode-go/Kimi K3.1 Pro"
+      },
+      "configuredModelId": "cf152ad2-7ccb-4f83-a0c5-b514a09037af",
+      "configuredAt": 1796009387159
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "opencode-go/longcat-2.5",
+        "displayName": "opencode-go/LongCat-2.5"
+      },
+      "configuredModelId": "10041a7e-28c1-4da5-8ace-665cf93b2b05",
+      "configuredAt": 1796009387159
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "opencode-go/mimo-v2.6-flash",
+        "displayName": "opencode-go/MiMo-V2.6-Flash"
+      },
+      "configuredModelId": "6463d33d-26d2-4c07-9f2b-dc0b382a7893",
+      "configuredAt": 1796009387159
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "opencode-go/mimo-v2.6-pro",
+        "displayName": "opencode-go/MiMo-V2.6-Pro"
+      },
+      "configuredModelId": "057bd15e-ae06-4760-ba43-670a063b1565",
+      "configuredAt": 1796009387159
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "opencode-go/minimax-m3.1-flash",
+        "displayName": "opencode-go/MiniMax M3.1 Flash"
+      },
+      "configuredModelId": "a4c5f43b-74d7-4b6e-be5f-dbf4acddbe7b",
+      "configuredAt": 1796009387159
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "opencode-go/minimax-m3",
+        "displayName": "opencode-go/MiniMax-M3"
+      },
+      "configuredModelId": "75998051-71c2-4c06-ae26-278033d8d76d",
+      "configuredAt": 1796009387160
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "opencode-go/muse-spark-1.2-contributor",
+        "displayName": "opencode-go/Muse Spark 1.2 Contributor"
+      },
+      "configuredModelId": "e107087b-325b-4e13-8c50-a62cbd0d9e92",
+      "configuredAt": 1796009387160
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "opencode-go/muse-spark-1.3-contributor",
+        "displayName": "opencode-go/Muse Spark 1.3 Contributor"
+      },
+      "configuredModelId": "6ee6c066-52ca-48b4-a51e-57d4047117d3",
+      "configuredAt": 1796009387160
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "opencode-go/qwen3.7-plus",
+        "displayName": "opencode-go/Qwen3.7 Plus"
+      },
+      "configuredModelId": "1665539b-5b71-4f91-a715-996ad875a50b",
+      "configuredAt": 1796009387160
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "opencode-go/qwen3.8-flash",
+        "displayName": "opencode-go/Qwen3.8 Flash"
+      },
+      "configuredModelId": "6b8f1c9f-edbc-4d29-ab03-08eb6193a2ae",
+      "configuredAt": 1796009387160
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "opencode-go/qwen3.8-max",
+        "displayName": "opencode-go/Qwen3.8 Max"
+      },
+      "configuredModelId": "0c89c8cc-a66e-49c4-a27b-6457f7cfbca4",
+      "configuredAt": 1796009387161
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "opencode-go/qwen4-max",
+        "displayName": "opencode-go/Qwen4 Max"
+      },
+      "configuredModelId": "7c67c079-53e5-4feb-96df-acd3fd3d79d2",
+      "configuredAt": 1796009387161
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/aion-labs/aion-3.5",
+        "displayName": "openrouter/Aion 3.5"
+      },
+      "configuredModelId": "1660d5fc-6d14-49bb-9c7e-a412a5c7c8b8",
+      "configuredAt": 1796009387161
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/aion-labs/aion-3.5-mini",
+        "displayName": "openrouter/Aion 3.5 Mini"
+      },
+      "configuredModelId": "03f30bf4-5ed7-41b7-95cf-fb5ea7572582",
+      "configuredAt": 1796009387161
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/aion-labs/aion-2.0",
+        "displayName": "openrouter/Aion-2.0"
+      },
+      "configuredModelId": "492225f6-ab8b-480e-9aff-b24d074ca6ba",
+      "configuredAt": 1796009387162
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/aion-labs/aion-3.0",
+        "displayName": "openrouter/Aion-3.0"
+      },
+      "configuredModelId": "8497c21e-3fc5-4288-8d01-23caf225b7ea",
+      "configuredAt": 1796009387162
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/aion-labs/aion-3.0-mini",
+        "displayName": "openrouter/Aion-3.0-Mini"
+      },
+      "configuredModelId": "0f53a018-3716-4625-8189-22026c7fec78",
+      "configuredAt": 1796009387162
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/aion-labs/aion-rp-llama-3.1-8b",
+        "displayName": "openrouter/Aion-RP 1.0 (8B)"
+      },
+      "configuredModelId": "8e92eb2b-5ad8-4405-8ae2-c8918062b514",
+      "configuredAt": 1796009387162
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/openrouter/auto",
+        "displayName": "openrouter/Auto Router"
+      },
+      "configuredModelId": "96c22d3a-8fb4-43fe-9993-1b3eb8ec6eaf",
+      "configuredAt": 1796009387162
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/reflection/beam-1.0-501b-a23b",
+        "displayName": "openrouter/Beam 1.0 501B A23B"
+      },
+      "configuredModelId": "4d64fa7e-9c21-41a3-9d99-26b0f276f4c9",
+      "configuredAt": 1796009387163
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/anthropic/claude-fable-5",
+        "displayName": "openrouter/Claude Fable 5"
+      },
+      "configuredModelId": "1ecc91c7-df2f-4cda-85ff-a48085755770",
+      "configuredAt": 1796009387163
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/anthropic/claude-fable-5.1",
+        "displayName": "openrouter/Claude Fable 5.1"
+      },
+      "configuredModelId": "af9bbdb1-f799-4e94-9346-7b823026e8cb",
+      "configuredAt": 1796009387163
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/anthropic/claude-fable-5.2",
+        "displayName": "openrouter/Claude Fable 5.2"
+      },
+      "configuredModelId": "9ef15a0f-9a69-4845-bca7-5aaa0a186bb8",
+      "configuredAt": 1796009387163
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/~anthropic/claude-fable-latest",
+        "displayName": "openrouter/Claude Fable Latest"
+      },
+      "configuredModelId": "59bdb981-dda7-4b73-b1fa-ef637674b54a",
+      "configuredAt": 1796009387164
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/anthropic/claude-haiku-4.5",
+        "displayName": "openrouter/Claude Haiku 4.5 (latest)"
+      },
+      "configuredModelId": "12b9988b-e85f-41b9-b5c3-765c0ff146de",
+      "configuredAt": 1796009387164
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/anthropic/claude-haiku-5.5",
+        "displayName": "openrouter/Claude Haiku 5.5"
+      },
+      "configuredModelId": "8410bf0a-8af2-47cf-be06-2eed3719a008",
+      "configuredAt": 1796009387164
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/~anthropic/claude-haiku-latest",
+        "displayName": "openrouter/Claude Haiku Latest"
+      },
+      "configuredModelId": "98a23238-69a0-4ca6-8362-3c785cdef049",
+      "configuredAt": 1796009387164
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/anthropic/claude-opus-4.1",
+        "displayName": "openrouter/Claude Opus 4.1 (latest)"
+      },
+      "configuredModelId": "c044eff0-9812-457b-93cf-7ebd98571852",
+      "configuredAt": 1796009387164
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/anthropic/claude-opus-4.5",
+        "displayName": "openrouter/Claude Opus 4.5 (latest)"
+      },
+      "configuredModelId": "0ea0f4a5-4702-407a-84ec-5cd96bd13bf1",
+      "configuredAt": 1796009387165
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/anthropic/claude-opus-4.6",
+        "displayName": "openrouter/Claude Opus 4.6"
+      },
+      "configuredModelId": "9314047d-0f82-4d45-8932-9bef2211a78a",
+      "configuredAt": 1796009387165
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/anthropic/claude-opus-4.7",
+        "displayName": "openrouter/Claude Opus 4.7"
+      },
+      "configuredModelId": "2a980e7b-0fa8-4601-83d1-b78f3cec3479",
+      "configuredAt": 1796009387165
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/anthropic/claude-opus-4.8",
+        "displayName": "openrouter/Claude Opus 4.8"
+      },
+      "configuredModelId": "2a9958ad-5e85-4f46-a257-8c9c459cf011",
+      "configuredAt": 1796009387165
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/anthropic/claude-opus-5",
+        "displayName": "openrouter/Claude Opus 5"
+      },
+      "configuredModelId": "f968ddb2-9d19-4d67-ae48-d9cc86e7de63",
+      "configuredAt": 1796009387165
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/anthropic/claude-opus-5.5",
+        "displayName": "openrouter/Claude Opus 5.5"
+      },
+      "configuredModelId": "0996c889-2b5c-4bad-a62b-cff38c0fce03",
+      "configuredAt": 1796009387166
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/~anthropic/claude-opus-latest",
+        "displayName": "openrouter/Claude Opus Latest"
+      },
+      "configuredModelId": "e680d22b-c3ed-4d64-b3dc-4d6fa411b325",
+      "configuredAt": 1796009387166
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/anthropic/claude-sonnet-4.5",
+        "displayName": "openrouter/Claude Sonnet 4.5 (latest)"
+      },
+      "configuredModelId": "b7f0643e-fac1-47a9-9e77-a7bd8f2d4711",
+      "configuredAt": 1796009387166
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/anthropic/claude-sonnet-4.6",
+        "displayName": "openrouter/Claude Sonnet 4.6"
+      },
+      "configuredModelId": "3be3e867-3be8-4b52-9950-0c5efe913940",
+      "configuredAt": 1796009387166
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/anthropic/claude-sonnet-5",
+        "displayName": "openrouter/Claude Sonnet 5"
+      },
+      "configuredModelId": "3e1e5abc-901a-4260-9a32-de9d95f3b326",
+      "configuredAt": 1796009387166
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/anthropic/claude-sonnet-5.5",
+        "displayName": "openrouter/Claude Sonnet 5.5"
+      },
+      "configuredModelId": "396ae893-5bdb-40c5-966b-a6e7ade14561",
+      "configuredAt": 1796009387167
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/~anthropic/claude-sonnet-latest",
+        "displayName": "openrouter/Claude Sonnet Latest"
+      },
+      "configuredModelId": "e163bf39-3192-4460-8999-883f228bf199",
+      "configuredAt": 1796009387167
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/cohere/command-a",
+        "displayName": "openrouter/Command A"
+      },
+      "configuredModelId": "abed6725-6b53-4c2e-935f-daafd5f2029e",
+      "configuredAt": 1796009387167
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/cohere/command-a-plus",
+        "displayName": "openrouter/Command A+"
+      },
+      "configuredModelId": "4369b407-95a4-46a1-99da-c5a50347d65c",
+      "configuredAt": 1796009387167
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/cohere/command-r-08-2024",
+        "displayName": "openrouter/Command R"
+      },
+      "configuredModelId": "158f43ee-7326-41e4-b7a1-2dc872ab522d",
+      "configuredAt": 1796009387167
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/cohere/command-r-plus-08-2024",
+        "displayName": "openrouter/Command R+"
+      },
+      "configuredModelId": "82c60c61-5fb5-45a0-bc30-cd42dbb6eb96",
+      "configuredAt": 1796009387168
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/cohere/command-r7b-12-2024",
+        "displayName": "openrouter/Command R7B"
+      },
+      "configuredModelId": "81f73664-8aa0-42dc-8865-3b322e23ced7",
+      "configuredAt": 1796009387168
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/thedrummer/cydonia-24b-v4.1",
+        "displayName": "openrouter/Cydonia 24B V4.1"
+      },
+      "configuredModelId": "741b2f21-b92f-475b-9df9-a4940029b49a",
+      "configuredAt": 1796009387168
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/radixark/daisyrose-27b",
+        "displayName": "openrouter/DaisyRose-27B"
+      },
+      "configuredModelId": "4e57f43a-ab46-4b7f-9cb4-ddc8b115c9ed",
+      "configuredAt": 1796009387168
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/deepseek/deepseek-chat",
+        "displayName": "openrouter/DeepSeek Chat"
+      },
+      "configuredModelId": "adaa31d7-13e6-4d6b-9ff7-c7fc0f990cb9",
+      "configuredAt": 1796009387168
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/~deepseek/deepseek-flash-latest",
+        "displayName": "openrouter/DeepSeek Flash Latest"
+      },
+      "configuredModelId": "fcacf06b-14f3-47e4-8ad6-884bce1db117",
+      "configuredAt": 1796009387169
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/~deepseek/deepseek-pro-latest",
+        "displayName": "openrouter/DeepSeek Pro Latest"
+      },
+      "configuredModelId": "5c233394-45e5-46aa-b3bb-9ed3fa451b00",
+      "configuredAt": 1796009387169
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/deepseek/deepseek-r1-0528",
+        "displayName": "openrouter/DeepSeek R1 0528"
+      },
+      "configuredModelId": "0ce7d60a-d125-4c7d-936a-9bdbbbe3919b",
+      "configuredAt": 1796009387169
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/tngtech/deepseek-r1t2-chimera",
+        "displayName": "openrouter/DeepSeek R1T2 Chimera"
+      },
+      "configuredModelId": "4d1b3949-8a09-4079-a53e-afbd9fc3a220",
+      "configuredAt": 1796009387169
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/deepseek/deepseek-chat-v3-0324",
+        "displayName": "openrouter/DeepSeek V3 0324"
+      },
+      "configuredModelId": "a54a45d9-9719-44e1-a1a1-9d28f2a805b5",
+      "configuredAt": 1796009387169
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/deepseek/deepseek-chat-v3.1",
+        "displayName": "openrouter/DeepSeek V3.1"
+      },
+      "configuredModelId": "73706ce5-67f5-410a-a589-eaf9810c3168",
+      "configuredAt": 1796009387170
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/deepseek/deepseek-v3.1-terminus",
+        "displayName": "openrouter/DeepSeek-V3.1-Terminus"
+      },
+      "configuredModelId": "0f08c236-c16e-4d74-a660-4a404b00f273",
+      "configuredAt": 1796009387170
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/deepseek/deepseek-v3.2",
+        "displayName": "openrouter/DeepSeek V3.2"
+      },
+      "configuredModelId": "d0c95710-b85a-416e-86c9-3638815371f0",
+      "configuredAt": 1796009387170
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/deepseek/deepseek-v3.2-exp",
+        "displayName": "openrouter/DeepSeek-V3.2-Exp"
+      },
+      "configuredModelId": "36552216-5f3d-4903-856b-0d5329c609b3",
+      "configuredAt": 1796009387170
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/deepseek/deepseek-v4-flash",
+        "displayName": "openrouter/DeepSeek V4 Flash"
+      },
+      "configuredModelId": "0029a0e4-2468-4432-82c0-29da30510319",
+      "configuredAt": 1796009387170
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/deepseek/deepseek-v4-flash-0731",
+        "displayName": "openrouter/DeepSeek V4 Flash 0731"
+      },
+      "configuredModelId": "ba1bc645-1152-449a-92a0-a7be04d5de4e",
+      "configuredAt": 1796009387170
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/~deepseek/deepseek-v4-flash-latest",
+        "displayName": "openrouter/DeepSeek V4 Flash Latest"
+      },
+      "configuredModelId": "b08ea035-70d0-4b40-b993-d18c78aa66d4",
+      "configuredAt": 1796009387171
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/deepseek/deepseek-v4-flash-vision-exp",
+        "displayName": "openrouter/DeepSeek V4 Flash Vision Exp"
+      },
+      "configuredModelId": "6a1ab488-f9b4-4769-a462-a7e1a3efb61b",
+      "configuredAt": 1796009387171
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/deepseek/deepseek-v4-pro",
+        "displayName": "openrouter/DeepSeek V4 Pro"
+      },
+      "configuredModelId": "9add7721-435b-458c-a3f3-0cb5ca27c5fb",
+      "configuredAt": 1796009387171
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/deepseek/deepseek-v4-pro-0813",
+        "displayName": "openrouter/DeepSeek V4 Pro 0813"
+      },
+      "configuredModelId": "4d87f189-9195-46c4-a8dd-90790240eb1f",
+      "configuredAt": 1796009387171
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/deepseek/deepseek-v4.1-flash",
+        "displayName": "openrouter/DeepSeek V4.1 Flash"
+      },
+      "configuredModelId": "04816db6-f7f7-4976-8c58-dc2dd7f311e0",
+      "configuredAt": 1796009387171
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "displayName": "openrouter/DeepSeek V4.1 Flash 1017"
+      },
+      "configuredModelId": "ed0c4a23-ab63-49a0-aec8-a73eb4e35714",
+      "configuredAt": 1796009387171
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/fireworks/ember-1",
+        "displayName": "openrouter/Ember-1"
+      },
+      "configuredModelId": "9e73033d-4167-45ea-add2-e6a738725861",
+      "configuredAt": 1796009387172
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/baidu/ernie-light-dt-1.0-intl",
+        "displayName": "openrouter/ERNIE-Light-DT-1.0"
+      },
+      "configuredModelId": "94a34272-32fe-44b4-a84d-75df2a0e133f",
+      "configuredAt": 1796009387172
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/scaledown/extract",
+        "displayName": "openrouter/Extract"
+      },
+      "configuredModelId": "fbb2be09-52f4-404d-b265-ae716ab6bd5d",
+      "configuredAt": 1796009387172
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/openrouter/free",
+        "displayName": "openrouter/Free Models Router"
+      },
+      "configuredModelId": "50252195-0c49-4fdd-81ff-73cbeceacd21",
+      "configuredAt": 1796009387173
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/sakana/fugu-max",
+        "displayName": "openrouter/Fugu Max"
+      },
+      "configuredModelId": "d2cc5ad3-fcbc-43cb-b5ba-e832c865be6a",
+      "configuredAt": 1796009387173
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/sakana/fugu-ultra",
+        "displayName": "openrouter/Fugu Ultra"
+      },
+      "configuredModelId": "a52c3e48-47ed-4ef1-ae89-31fa3dfd629f",
+      "configuredAt": 1796009387173
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/sakana/fugu-ultra-v2",
+        "displayName": "openrouter/Fugu Ultra v2"
+      },
+      "configuredModelId": "67ebc2c0-25f9-4497-abd2-bc499b9e7387",
+      "configuredAt": 1796009387173
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/openrouter/fusion",
+        "displayName": "openrouter/Fusion"
+      },
+      "configuredModelId": "963ec33b-3d15-4837-99a0-95e7ac8af0c8",
+      "configuredAt": 1796009387174
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/google/gemini-2.5-pro-preview",
+        "displayName": "openrouter/Gemini 2.5 Pro Preview 06-05"
+      },
+      "configuredModelId": "da334de5-31d8-45bc-bb41-cbc8ad7475b2",
+      "configuredAt": 1796009387174
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/google/gemini-3-flash-preview",
+        "displayName": "openrouter/Gemini 3 Flash Preview"
+      },
+      "configuredModelId": "1f3b1683-8f9a-44dd-9791-1cd6207e5153",
+      "configuredAt": 1796009387174
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/google/gemini-3.1-flash-lite",
+        "displayName": "openrouter/Gemini 3.1 Flash Lite"
+      },
+      "configuredModelId": "811ea87d-f5b1-46fa-8d26-5d048da54f49",
+      "configuredAt": 1796009387174
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/google/gemini-3.1-flash-lite-preview",
+        "displayName": "openrouter/Gemini 3.1 Flash Lite Preview"
+      },
+      "configuredModelId": "e5b9fbfe-6a1d-4e81-a18d-bc7a6d340907",
+      "configuredAt": 1796009387174
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/google/gemini-3.1-pro-preview",
+        "displayName": "openrouter/Gemini 3.1 Pro Preview"
+      },
+      "configuredModelId": "38ad7e61-5d67-44fd-8215-1d1647b410bf",
+      "configuredAt": 1796009387175
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/google/gemini-3.1-pro-preview-customtools",
+        "displayName": "openrouter/Gemini 3.1 Pro Preview Custom Tools"
+      },
+      "configuredModelId": "372e59d9-301e-4014-a8f4-658e53e9a82a",
+      "configuredAt": 1796009387175
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/google/gemini-3.5-flash",
+        "displayName": "openrouter/Gemini 3.5 Flash"
+      },
+      "configuredModelId": "fc373cb2-54b0-4b7f-a01a-c39ab7328a63",
+      "configuredAt": 1796009387175
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/google/gemini-3.5-flash-lite",
+        "displayName": "openrouter/Gemini 3.5 Flash Lite"
+      },
+      "configuredModelId": "cf9533a8-41cf-4a2b-bc6e-ce429b6fa01d",
+      "configuredAt": 1796009387175
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/google/gemini-3.6-flash",
+        "displayName": "openrouter/Gemini 3.6 Flash"
+      },
+      "configuredModelId": "d470b74b-7a3d-4f11-98f8-37227cbbe291",
+      "configuredAt": 1796009387175
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/google/gemini-3.7-flash",
+        "displayName": "openrouter/Gemini 3.7 Flash"
+      },
+      "configuredModelId": "89604046-e2bd-4dbb-aebe-3740a8a0aab4",
+      "configuredAt": 1796009387175
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/google/gemini-3.8-flash",
+        "displayName": "openrouter/Gemini 3.8 Flash"
+      },
+      "configuredModelId": "6c59d605-2a9b-40fb-84a0-51855343d2fb",
+      "configuredAt": 1796009387176
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/google/gemini-4-argon",
+        "displayName": "openrouter/Gemini 4 Argon"
+      },
+      "configuredModelId": "c5fdcbe4-6201-40a4-86de-17031e0ba495",
+      "configuredAt": 1796009387176
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/google/gemini-4-carbon",
+        "displayName": "openrouter/Gemini 4 Carbon"
+      },
+      "configuredModelId": "c15b92ca-1ec4-459c-96e5-3274c3d20562",
+      "configuredAt": 1796009387176
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/google/gemini-4-hydrogen",
+        "displayName": "openrouter/Gemini 4 Hydrogen"
+      },
+      "configuredModelId": "26c67a82-d928-4824-967a-ef51a3caa5a9",
+      "configuredAt": 1796009387176
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/google/gemini-4-neon",
+        "displayName": "openrouter/Gemini 4 Neon"
+      },
+      "configuredModelId": "1e8f6b0c-891f-484c-b42b-0defedb6f325",
+      "configuredAt": 1796009387176
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/~google/gemini-flash-latest",
+        "displayName": "openrouter/Gemini Flash Latest"
+      },
+      "configuredModelId": "bcfa8779-e9b7-4d90-83fc-d60f7140e673",
+      "configuredAt": 1796009387176
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/~google/gemini-pro-latest",
+        "displayName": "openrouter/Gemini Pro Latest"
+      },
+      "configuredModelId": "a7a865f2-0eb1-466c-9354-af739046c86d",
+      "configuredAt": 1796009387177
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/google/gemma-2-27b-it",
+        "displayName": "openrouter/Gemma 2 27B"
+      },
+      "configuredModelId": "a9170038-31fc-44d6-b5c9-b64e8df461ce",
+      "configuredAt": 1796009387177
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/google/gemma-3-12b-it",
+        "displayName": "openrouter/Gemma 3 12B IT"
+      },
+      "configuredModelId": "28d5f5dd-84c2-42b8-a79e-45661a4b79eb",
+      "configuredAt": 1796009387177
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/google/gemma-3-27b-it",
+        "displayName": "openrouter/Gemma 3 27B IT"
+      },
+      "configuredModelId": "f4dbed43-9f4d-41bc-9c37-64ecd89fbc07",
+      "configuredAt": 1796009387177
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/google/gemma-3-4b-it",
+        "displayName": "openrouter/Gemma 3 4B IT"
+      },
+      "configuredModelId": "d737781a-c723-4e4c-bd48-0b9316aba49c",
+      "configuredAt": 1796009387177
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/google/gemma-4-26b-a4b-it:free",
+        "displayName": "openrouter/Gemma 4 26B A4B  (free)"
+      },
+      "configuredModelId": "96ddc73f-383d-4d39-abf8-5b8dbf7e6eda",
+      "configuredAt": 1796009387178
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/google/gemma-4-26b-a4b-it",
+        "displayName": "openrouter/Gemma 4 26B A4B IT"
+      },
+      "configuredModelId": "6f39b2d5-ac71-4daf-8dc8-1f98e9330532",
+      "configuredAt": 1796009387178
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/google/gemma-4-31b-it:free",
+        "displayName": "openrouter/Gemma 4 31B (free)"
+      },
+      "configuredModelId": "865ff95b-ef7f-4342-97b0-443220f899ee",
+      "configuredAt": 1796009387178
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/google/gemma-4-31b-it",
+        "displayName": "openrouter/Gemma 4 31B IT"
+      },
+      "configuredModelId": "31b264fa-df7c-4fe6-9aae-13bcd24f4148",
+      "configuredAt": 1796009387178
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/elorian/glimpse",
+        "displayName": "openrouter/Glimpse"
+      },
+      "configuredModelId": "b65ff581-e12f-41c7-a119-2264dae360e3",
+      "configuredAt": 1796009387178
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/z-ai/glm-5.3-flashx",
+        "displayName": "openrouter/GLM-5.3-FlashX"
+      },
+      "configuredModelId": "27dbbb06-d27e-4bda-97b0-7b56906740d3",
+      "configuredAt": 1796009387179
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/z-ai/glm-5.3-prime",
+        "displayName": "openrouter/GLM 5.3 Prime"
+      },
+      "configuredModelId": "df865b21-7afc-456a-b80c-f0949107e529",
+      "configuredAt": 1796009387179
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/~z-ai/glm-flash-latest",
+        "displayName": "openrouter/GLM Flash Latest"
+      },
+      "configuredModelId": "3a593e08-8e59-4aa2-a578-b8f94b4475af",
+      "configuredAt": 1796009387179
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/~z-ai/glm-latest",
+        "displayName": "openrouter/GLM Latest"
+      },
+      "configuredModelId": "4b173f1e-8d41-420f-87cb-8a393167f4f0",
+      "configuredAt": 1796009387179
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/z-ai/glm-4.5-air",
+        "displayName": "openrouter/GLM-4.5-Air"
+      },
+      "configuredModelId": "75d35cb2-0ebe-4d97-87bb-42299c8a6c50",
+      "configuredAt": 1796009387179
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/z-ai/glm-4.6",
+        "displayName": "openrouter/GLM-4.6"
+      },
+      "configuredModelId": "4ca015a9-ee56-4994-a677-21d4e9c2ae2a",
+      "configuredAt": 1796009387180
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/z-ai/glm-4.6v",
+        "displayName": "openrouter/GLM-4.6V"
+      },
+      "configuredModelId": "6d3f9051-9897-4e5d-8983-c2a3f1538f7d",
+      "configuredAt": 1796009387180
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/z-ai/glm-4.7-flash",
+        "displayName": "openrouter/GLM-4.7-Flash"
+      },
+      "configuredModelId": "ff8d62df-e407-4073-ad9e-66c4282ff53f",
+      "configuredAt": 1796009387180
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/z-ai/glm-5",
+        "displayName": "openrouter/GLM-5"
+      },
+      "configuredModelId": "86ccdba8-9b3a-459d-bd3b-652f71b18345",
+      "configuredAt": 1796009387180
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/z-ai/glm-5-turbo",
+        "displayName": "openrouter/GLM-5-Turbo"
+      },
+      "configuredModelId": "1f442050-3383-4828-961a-247186a8a9a6",
+      "configuredAt": 1796009387181
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/z-ai/glm-5.1",
+        "displayName": "openrouter/GLM-5.1"
+      },
+      "configuredModelId": "c73fdd3f-3e5c-4253-9240-c12e4a963d35",
+      "configuredAt": 1796009387181
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/z-ai/glm-5.2",
+        "displayName": "openrouter/GLM-5.2"
+      },
+      "configuredModelId": "07eaa2b6-2a28-4bb3-aa39-0c0b62994642",
+      "configuredAt": 1796009387181
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/z-ai/glm-5.3",
+        "displayName": "openrouter/GLM-5.3"
+      },
+      "configuredModelId": "43cdbc96-e15d-4119-a678-850715d4ac0c",
+      "configuredAt": 1796009387181
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/z-ai/glm-5.3-flash",
+        "displayName": "openrouter/GLM-5.3-Flash"
+      },
+      "configuredModelId": "4a40414b-0734-42c6-91a1-2092ac9e3ff3",
+      "configuredAt": 1796009387182
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/z-ai/glm-5.3-flashx-legal",
+        "displayName": "openrouter/GLM-5.3-FlashX-Legal"
+      },
+      "configuredModelId": "279702dd-0e57-4e64-bdb6-891c9f00bd58",
+      "configuredAt": 1796009387182
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/z-ai/glm-5v-turbo",
+        "displayName": "openrouter/GLM-5V-Turbo"
+      },
+      "configuredModelId": "3aa0c2a0-830a-4083-a880-bbd2dfd0ed3a",
+      "configuredAt": 1796009387182
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/~openai/gpt-astra-latest",
+        "displayName": "openrouter/GPT Astra Latest"
+      },
+      "configuredModelId": "6ee96de8-1c1d-4f2b-8f01-fd4f7aa949c9",
+      "configuredAt": 1796009387182
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/openai/gpt-chat-latest",
+        "displayName": "openrouter/GPT Chat Latest"
+      },
+      "configuredModelId": "8b528ded-0a7d-44a7-adfe-db0eb068426e",
+      "configuredAt": 1796009387182
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/~openai/gpt-luna-latest",
+        "displayName": "openrouter/GPT Luna Latest"
+      },
+      "configuredModelId": "72914905-160d-4314-bb80-60738319a3e8",
+      "configuredAt": 1796009387183
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/~openai/gpt-mini-latest",
+        "displayName": "openrouter/GPT Mini Latest"
+      },
+      "configuredModelId": "57fde68b-6a42-4301-a78f-7019dbae27b2",
+      "configuredAt": 1796009387183
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/openai/gpt-oss-120b",
+        "displayName": "openrouter/GPT OSS 120B"
+      },
+      "configuredModelId": "9171d49e-3103-4dd5-8fb1-24bfa541b74e",
+      "configuredAt": 1796009387183
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/openai/gpt-oss-20b",
+        "displayName": "openrouter/GPT OSS 20B"
+      },
+      "configuredModelId": "7ed0bc15-4154-4881-a48e-4b869a8d0a13",
+      "configuredAt": 1796009387183
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/openai/gpt-oss-safeguard-20b",
+        "displayName": "openrouter/GPT OSS Safeguard 20B"
+      },
+      "configuredModelId": "dd9d3964-bbca-4961-92be-4f9f96e74e58",
+      "configuredAt": 1796009387183
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/~openai/gpt-sol-latest",
+        "displayName": "openrouter/GPT Sol Latest"
+      },
+      "configuredModelId": "5c4bb45b-c745-414e-82c9-69a48f8fa096",
+      "configuredAt": 1796009387184
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/~openai/gpt-terra-latest",
+        "displayName": "openrouter/GPT Terra Latest"
+      },
+      "configuredModelId": "eed2aecd-1622-47ee-8bbe-4485a1731115",
+      "configuredAt": 1796009387184
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/openai/gpt-4.1",
+        "displayName": "openrouter/GPT-4.1"
+      },
+      "configuredModelId": "38064472-a7c0-4b7b-909e-eb1a7b00ea0d",
+      "configuredAt": 1796009387185
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/openai/gpt-4.1-mini",
+        "displayName": "openrouter/GPT-4.1 mini"
+      },
+      "configuredModelId": "d169cc17-a2fc-4628-aa09-5b4ec2df6d9f",
+      "configuredAt": 1796009387185
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/openai/gpt-4.1-nano",
+        "displayName": "openrouter/GPT-4.1 nano"
+      },
+      "configuredModelId": "054cd6b1-a7e8-4cce-aac2-b5f85cd74fa0",
+      "configuredAt": 1796009387185
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/openai/gpt-4o",
+        "displayName": "openrouter/GPT-4o"
+      },
+      "configuredModelId": "7f08d6dc-4d47-4a3f-893e-43f1ba3b5e2f",
+      "configuredAt": 1796009387185
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/openai/gpt-4o-2024-08-06",
+        "displayName": "openrouter/GPT-4o (2024-08-06)"
+      },
+      "configuredModelId": "ebb48ce2-f301-48dc-9ba4-ed6a35aeaa38",
+      "configuredAt": 1796009387185
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/openai/gpt-4o-2024-11-20",
+        "displayName": "openrouter/GPT-4o (2024-11-20)"
+      },
+      "configuredModelId": "d2402051-1cfd-453f-bcb4-afca54f5e80e",
+      "configuredAt": 1796009387186
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/openai/gpt-4o-mini",
+        "displayName": "openrouter/GPT-4o mini"
+      },
+      "configuredModelId": "6817753c-acb2-42d6-8b81-65b0c5a91cd9",
+      "configuredAt": 1796009387186
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/openai/gpt-4o-mini-2024-07-18",
+        "displayName": "openrouter/GPT-4o-mini (2024-07-18)"
+      },
+      "configuredModelId": "7628568d-a6a5-4358-b3d8-b3c66729e3ed",
+      "configuredAt": 1796009387186
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/openai/gpt-5.1",
+        "displayName": "openrouter/GPT-5.1"
+      },
+      "configuredModelId": "c6d62312-7654-40eb-b31e-69909aeec789",
+      "configuredAt": 1796009387187
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/openai/gpt-5.1-codex",
+        "displayName": "openrouter/GPT-5.1 Codex"
+      },
+      "configuredModelId": "04d4d832-adb7-437e-b366-fc203c463c84",
+      "configuredAt": 1796009387187
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/openai/gpt-5.1-codex-max",
+        "displayName": "openrouter/GPT-5.1 Codex Max"
+      },
+      "configuredModelId": "f42458c7-558e-4011-8755-fa78dc709eec",
+      "configuredAt": 1796009387187
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/openai/gpt-5.1-codex-mini",
+        "displayName": "openrouter/GPT-5.1 Codex mini"
+      },
+      "configuredModelId": "57e70c97-1f35-4b93-ab52-fb63e71ab3f3",
+      "configuredAt": 1796009387188
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/openai/gpt-5.2",
+        "displayName": "openrouter/GPT-5.2"
+      },
+      "configuredModelId": "53edb980-d739-4587-bc66-47abb1cb8bce",
+      "configuredAt": 1796009387188
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/openai/gpt-5.2-codex",
+        "displayName": "openrouter/GPT-5.2 Codex"
+      },
+      "configuredModelId": "52e80daa-8bca-4376-82eb-7569664d9f16",
+      "configuredAt": 1796009387188
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/openai/gpt-5.2-pro",
+        "displayName": "openrouter/GPT-5.2 Pro"
+      },
+      "configuredModelId": "7bb91dbf-26d8-4218-9803-745d68b79624",
+      "configuredAt": 1796009387188
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/openai/gpt-5.3-codex",
+        "displayName": "openrouter/GPT-5.3 Codex"
+      },
+      "configuredModelId": "8bd2ae5a-17e7-4322-8e70-56b6fb60e20d",
+      "configuredAt": 1796009387188
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/openai/gpt-5.4",
+        "displayName": "openrouter/GPT-5.4"
+      },
+      "configuredModelId": "a7876f9f-e39e-4902-8e90-c85e0eddf12d",
+      "configuredAt": 1796009387188
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/openai/gpt-5.4-mini",
+        "displayName": "openrouter/GPT-5.4 mini"
+      },
+      "configuredModelId": "293e02ac-bd26-47a0-bda9-2863cba00666",
+      "configuredAt": 1796009387189
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/openai/gpt-5.4-nano",
+        "displayName": "openrouter/GPT-5.4 nano"
+      },
+      "configuredModelId": "1a4d4f3b-50d1-4a0c-b634-81e6d684130c",
+      "configuredAt": 1796009387189
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/openai/gpt-5.4-pro",
+        "displayName": "openrouter/GPT-5.4 Pro"
+      },
+      "configuredModelId": "41b7da7c-dd45-4ce8-9bbf-dc9296b4ae71",
+      "configuredAt": 1796009387189
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/openai/gpt-5.5",
+        "displayName": "openrouter/GPT-5.5"
+      },
+      "configuredModelId": "edb19281-ab50-4a4c-aa32-c579ef8dc5a2",
+      "configuredAt": 1796009387189
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/openai/gpt-5.5-pro",
+        "displayName": "openrouter/GPT-5.5 Pro"
+      },
+      "configuredModelId": "ea9cd48f-c86f-4af2-ad01-2fff4aa827c4",
+      "configuredAt": 1796009387189
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/openai/gpt-5.6-luna",
+        "displayName": "openrouter/GPT-5.6 Luna"
+      },
+      "configuredModelId": "3eca8e37-0596-4fa0-9d87-76ff28f50f6e",
+      "configuredAt": 1796009387189
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/openai/gpt-5.6-luna-pro",
+        "displayName": "openrouter/GPT-5.6 Luna Pro"
+      },
+      "configuredModelId": "6738c657-4853-4fd5-b891-56ad73f36a23",
+      "configuredAt": 1796009387190
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/openai/gpt-5.6-sol",
+        "displayName": "openrouter/GPT-5.6 Sol"
+      },
+      "configuredModelId": "6abf0124-3478-4880-8b9d-9cc5edc731ba",
+      "configuredAt": 1796009387190
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/openai/gpt-5.6-sol-pro",
+        "displayName": "openrouter/GPT-5.6 Sol Pro"
+      },
+      "configuredModelId": "3cbeb1a4-62f2-4646-b32d-31ba4c5ec11d",
+      "configuredAt": 1796009387190
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/openai/gpt-5.6-terra",
+        "displayName": "openrouter/GPT-5.6 Terra"
+      },
+      "configuredModelId": "6677e070-39ee-41aa-980c-deb88613dca5",
+      "configuredAt": 1796009387190
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/openai/gpt-5.6-terra-pro",
+        "displayName": "openrouter/GPT-5.6 Terra Pro"
+      },
+      "configuredModelId": "2845a364-e647-46b4-849d-f7bddd4921de",
+      "configuredAt": 1796009387190
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/openai/gpt-6-astra",
+        "displayName": "openrouter/GPT-6 Astra"
+      },
+      "configuredModelId": "5ca45c10-4c98-425b-949c-fcd41c15f1db",
+      "configuredAt": 1796009387191
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/openai/gpt-6-astra-pro",
+        "displayName": "openrouter/GPT-6 Astra Pro"
+      },
+      "configuredModelId": "f33c1bdb-c9ba-4898-a664-a2e499a6dde8",
+      "configuredAt": 1796009387191
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/openai/gpt-6-luna",
+        "displayName": "openrouter/GPT-6 Luna"
+      },
+      "configuredModelId": "e7d2ea8c-5887-44b3-b6f9-84f82aa3818e",
+      "configuredAt": 1796009387191
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/openai/gpt-6-luna-pro",
+        "displayName": "openrouter/GPT-6 Luna Pro"
+      },
+      "configuredModelId": "8cdc844c-39de-43a3-9635-1e9c285c5c13",
+      "configuredAt": 1796009387191
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/openai/gpt-6-sol",
+        "displayName": "openrouter/GPT-6 Sol"
+      },
+      "configuredModelId": "ea865e15-744e-432a-aae6-b14ca00b5c7e",
+      "configuredAt": 1796009387192
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/openai/gpt-6-sol-pro",
+        "displayName": "openrouter/GPT-6 Sol Pro"
+      },
+      "configuredModelId": "88b27176-b3d9-4f3b-980f-1a732b7c8aaa",
+      "configuredAt": 1796009387192
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/openai/gpt-6.1-sol",
+        "displayName": "openrouter/GPT-6.1 Sol"
+      },
+      "configuredModelId": "0d6ed61d-f506-4ddc-94fe-b34374607390",
+      "configuredAt": 1796009387192
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/openai/gpt-6.1-sol-pro",
+        "displayName": "openrouter/GPT-6.1 Sol Pro"
+      },
+      "configuredModelId": "8c345776-1a9c-4213-974a-9f2add5418a1",
+      "configuredAt": 1796009387192
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/openai/gpt-6.1-terra",
+        "displayName": "openrouter/GPT-6.1 Terra"
+      },
+      "configuredModelId": "43e5815e-82ba-4bc2-846e-fe45b4861d37",
+      "configuredAt": 1796009387192
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/openai/gpt-6.1-terra-pro",
+        "displayName": "openrouter/GPT-6.1 Terra Pro"
+      },
+      "configuredModelId": "baae6a7a-3ea7-4243-b8d0-3558a3bb6326",
+      "configuredAt": 1796009387193
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/openai/gpt-6.2-astra",
+        "displayName": "openrouter/GPT-6.2 Astra"
+      },
+      "configuredModelId": "999863a4-c48d-449c-a9b7-04f04cc3a14d",
+      "configuredAt": 1796009387193
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/openai/gpt-6.2-astra-pro",
+        "displayName": "openrouter/GPT-6.2 Astra Pro"
+      },
+      "configuredModelId": "037a1577-1ecb-4d9b-931d-9a87c9a31630",
+      "configuredAt": 1796009387193
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/openai/gpt-6.2-sol",
+        "displayName": "openrouter/GPT-6.2 Sol"
+      },
+      "configuredModelId": "b08cb9b0-9d21-4e2c-a6ce-fd0d13b5b96e",
+      "configuredAt": 1796009387193
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/openai/gpt-6.2-sol-pro",
+        "displayName": "openrouter/GPT-6.2 Sol Pro"
+      },
+      "configuredModelId": "5b11a040-f17d-407a-a0e9-e7bb454d44e5",
+      "configuredAt": 1796009387193
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/openai/gpt-audio",
+        "displayName": "openrouter/GPT-Audio"
+      },
+      "configuredModelId": "e9466729-a31f-41dc-8ef0-b34594112917",
+      "configuredAt": 1796009387194
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/openai/gpt-audio-mini",
+        "displayName": "openrouter/GPT-Audio Mini"
+      },
+      "configuredModelId": "75bcf0f7-9133-4fdd-a562-3c9537156094",
+      "configuredAt": 1796009387194
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/ibm-granite/granite-4.2-8b",
+        "displayName": "openrouter/Granite 4.2 8B"
+      },
+      "configuredModelId": "463d2bcc-f1b0-4081-a2f8-01f4bdd7aa11",
+      "configuredAt": 1796009387194
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/x-ai/grok-4.20",
+        "displayName": "openrouter/Grok 4.20"
+      },
+      "configuredModelId": "59e3dd9f-a158-4c54-a8ee-4646214daf25",
+      "configuredAt": 1796009387194
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/x-ai/grok-4.20-multi-agent",
+        "displayName": "openrouter/Grok 4.20 Multi-Agent"
+      },
+      "configuredModelId": "7eba48fa-1e2c-49be-923e-5c981c5a1a31",
+      "configuredAt": 1796009387194
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/x-ai/grok-4.3",
+        "displayName": "openrouter/Grok 4.3"
+      },
+      "configuredModelId": "23a0bb9f-aa34-437c-9ca8-0ba0d321e687",
+      "configuredAt": 1796009387195
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/x-ai/grok-4.5",
+        "displayName": "openrouter/Grok 4.5"
+      },
+      "configuredModelId": "67b4a617-0241-4194-a401-1443dab438d3",
+      "configuredAt": 1796009387195
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/x-ai/grok-4.6",
+        "displayName": "openrouter/Grok 4.6"
+      },
+      "configuredModelId": "3a451406-f64a-4dd6-8ab9-cf0a8a4efd27",
+      "configuredAt": 1796009387195
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/x-ai/grok-4.7",
+        "displayName": "openrouter/Grok 4.7"
+      },
+      "configuredModelId": "aa5ac5d8-2d28-47f7-8b74-2044b1a92e4f",
+      "configuredAt": 1796009387195
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/~x-ai/grok-latest",
+        "displayName": "openrouter/Grok Latest"
+      },
+      "configuredModelId": "0cf231d1-6330-4249-a409-b52465503ff5",
+      "configuredAt": 1796009387195
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/nousresearch/hermes-4-405b",
+        "displayName": "openrouter/Hermes 4 405B"
+      },
+      "configuredModelId": "98c8796f-60ac-44e3-be3a-806ba0879526",
+      "configuredAt": 1796009387196
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/tencent/hy-mt2-1.8b",
+        "displayName": "openrouter/Hy-MT2-1.8B"
+      },
+      "configuredModelId": "5fdc8273-1feb-4600-aa0a-146925785c3c",
+      "configuredAt": 1796009387196
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/tencent/hy-mt2-30b-a3b",
+        "displayName": "openrouter/Hy-MT2-30B-A3B"
+      },
+      "configuredModelId": "738a86cc-1541-4ecc-9549-35a1f5457133",
+      "configuredAt": 1796009387196
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/tencent/hy-mt2-7b",
+        "displayName": "openrouter/Hy-MT2-7B"
+      },
+      "configuredModelId": "f75ec60a-6951-4d1d-bdaf-7b36198381c7",
+      "configuredAt": 1796009387196
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/tencent/hy4",
+        "displayName": "openrouter/Hy4"
+      },
+      "configuredModelId": "f1a417e7-9fcc-4d90-bc2a-11a56f716a53",
+      "configuredAt": 1796009387197
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/tencent/hy4-flash",
+        "displayName": "openrouter/Hy4 flash"
+      },
+      "configuredModelId": "1b794045-c095-4972-8c7c-4fb3dae958c2",
+      "configuredAt": 1796009387197
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/thinkingmachines/inkling",
+        "displayName": "openrouter/Inkling"
+      },
+      "configuredModelId": "7d578800-b2f5-4dbe-9d10-131524fa3ad6",
+      "configuredAt": 1796009387197
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/thinkingmachines/inkling-2-mini",
+        "displayName": "openrouter/Inkling 2 Mini"
+      },
+      "configuredModelId": "e889003d-9e0b-4bf3-8c4d-9b75aac65b67",
+      "configuredAt": 1796009387198
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/thinkingmachines/inkling-2-small",
+        "displayName": "openrouter/Inkling 2 Small"
+      },
+      "configuredModelId": "61506093-7616-468c-b189-ac2c6a9b33db",
+      "configuredAt": 1796009387198
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/thinkingmachines/inkling-small",
+        "displayName": "openrouter/Inkling Small"
+      },
+      "configuredModelId": "18252314-e973-47af-b800-6f3553801c31",
+      "configuredAt": 1796009387198
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/moonshotai/kimi-k2.5",
+        "displayName": "openrouter/Kimi K2.5"
+      },
+      "configuredModelId": "5d6351b2-24cb-46ca-b914-82c43b8a0455",
+      "configuredAt": 1796009387199
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/moonshotai/kimi-k2.6",
+        "displayName": "openrouter/Kimi K2.6"
+      },
+      "configuredModelId": "54b69449-a6b9-4e14-b4b2-fddb6a1bbff8",
+      "configuredAt": 1796009387199
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/moonshotai/kimi-k2.7-code",
+        "displayName": "openrouter/Kimi K2.7 Code"
+      },
+      "configuredModelId": "3af5693e-9509-424c-b37a-b4ac4ac20f6c",
+      "configuredAt": 1796009387199
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/moonshotai/kimi-k3",
+        "displayName": "openrouter/Kimi K3"
+      },
+      "configuredModelId": "a4f14a19-8ba1-45f4-9aaf-d0a855002643",
+      "configuredAt": 1796009387199
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/moonshotai/kimi-k3.1-pro",
+        "displayName": "openrouter/Kimi K3.1 Pro"
+      },
+      "configuredModelId": "d25583fc-a6f5-45f7-bc63-f61870ab18e5",
+      "configuredAt": 1796009387199
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/~moonshotai/kimi-latest",
+        "displayName": "openrouter/Kimi Latest"
+      },
+      "configuredModelId": "e8e6752b-a78e-48bc-95f6-691fcc555b2d",
+      "configuredAt": 1796009387200
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/liquid/lfm-2.5-24b-a2b",
+        "displayName": "openrouter/LFM2.5-24B-A2B"
+      },
+      "configuredModelId": "87b2aee9-dcd3-4b41-9662-08aa17936867",
+      "configuredAt": 1796009387200
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/liquid/lfm-3-1.7b",
+        "displayName": "openrouter/LFM3-1.7B"
+      },
+      "configuredModelId": "553d6875-1811-403e-8ef9-c2eb692de6c6",
+      "configuredAt": 1796009387200
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/liquid/lfm-3-1.7b:free",
+        "displayName": "openrouter/LFM3-1.7B (free)"
+      },
+      "configuredModelId": "03bfddf8-d33c-422c-a2ec-c4a819e5e2ee",
+      "configuredAt": 1796009387200
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/inclusionai/ling-3.0-flash",
+        "displayName": "openrouter/Ling 3.0 Flash"
+      },
+      "configuredModelId": "444365ff-ece7-4637-8870-05fda2ce99d0",
+      "configuredAt": 1796009387200
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/inclusionai/ling-3.1-flash",
+        "displayName": "openrouter/Ling 3.1 Flash"
+      },
+      "configuredModelId": "769e8ea2-7e7a-4b09-a541-295ac413c804",
+      "configuredAt": 1796009387201
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/meta-llama/llama-3.2-3b-instruct",
+        "displayName": "openrouter/Llama 3.2 3B Instruct"
+      },
+      "configuredModelId": "3604d420-9b6e-4d0c-8017-88ee7a325c3c",
+      "configuredAt": 1796009387202
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/meta-llama/llama-4-maverick",
+        "displayName": "openrouter/Llama 4 Maverick"
+      },
+      "configuredModelId": "fbd64fe3-4b67-4ffe-9eff-ef72c929b758",
+      "configuredAt": 1796009387202
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/meta-llama/llama-4-scout",
+        "displayName": "openrouter/Llama 4 Scout"
+      },
+      "configuredModelId": "1812a192-53a8-474f-b42f-47e70905dd8b",
+      "configuredAt": 1796009387202
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/meta-llama/llama-guard-4-12b",
+        "displayName": "openrouter/Llama Guard 4 12B"
+      },
+      "configuredModelId": "8a7f1997-46c4-434b-b172-09c39107aab9",
+      "configuredAt": 1796009387202
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/meta-llama/llama-3.1-70b-instruct",
+        "displayName": "openrouter/Llama-3.1-70B-Instruct"
+      },
+      "configuredModelId": "0626a14d-6d38-4dd7-a24a-bc036c05eaf0",
+      "configuredAt": 1796009387203
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/meta-llama/llama-3.1-8b-instruct",
+        "displayName": "openrouter/Llama-3.1-8B-Instruct"
+      },
+      "configuredModelId": "04a54bf4-c0ef-41bf-8ae3-0811ccc07592",
+      "configuredAt": 1796009387203
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/meta-llama/llama-3.3-70b-instruct",
+        "displayName": "openrouter/Llama-3.3-70B-Instruct"
+      },
+      "configuredModelId": "03913a87-6a57-45c6-87db-7d2636958ab2",
+      "configuredAt": 1796009387203
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/kt/midm-k-3.0-pro",
+        "displayName": "openrouter/Mi:dm K 3.0 Pro"
+      },
+      "configuredModelId": "7611041d-4584-4536-8d57-5b0ed3120a9a",
+      "configuredAt": 1796009387203
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/xiaomi/mimo-v2.6-flash",
+        "displayName": "openrouter/MiMo-V2.6-Flash"
+      },
+      "configuredModelId": "71a6ecdd-3e5b-410a-bb29-e95765f94fea",
+      "configuredAt": 1796009387204
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/xiaomi/mimo-v2.6-flash-mopd",
+        "displayName": "openrouter/MiMo-V2.6-Flash-MOPD"
+      },
+      "configuredModelId": "80552a69-0d56-4bd4-b3c7-5f38bbe5657a",
+      "configuredAt": 1796009387204
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/xiaomi/mimo-v2.6-pro",
+        "displayName": "openrouter/MiMo-V2.6-Pro"
+      },
+      "configuredModelId": "196312dc-798f-4b4f-9273-c21087ca8aa0",
+      "configuredAt": 1796009387204
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/xiaomi/mimo-v2.6-pro-ultraspeed",
+        "displayName": "openrouter/MiMo-V2.6-Pro-UltraSpeed"
+      },
+      "configuredModelId": "f393e743-3b8e-4234-b2e1-29dc698dbbf9",
+      "configuredAt": 1796009387204
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/minimax/minimax-m2.5",
+        "displayName": "openrouter/MiniMax-M2.5"
+      },
+      "configuredModelId": "01dbea34-83c3-4e83-beca-b784e6979d0d",
+      "configuredAt": 1796009387204
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/minimax/minimax-m2.7",
+        "displayName": "openrouter/MiniMax-M2.7"
+      },
+      "configuredModelId": "d2992d48-1e62-43ad-9680-cc1fc320bdfa",
+      "configuredAt": 1796009387205
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/minimax/minimax-m3",
+        "displayName": "openrouter/MiniMax-M3"
+      },
+      "configuredModelId": "fc3290aa-e012-44ea-adb2-765b8e5c5479",
+      "configuredAt": 1796009387205
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/minimax/minimax-m3.1-flash",
+        "displayName": "openrouter/MiniMax-M3.1-Flash"
+      },
+      "configuredModelId": "562f2a2e-5c19-4ad7-b4b6-2748930ba7ca",
+      "configuredAt": 1796009387205
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/mistralai/ministral-14b-2512",
+        "displayName": "openrouter/Ministral 3 14B 2512"
+      },
+      "configuredModelId": "fc3e73c6-6388-434e-a769-7dc73e00b54f",
+      "configuredAt": 1796009387205
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/mistralai/ministral-3b-2512",
+        "displayName": "openrouter/Ministral 3 3B 2512"
+      },
+      "configuredModelId": "7f2d13b4-72b1-46e5-a267-937a6d570eae",
+      "configuredAt": 1796009387205
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/mistralai/ministral-8b-2512",
+        "displayName": "openrouter/Ministral 3 8B 2512"
+      },
+      "configuredModelId": "09f773f5-aca6-4bf3-92ad-148e80ec8d57",
+      "configuredAt": 1796009387206
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/mistralai/mistral-large-2512",
+        "displayName": "openrouter/Mistral Large 3"
+      },
+      "configuredModelId": "362b9412-3a21-4c5c-b28f-62b6e971ec90",
+      "configuredAt": 1796009387206
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/mistralai/mistral-large-4-0",
+        "displayName": "openrouter/Mistral Large 4"
+      },
+      "configuredModelId": "7efcbe4b-e5f5-4a63-bcb4-f0fad2d61dbc",
+      "configuredAt": 1796009387206
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/mistralai/mistral-nemo",
+        "displayName": "openrouter/Mistral Nemo"
+      },
+      "configuredModelId": "81a9c954-fbda-422e-801d-0c237a9a5209",
+      "configuredAt": 1796009387207
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/mistralai/mistral-small-24b-instruct-2501",
+        "displayName": "openrouter/Mistral Small 3"
+      },
+      "configuredModelId": "f4ad95e9-f5c8-4d4b-8b82-e63f2e4b554d",
+      "configuredAt": 1796009387207
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/mistralai/mistral-small-3.1-24b-instruct",
+        "displayName": "openrouter/Mistral Small 3.1 24B"
+      },
+      "configuredModelId": "7c47b6fc-1dd5-4b09-b968-3711306da01d",
+      "configuredAt": 1796009387207
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/mistralai/mistral-small-3.2-24b-instruct",
+        "displayName": "openrouter/Mistral Small 3.2 24B"
+      },
+      "configuredModelId": "2d006dd3-ae82-442c-bb3d-98655fd6028d",
+      "configuredAt": 1796009387207
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/mistralai/mistral-small-2603",
+        "displayName": "openrouter/Mistral Small 4"
+      },
+      "configuredModelId": "aa38d152-0ed7-4d67-bc58-56d804b4061d",
+      "configuredAt": 1796009387208
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/morph/morph-v3-fast",
+        "displayName": "openrouter/Morph V3 Fast"
+      },
+      "configuredModelId": "22381ef2-7a29-4af2-b200-f2c05772c5c0",
+      "configuredAt": 1796009387208
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/morph/morph-v3-large",
+        "displayName": "openrouter/Morph V3 Large"
+      },
+      "configuredModelId": "8f957b6e-8f12-4858-9ea6-8b54e5187cf1",
+      "configuredAt": 1796009387209
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/motif-technologies/motif-3",
+        "displayName": "openrouter/Motif 3"
+      },
+      "configuredModelId": "e1873e4b-1ec4-4618-8f7f-2f25a91c1d5c",
+      "configuredAt": 1796009387209
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/meta/muse-ember",
+        "displayName": "openrouter/Muse Ember"
+      },
+      "configuredModelId": "cae98dbc-ba51-4620-ae01-6258f1d90608",
+      "configuredAt": 1796009387209
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/meta/muse-glimmer-30b",
+        "displayName": "openrouter/Muse Glimmer 30B"
+      },
+      "configuredModelId": "3c7cf4cc-f891-4530-83a4-4b1784318d5c",
+      "configuredAt": 1796009387209
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/meta/muse-spark-1.1",
+        "displayName": "openrouter/Muse Spark 1.1"
+      },
+      "configuredModelId": "6a56d69d-7a0f-4894-adb3-af3905a3bbde",
+      "configuredAt": 1796009387209
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/meta/muse-spark-1.2",
+        "displayName": "openrouter/Muse Spark 1.2"
+      },
+      "configuredModelId": "e1afb609-acdc-4c78-a919-f899eb1f208b",
+      "configuredAt": 1796009387210
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/meta/muse-spark-1.2-contributor",
+        "displayName": "openrouter/Muse Spark 1.2 Contributor"
+      },
+      "configuredModelId": "bb99a5ba-92db-475d-83ab-48962d9ed12a",
+      "configuredAt": 1796009387210
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/meta/muse-spark-1.3",
+        "displayName": "openrouter/Muse Spark 1.3"
+      },
+      "configuredModelId": "d1eef7f2-21c2-49b5-8e9d-193dbce8167b",
+      "configuredAt": 1796009387210
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/meta/muse-spark-1.3-contributor",
+        "displayName": "openrouter/Muse Spark 1.3 Contributor"
+      },
+      "configuredModelId": "eea7bffd-efa2-481d-bd5a-bdfa65d38c3a",
+      "configuredAt": 1796009387210
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/meta/muse-spark-open",
+        "displayName": "openrouter/Muse Spark Open"
+      },
+      "configuredModelId": "efca8243-a8c5-468b-a3bf-54fcf36b2ba2",
+      "configuredAt": 1796009387210
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/meta/muse-wonder",
+        "displayName": "openrouter/Muse Wonder"
+      },
+      "configuredModelId": "0caf143b-43f6-4803-888d-f4a806b31255",
+      "configuredAt": 1796009387211
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/gryphe/mythomax-l2-13b",
+        "displayName": "openrouter/MythoMax L2 13B"
+      },
+      "configuredModelId": "2aa9ae9b-c37c-4d96-83df-7c2c64c5d56f",
+      "configuredAt": 1796009387211
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/nvidia/nemotron-3-nano-30b-a3b",
+        "displayName": "openrouter/Nemotron 3 Nano 30B A3B"
+      },
+      "configuredModelId": "74524630-d6e4-4084-8745-2c6dd742396d",
+      "configuredAt": 1796009387211
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+        "displayName": "openrouter/Nemotron 3 Nano Omni (free)"
+      },
+      "configuredModelId": "b73e1643-9f09-41e8-a6e9-69312bf7b8cb",
+      "configuredAt": 1796009387211
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/nvidia/nemotron-3-super-120b-a12b",
+        "displayName": "openrouter/Nemotron 3 Super 120B A12B"
+      },
+      "configuredModelId": "f4b94a1f-ce52-45e8-8b43-3bcbc776c1cf",
+      "configuredAt": 1796009387211
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+        "displayName": "openrouter/Nemotron 3 Ultra (free)"
+      },
+      "configuredModelId": "9572bb6a-eea2-4f46-ab07-d7f4c44f4d1a",
+      "configuredAt": 1796009387212
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/nvidia/nemotron-3-ultra-550b-a55b",
+        "displayName": "openrouter/Nemotron 3 Ultra 550B A55B"
+      },
+      "configuredModelId": "56f0f2f1-be15-4d01-b89e-fc21a3892f31",
+      "configuredAt": 1796009387212
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/nvidia/nemotron-3.5-lightning:free",
+        "displayName": "openrouter/Nemotron 3.5 Lightning (free)"
+      },
+      "configuredModelId": "d9346a57-99a1-43d0-9026-c07237fe30a3",
+      "configuredAt": 1796009387212
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/nvidia/nemotron-3.5-lightning",
+        "displayName": "openrouter/Nemotron 3.5 Lightning 30B A3B"
+      },
+      "configuredModelId": "ae827ec2-9104-474b-9982-4add682ac2d1",
+      "configuredAt": 1796009387212
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/nvidia/nemotron-3.5-super-vl",
+        "displayName": "openrouter/Nemotron 3.5 Super VL"
+      },
+      "configuredModelId": "83e68191-747c-469e-8433-7afa45e69607",
+      "configuredAt": 1796009387213
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/nvidia/nemotron-3.5-super-vl:free",
+        "displayName": "openrouter/Nemotron 3.5 Super VL (free)"
+      },
+      "configuredModelId": "4be6354e-09a3-4c2a-997c-e8c4d1807af8",
+      "configuredAt": 1796009387213
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/amazon/nova-2-lite-v1",
+        "displayName": "openrouter/Nova 2 Lite"
+      },
+      "configuredModelId": "09e589ce-0d99-4d97-8739-a2b935bfdaa7",
+      "configuredAt": 1796009387214
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/amazon/nova-lite-v1",
+        "displayName": "openrouter/Nova Lite 1.0"
+      },
+      "configuredModelId": "02f7048c-0040-4403-aa78-99fa7700321d",
+      "configuredAt": 1796009387214
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/amazon/nova-micro-v1",
+        "displayName": "openrouter/Nova Micro 1.0"
+      },
+      "configuredModelId": "2b0dd816-172e-474d-9497-81990ac314b6",
+      "configuredAt": 1796009387214
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/amazon/nova-pro-v1",
+        "displayName": "openrouter/Nova Pro 1.0"
+      },
+      "configuredModelId": "82bed89b-2597-40e0-83e1-8f4e4c44cec7",
+      "configuredAt": 1796009387214
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/writer/palmyra-x5",
+        "displayName": "openrouter/Palmyra X5"
+      },
+      "configuredModelId": "bc8ed8e9-c15a-4eae-a1f4-95662286e4ea",
+      "configuredAt": 1796009387215
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/openrouter/pareto-code",
+        "displayName": "openrouter/Pareto Code Router"
+      },
+      "configuredModelId": "a986d252-3ec8-4f3d-9044-0b38b03e116e",
+      "configuredAt": 1796009387215
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/particle-ai/particle-1",
+        "displayName": "openrouter/Particle-1"
+      },
+      "configuredModelId": "dc371f14-d6e8-40b2-ae47-f12703266007",
+      "configuredAt": 1796009387215
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/perceptron/perceptron-mk1",
+        "displayName": "openrouter/Perceptron Mk1"
+      },
+      "configuredModelId": "13a95212-9307-45ec-b37f-a7b0386ce887",
+      "configuredAt": 1796009387216
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/perceptron/perceptron-mk1.5",
+        "displayName": "openrouter/Perceptron Mk1.5"
+      },
+      "configuredModelId": "7ca82c19-08e9-4595-af0b-32d107b98271",
+      "configuredAt": 1796009387216
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/mistralai/pixtral-large-2502",
+        "displayName": "openrouter/Pixtral Large (25.02)"
+      },
+      "configuredModelId": "72789104-18e0-4c6e-922f-ce4a4b8e3943",
+      "configuredAt": 1796009387225
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/qwen/qwen3.8-max-prime",
+        "displayName": "openrouter/Qwen 3.8 Max Prime"
+      },
+      "configuredModelId": "6761cdf2-1898-4cc1-9fdd-8d86aac98b56",
+      "configuredAt": 1796009387226
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/qwen/qwen-plus",
+        "displayName": "openrouter/Qwen Plus"
+      },
+      "configuredModelId": "692ff1c3-297c-4e4c-9284-c5901408e707",
+      "configuredAt": 1796009387226
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/qwen/qwen-2.5-72b-instruct",
+        "displayName": "openrouter/Qwen2.5 72B Instruct"
+      },
+      "configuredModelId": "4fe479cd-6677-4d51-b034-dcce6a77907d",
+      "configuredAt": 1796009387226
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/qwen/qwen-2.5-coder-32b-instruct",
+        "displayName": "openrouter/Qwen2.5-Coder-32B-Instruct"
+      },
+      "configuredModelId": "5790ba32-7ebf-4c6b-9200-51285edb7d14",
+      "configuredAt": 1796009387226
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/qwen/qwen2.5-vl-72b-instruct",
+        "displayName": "openrouter/Qwen2.5-VL 72B Instruct"
+      },
+      "configuredModelId": "b9980975-0e77-4273-ae03-65237152b661",
+      "configuredAt": 1796009387226
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/qwen/qwen3-14b",
+        "displayName": "openrouter/Qwen3 14B"
+      },
+      "configuredModelId": "97c540f3-6ce7-4282-b9ad-439d51b3ee2b",
+      "configuredAt": 1796009387227
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/qwen/qwen3-235b-a22b-2507",
+        "displayName": "openrouter/Qwen3 235B A22B Instruct 2507"
+      },
+      "configuredModelId": "90fca4da-2ae8-4a66-8a29-6c9c8b4d11be",
+      "configuredAt": 1796009387227
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/qwen/qwen3-30b-a3b",
+        "displayName": "openrouter/Qwen3 30B A3B"
+      },
+      "configuredModelId": "ed2e7129-4d66-4e59-a92a-c673747a49fd",
+      "configuredAt": 1796009387227
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/qwen/qwen3-30b-a3b-instruct-2507",
+        "displayName": "openrouter/Qwen3 30B-A3B Instruct 2507"
+      },
+      "configuredModelId": "9f6e3ff7-8ef2-41fe-85cf-ef0c3084a586",
+      "configuredAt": 1796009387227
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/qwen/qwen3-32b",
+        "displayName": "openrouter/Qwen3 32B"
+      },
+      "configuredModelId": "b674e3f8-95fa-4ac5-a2c7-184152ae3340",
+      "configuredAt": 1796009387227
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/qwen/qwen3-coder",
+        "displayName": "openrouter/Qwen3 Coder 480B A35B"
+      },
+      "configuredModelId": "4e86ae77-9ef6-44ea-b5a4-2f01a2d6883d",
+      "configuredAt": 1796009387227
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/qwen/qwen3-coder-flash",
+        "displayName": "openrouter/Qwen3 Coder Flash"
+      },
+      "configuredModelId": "a5ad6980-6f65-4e63-9ee5-3df1e9222ced",
+      "configuredAt": 1796009387228
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/qwen/qwen3-coder-next",
+        "displayName": "openrouter/Qwen3 Coder Next"
+      },
+      "configuredModelId": "e380219f-b9e6-4505-ac6f-426032fbc0ed",
+      "configuredAt": 1796009387228
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/qwen/qwen3-vl-235b-a22b-instruct",
+        "displayName": "openrouter/Qwen3 VL 235B A22B Instruct"
+      },
+      "configuredModelId": "6859b483-0268-4123-ab15-0e42a66de07f",
+      "configuredAt": 1796009387228
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/qwen/qwen3-vl-30b-a3b-instruct",
+        "displayName": "openrouter/Qwen3 VL 30B A3B Instruct"
+      },
+      "configuredModelId": "3503afa2-ce06-4fec-8145-8dc060419ea5",
+      "configuredAt": 1796009387228
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/qwen/qwen3-vl-8b-instruct",
+        "displayName": "openrouter/Qwen3 VL 8B Instruct"
+      },
+      "configuredModelId": "e7d8df55-1fd9-4739-82fe-71fcafdfb162",
+      "configuredAt": 1796009387228
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/qwen/qwen3-coder-30b-a3b-instruct",
+        "displayName": "openrouter/Qwen3-Coder 30B-A3B Instruct"
+      },
+      "configuredModelId": "8b4ffd39-df10-43b6-a604-d01e226f3e3d",
+      "configuredAt": 1796009387229
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/qwen/qwen3-next-80b-a3b-instruct",
+        "displayName": "openrouter/Qwen3-Next 80B-A3B Instruct"
+      },
+      "configuredModelId": "5c51594a-a543-42e8-92f6-575441ec8c74",
+      "configuredAt": 1796009387229
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/qwen/qwen3.5-122b-a10b",
+        "displayName": "openrouter/Qwen3.5 122B-A10B"
+      },
+      "configuredModelId": "7a42b6fa-5c13-43fb-aec2-a3d420599c74",
+      "configuredAt": 1796009387229
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/qwen/qwen3.5-27b",
+        "displayName": "openrouter/Qwen3.5 27B"
+      },
+      "configuredModelId": "392e2dda-c89e-4624-8375-1b6bb4f19101",
+      "configuredAt": 1796009387229
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/qwen/qwen3.5-35b-a3b",
+        "displayName": "openrouter/Qwen3.5 35B-A3B"
+      },
+      "configuredModelId": "b9ba168b-e057-4477-83a7-ce77759ccf6b",
+      "configuredAt": 1796009387229
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/qwen/qwen3.5-397b-a17b",
+        "displayName": "openrouter/Qwen3.5 397B-A17B"
+      },
+      "configuredModelId": "e62c6bdd-d220-4fb0-b744-7e51905b7914",
+      "configuredAt": 1796009387229
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/qwen/qwen3.5-plus-02-15",
+        "displayName": "openrouter/Qwen3.5 Plus 2026-02-15"
+      },
+      "configuredModelId": "3c8d39fb-ad8a-4976-85b7-481e8ea6eba5",
+      "configuredAt": 1796009387230
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/qwen/qwen3.5-plus-20260420",
+        "displayName": "openrouter/Qwen3.5 Plus 2026-04-20"
+      },
+      "configuredModelId": "a5186464-cafe-4034-a8e3-6405ebce97e3",
+      "configuredAt": 1796009387230
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/qwen/qwen3.5-flash-02-23",
+        "displayName": "openrouter/Qwen3.5-Flash"
+      },
+      "configuredModelId": "602cdd02-a6eb-4631-abb2-939d41b72774",
+      "configuredAt": 1796009387230
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/qwen/qwen3.6-27b",
+        "displayName": "openrouter/Qwen3.6 27B"
+      },
+      "configuredModelId": "6f9c56b1-2347-4dc0-b500-b09be976c2a0",
+      "configuredAt": 1796009387230
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/qwen/qwen3.6-35b-a3b",
+        "displayName": "openrouter/Qwen3.6 35B-A3B"
+      },
+      "configuredModelId": "ddcd298b-18d8-49cd-82c8-f69d943bf07f",
+      "configuredAt": 1796009387230
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/qwen/qwen3.6-flash",
+        "displayName": "openrouter/Qwen3.6 Flash"
+      },
+      "configuredModelId": "c9818361-afb2-4055-a00e-83bdaa2869f4",
+      "configuredAt": 1796009387231
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/qwen/qwen3.6-plus",
+        "displayName": "openrouter/Qwen3.6 Plus"
+      },
+      "configuredModelId": "fa836422-26de-4946-b6b5-b347ae57cca6",
+      "configuredAt": 1796009387231
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/qwen/qwen3.7-flash",
+        "displayName": "openrouter/Qwen3.7 Flash"
+      },
+      "configuredModelId": "c1028c66-4f4f-4074-acf5-7f33d237792c",
+      "configuredAt": 1796009387231
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/qwen/qwen3.7-max",
+        "displayName": "openrouter/Qwen3.7 Max"
+      },
+      "configuredModelId": "1c7e7ab3-cf6e-47b1-b8b7-3f5ce1ba5033",
+      "configuredAt": 1796009387231
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/qwen/qwen3.7-plus",
+        "displayName": "openrouter/Qwen3.7 Plus"
+      },
+      "configuredModelId": "b2dba11a-9f68-4780-bf63-f1bf53837355",
+      "configuredAt": 1796009387231
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/qwen/qwen3.8-2.4t-a95b",
+        "displayName": "openrouter/Qwen3.8 2.4T A95B"
+      },
+      "configuredModelId": "2e794657-b3ac-4c0c-a252-e2ef1521c8cc",
+      "configuredAt": 1796009387231
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/qwen/qwen3.8-27b",
+        "displayName": "openrouter/Qwen3.8 27B"
+      },
+      "configuredModelId": "a461a8c7-d0ae-4dae-912e-f512c45df3f0",
+      "configuredAt": 1796009387232
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/qwen/qwen3.8-flash",
+        "displayName": "openrouter/Qwen3.8 Flash"
+      },
+      "configuredModelId": "b1486348-e554-42fe-815e-633e893f679d",
+      "configuredAt": 1796009387232
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/qwen/qwen3.8-max-0902",
+        "displayName": "openrouter/Qwen3.8 Max 0902"
+      },
+      "configuredModelId": "dd10bd23-8053-4412-aa87-245af94af95e",
+      "configuredAt": 1796009387232
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/qwen/qwen3.8-omni-flash",
+        "displayName": "openrouter/Qwen3.8 Omni Flash"
+      },
+      "configuredModelId": "866ba013-4e05-4eb1-970d-ba5e4706c0e6",
+      "configuredAt": 1796009387232
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/qwen/qwen4-max",
+        "displayName": "openrouter/Qwen4 Max"
+      },
+      "configuredModelId": "c5b011f7-401e-4539-bcc2-77f453a15372",
+      "configuredAt": 1796009387232
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/rekaai/reka-edge",
+        "displayName": "openrouter/Reka Edge"
+      },
+      "configuredModelId": "25c6db8c-54cd-4de8-a58b-d3f2ce789b7d",
+      "configuredAt": 1796009387233
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/rekaai/reka-flash-3",
+        "displayName": "openrouter/Reka Flash 3"
+      },
+      "configuredModelId": "68f65f75-e634-441b-850c-d058b5dcabd7",
+      "configuredAt": 1796009387233
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/relace/relace-apply-3",
+        "displayName": "openrouter/Relace Apply 3"
+      },
+      "configuredModelId": "57ac9c9a-484c-44ff-a57a-ecd3c029276d",
+      "configuredAt": 1796009387233
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/relace/relace-search",
+        "displayName": "openrouter/Relace Search"
+      },
+      "configuredModelId": "c0e0d787-9498-4536-a071-5aa9160762d4",
+      "configuredAt": 1796009387233
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/ricursiveai/ripple-65b-preview",
+        "displayName": "openrouter/Ripple 65B Preview"
+      },
+      "configuredModelId": "001ca39b-5501-4147-8d24-00efd4f77ce2",
+      "configuredAt": 1796009387233
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/sakana/sakana-namazu",
+        "displayName": "openrouter/Sakana Namazu"
+      },
+      "configuredModelId": "1e95cd02-da9a-47df-9a2a-3e8fe569c18c",
+      "configuredAt": 1796009387234
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/inference-net/schematron-v2-small",
+        "displayName": "openrouter/Schematron V2 Small"
+      },
+      "configuredModelId": "61238b69-46f8-4241-8691-d32e32f4cc35",
+      "configuredAt": 1796009387234
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/inference-net/schematron-v2-turbo",
+        "displayName": "openrouter/Schematron V2 Turbo"
+      },
+      "configuredModelId": "4a9f6643-e230-4fdd-8d4b-b9b3fb26889c",
+      "configuredAt": 1796009387234
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/bytedance-seed/seed-2.0-lite",
+        "displayName": "openrouter/Seed 2.0 Lite"
+      },
+      "configuredModelId": "00deb16a-3ec1-4d8a-9a80-f650c6cab8f5",
+      "configuredAt": 1796009387234
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/bytedance-seed/seed-2.0-mini",
+        "displayName": "openrouter/Seed 2.0 Mini"
+      },
+      "configuredModelId": "3d6f2574-b34d-4411-991e-4080d0563264",
+      "configuredAt": 1796009387235
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/bytedance-seed/seed-2-1-turbo",
+        "displayName": "openrouter/Seed 2.1 Turbo"
+      },
+      "configuredModelId": "7ef4cf4c-540e-4d98-a67a-3766fd82df20",
+      "configuredAt": 1796009387235
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/thedrummer/skyfall-36b-v2",
+        "displayName": "openrouter/Skyfall 36B V2"
+      },
+      "configuredModelId": "0bb393ef-99cf-4443-a5c2-d9d48522f808",
+      "configuredAt": 1796009387235
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/upstage/solar-mini-4-5",
+        "displayName": "openrouter/Solar Mini 4.5"
+      },
+      "configuredModelId": "19dd93b4-4e5e-49c5-bb10-cc23e636eb7b",
+      "configuredAt": 1796009387235
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/upstage/solar-pro4",
+        "displayName": "openrouter/Solar Pro 4"
+      },
+      "configuredModelId": "c3fdd1e3-bbe8-4f8f-98eb-f658cdc59913",
+      "configuredAt": 1796009387235
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/upstage/solar-pro-4-contributor",
+        "displayName": "openrouter/Solar Pro 4 Contributor"
+      },
+      "configuredModelId": "b2dd70b7-9d6a-47f6-bbab-8bdb122fb2cb",
+      "configuredAt": 1796009387236
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/perplexity/sonar",
+        "displayName": "openrouter/Sonar"
+      },
+      "configuredModelId": "3c7dfe99-d02f-4820-aa0a-01e077a1328d",
+      "configuredAt": 1796009387236
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/perplexity/sonar-deep-research",
+        "displayName": "openrouter/Sonar Deep Research"
+      },
+      "configuredModelId": "11c5a1cb-f82b-46ed-a7e4-88cae2e984fa",
+      "configuredAt": 1796009387236
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/perplexity/sonar-pro",
+        "displayName": "openrouter/Sonar Pro"
+      },
+      "configuredModelId": "64257e8c-a840-4551-9063-1b7e0463f3d7",
+      "configuredAt": 1796009387236
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/perplexity/sonar-pro-search",
+        "displayName": "openrouter/Sonar Pro Search"
+      },
+      "configuredModelId": "095f8f1f-0feb-499e-8fb0-714bb5fbbd27",
+      "configuredAt": 1796009387236
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/perplexity/sonar-reasoning-pro",
+        "displayName": "openrouter/Sonar Reasoning Pro"
+      },
+      "configuredModelId": "7dd9ab8e-ac96-4279-8d24-2eca069bb268",
+      "configuredAt": 1796009387237
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/stepfun/step-3.7-flash",
+        "displayName": "openrouter/Step 3.7 Flash"
+      },
+      "configuredModelId": "425f836b-1ce6-4a15-b4b1-1643ecefe86e",
+      "configuredAt": 1796009387237
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/scaledown/summarize",
+        "displayName": "openrouter/Summarize"
+      },
+      "configuredModelId": "84d16a49-f090-4add-ae4f-a3803acbbec7",
+      "configuredAt": 1796009387237
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/prism-ml/ternary-bonsai-2-27b",
+        "displayName": "openrouter/Ternary Bonsai 2 27B"
+      },
+      "configuredModelId": "ff4d5a28-0352-46f8-9759-3132baad6628",
+      "configuredAt": 1796009387237
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/prism-ml/ternary-bonsai-2-9b",
+        "displayName": "openrouter/Ternary Bonsai 2 9B"
+      },
+      "configuredModelId": "b642a859-b8d4-445b-86ca-aef9a4e3cf7f",
+      "configuredAt": 1796009387238
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/bytedance/ui-tars-1.5-7b",
+        "displayName": "openrouter/UI-TARS 1.5 7B"
+      },
+      "configuredModelId": "388b5bb8-a695-436a-a6dc-19932bd0872c",
+      "configuredAt": 1796009387238
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/cognitivecomputations/dolphin-mistral-24b-venice-edition",
+        "displayName": "openrouter/Uncensored"
+      },
+      "configuredModelId": "5af80cf9-1c2c-4e16-8c67-43b4641b6c74",
+      "configuredAt": 1796009387238
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/thedrummer/unslopnemo-12b",
+        "displayName": "openrouter/UnslopNemo 12B"
+      },
+      "configuredModelId": "30f9bc03-ebc2-4520-825a-2defe63ed13e",
+      "configuredAt": 1796009387238
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/mistralai/voxtral-small-24b-2507",
+        "displayName": "openrouter/Voxtral Small 24B 2507"
+      },
+      "configuredModelId": "1f43701c-91e7-4473-af2e-7c5c092c24b7",
+      "configuredAt": 1796009387238
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "opencode-go/hy4-flash",
+        "displayName": "opencode-go/Hy4 flash"
+      },
+      "configuredModelId": "bcbdef0e-7466-4526-9d1e-a03f4e39b5e0",
+      "configuredAt": 1796102661166
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "opencode-go/step-5",
+        "displayName": "opencode-go/Step 5"
+      },
+      "configuredModelId": "bcffb0a6-f81f-4ba7-8a86-0eea45a2276c",
+      "configuredAt": 1796102661169
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "opencode-go/beam-contributor",
+        "displayName": "opencode-go/Beam Contributor"
+      },
+      "configuredModelId": "1b62a040-5673-419a-80ee-34065f37a8a8",
+      "configuredAt": 1796176352123
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/amazon/ergo-1.0",
+        "displayName": "openrouter/Ergo 1.0"
+      },
+      "configuredModelId": "20df1b20-b240-479a-8456-4b73feeab5fd",
+      "configuredAt": 1796176352128
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/~google/gemini-carbon-latest",
+        "displayName": "openrouter/Gemini Carbon Latest"
+      },
+      "configuredModelId": "3b48b321-6087-491c-bad0-c2161c81fa89",
+      "configuredAt": 1796176352129
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/~google/gemini-hydrogen-latest",
+        "displayName": "openrouter/Gemini Hydrogen Latest"
+      },
+      "configuredModelId": "d274cbf1-c7b0-46e8-aad3-234f7f7ab55a",
+      "configuredAt": 1796176352129
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/~google/gemini-neon-latest",
+        "displayName": "openrouter/Gemini Neon Latest"
+      },
+      "configuredModelId": "dba5810b-40ec-4fb0-9c22-8f3829fe8884",
+      "configuredAt": 1796176352129
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/~moonshotai/kimi-pro-latest",
+        "displayName": "openrouter/Kimi Pro Latest"
+      },
+      "configuredModelId": "bc811cea-a995-48f0-9ac3-0e7f9fedb04f",
+      "configuredAt": 1796176352130
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/inclusionai/ling-3.2-air",
+        "displayName": "openrouter/Ling 3.2 Air"
+      },
+      "configuredModelId": "6993792d-5fe0-4e18-90f3-08cef5192a43",
+      "configuredAt": 1796176352130
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/stepfun/step-5",
+        "displayName": "openrouter/Step 5"
+      },
+      "configuredModelId": "c0a3617d-22c5-4230-8025-70fa4c9fe464",
+      "configuredAt": 1796176352130
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/scaledown/toolcall:free",
+        "displayName": "openrouter/Toolcall (free)"
+      },
+      "configuredModelId": "06d6a950-13c1-497e-94c6-a72115b19478",
+      "configuredAt": 1796176352130
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/z-ai/glm-5.4",
+        "displayName": "openrouter/GLM-5.4"
+      },
+      "configuredModelId": "02761a99-b4a5-4ac3-b82b-e4d577ce798f",
+      "configuredAt": 1796231239711
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "opencode-go/glm-5.4",
+        "displayName": "opencode-go/GLM-5.4"
+      },
+      "configuredModelId": "9119e06c-ab57-400f-88fd-f2cd2ccc7141",
+      "configuredAt": 1796332862999
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "opencode-go/minimax-m4",
+        "displayName": "opencode-go/MiniMax M4"
+      },
+      "configuredModelId": "9e97dd5f-8021-432b-97d5-2aae6c2e2089",
+      "configuredAt": 1796332863065
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "opencode/subq-savant-1.4-free",
+        "displayName": "opencode/SubQ Savant 1.4 Free"
+      },
+      "configuredModelId": "94de85a8-59c7-436f-821f-a854468afa7a",
+      "configuredAt": 1796442050236
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/~deepseek/deepseek-flash-latest:tee",
+        "displayName": "openrouter/DeepSeek Flash Latest (TEE)"
+      },
+      "configuredModelId": "8fde4457-37e3-43af-b6e5-9249ec685383",
+      "configuredAt": 1796442050251
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/deepseek/deepseek-v4.1-flash-1017:tee",
+        "displayName": "openrouter/DeepSeek V4.1 Flash 1017 (TEE)"
+      },
+      "configuredModelId": "4dafbf1d-03d3-4efd-bce5-3c5ab388538a",
+      "configuredAt": 1796442050252
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/recursive/flint-v1.1:free",
+        "displayName": "openrouter/Flint 1.1 (free)"
+      },
+      "configuredModelId": "031015d0-ac9f-4765-88e2-e8ecadf62fd1",
+      "configuredAt": 1796442050252
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/z-ai/glm-5.3-flash:tee",
+        "displayName": "openrouter/GLM 5.3 Flash (TEE)"
+      },
+      "configuredModelId": "671bd2c2-74c8-46fa-9c9a-217f8306de37",
+      "configuredAt": 1796442050253
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/~z-ai/glm-flash-latest:tee",
+        "displayName": "openrouter/GLM Flash Latest (TEE)"
+      },
+      "configuredModelId": "41c46e26-7cc5-430b-9dbc-708d83c77485",
+      "configuredAt": 1796442050253
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/minimax/minimax-m4",
+        "displayName": "openrouter/MiniMax-M4"
+      },
+      "configuredModelId": "74be640e-db8e-47ce-887e-0747afd82d2c",
+      "configuredAt": 1796442050254
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/qwen/qwen4-35b-a3b",
+        "displayName": "openrouter/Qwen4 35B-A3B"
+      },
+      "configuredModelId": "1ed8d039-cc5d-424f-a863-62e29283ed2c",
+      "configuredAt": 1796442050255
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/chat-latest",
+        "displayName": "openai/Chat Latest",
+        "modalities": {
+          "input": [
+            "text",
+            "image",
+            "pdf"
+          ],
+          "output": [
+            "text"
+          ]
+        },
+        "limits": {
+          "context": 400000,
+          "output": 128000,
+          "input": 272000
+        },
+        "reasoning": true,
+        "toolCall": true,
+        "releaseDate": "2026-05-05",
+        "cost": {
+          "input": 5,
+          "output": 30,
+          "cacheRead": 0.5
+        }
+      },
+      "configuredModelId": "e9a0b180-a52d-4416-a9da-309e9795c8f6",
+      "configuredAt": 1796533439452
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-5-search-api",
+        "displayName": "openai/GPT-5 Search API",
+        "modalities": {
+          "input": [
+            "text",
+            "image",
+            "pdf"
+          ],
+          "output": [
+            "text"
+          ]
+        },
+        "limits": {
+          "context": 272000,
+          "output": 128000
+        },
+        "reasoning": false,
+        "toolCall": true,
+        "releaseDate": "2025-10-14",
+        "cost": {
+          "input": 1.25,
+          "output": 10
+        }
+      },
+      "configuredModelId": "1b0cc129-c7a4-4638-8614-195844e79117",
+      "configuredAt": 1796533439455
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-5.2",
+        "displayName": "openai/GPT-5.2",
+        "modalities": {
+          "input": [
+            "text",
+            "image"
+          ],
+          "output": [
+            "text"
+          ]
+        },
+        "limits": {
+          "context": 400000,
+          "output": 128000,
+          "input": 272000
+        },
+        "reasoning": true,
+        "toolCall": true,
+        "releaseDate": "2025-12-11"
+      },
+      "configuredModelId": "2c9cafbd-649b-46be-a0b9-6144f56a023c",
+      "configuredAt": 1796533439456
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-5.2-fast",
+        "displayName": "openai/GPT-5.2 Fast",
+        "modalities": {
+          "input": [
+            "text",
+            "image",
+            "pdf"
+          ],
+          "output": [
+            "text"
+          ]
+        },
+        "limits": {
+          "context": 400000,
+          "output": 128000,
+          "input": 272000
+        },
+        "reasoning": true,
+        "toolCall": true,
+        "releaseDate": "2025-12-11",
+        "cost": {
+          "input": 3.5,
+          "output": 28,
+          "cacheRead": 0.35
+        }
+      },
+      "configuredModelId": "e2d81fab-8a73-4411-86a9-08cd617a4512",
+      "configuredAt": 1796533439456
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-5.2-flex",
+        "displayName": "openai/GPT-5.2 Flex"
+      },
+      "configuredModelId": "38a97b0c-5873-43f9-a165-f42253c8daf1",
+      "configuredAt": 1796533439456
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-5.2-pro",
+        "displayName": "openai/GPT-5.2 Pro",
+        "modalities": {
+          "input": [
+            "text",
+            "image"
+          ],
+          "output": [
+            "text"
+          ]
+        },
+        "limits": {
+          "context": 400000,
+          "output": 128000,
+          "input": 272000
+        },
+        "reasoning": true,
+        "toolCall": true,
+        "releaseDate": "2025-12-11",
+        "cost": {
+          "input": 22.218,
+          "output": 177.744
+        }
+      },
+      "configuredModelId": "c7c230ae-a7f4-4f48-a24a-e8941df5530e",
+      "configuredAt": 1796533439456
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-5.4",
+        "displayName": "openai/GPT-5.4",
+        "modalities": {
+          "input": [
+            "text",
+            "image",
+            "pdf"
+          ],
+          "output": [
+            "text"
+          ]
+        },
+        "limits": {
+          "context": 1050000,
+          "output": 128000,
+          "input": 922000
+        },
+        "reasoning": true,
+        "toolCall": true,
+        "releaseDate": "2026-03-05"
+      },
+      "configuredModelId": "79472280-6b68-4c15-a90f-5c757b9265e7",
+      "configuredAt": 1796533439457
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-5.4-fast",
+        "displayName": "openai/GPT-5.4 Fast",
+        "modalities": {
+          "input": [
+            "text",
+            "image",
+            "pdf"
+          ],
+          "output": [
+            "text"
+          ]
+        },
+        "limits": {
+          "context": 1050000,
+          "output": 128000,
+          "input": 922000
+        },
+        "reasoning": true,
+        "toolCall": true,
+        "releaseDate": "2026-03-05",
+        "cost": {
+          "input": 5,
+          "output": 30,
+          "cacheRead": 0.5
+        }
+      },
+      "configuredModelId": "927a4349-5dc9-492d-9281-bde6d84e17ba",
+      "configuredAt": 1796533439457
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-5.4-flex",
+        "displayName": "openai/GPT-5.4 Flex"
+      },
+      "configuredModelId": "5c2f6900-9d40-4b2b-a913-8b587fd847b2",
+      "configuredAt": 1796533439457
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-5.4-mini",
+        "displayName": "openai/GPT-5.4 mini",
+        "modalities": {
+          "input": [
+            "text",
+            "image"
+          ],
+          "output": [
+            "text"
+          ]
+        },
+        "limits": {
+          "context": 400000,
+          "output": 128000,
+          "input": 272000
+        },
+        "reasoning": true,
+        "toolCall": true,
+        "releaseDate": "2026-03-17",
+        "cost": {
+          "input": 1.587,
+          "output": 9.522,
+          "cacheRead": 0.1587
+        }
+      },
+      "configuredModelId": "77a7307a-c1ea-4b39-9ec4-f96074eee74c",
+      "configuredAt": 1796533439457
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-5.4-mini-fast",
+        "displayName": "openai/GPT-5.4 mini Fast",
+        "modalities": {
+          "input": [
+            "text",
+            "image",
+            "pdf"
+          ],
+          "output": [
+            "text"
+          ]
+        },
+        "limits": {
+          "context": 400000,
+          "output": 128000,
+          "input": 272000
+        },
+        "reasoning": true,
+        "toolCall": true,
+        "releaseDate": "2026-03-17",
+        "cost": {
+          "input": 1.5,
+          "output": 9,
+          "cacheRead": 0.15
+        }
+      },
+      "configuredModelId": "11d2516a-3a09-4e5d-8577-26b0b2161294",
+      "configuredAt": 1796533439457
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-5.4-mini-flex",
+        "displayName": "openai/GPT-5.4 mini Flex"
+      },
+      "configuredModelId": "81cb5a43-f796-40fa-baea-e75aab777cbd",
+      "configuredAt": 1796533439458
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-5.4-pro",
+        "displayName": "openai/GPT-5.4 Pro",
+        "modalities": {
+          "input": [
+            "text",
+            "image"
+          ],
+          "output": [
+            "text"
+          ]
+        },
+        "limits": {
+          "context": 1050000,
+          "output": 128000,
+          "input": 922000
+        },
+        "reasoning": true,
+        "toolCall": true,
+        "releaseDate": "2026-03-05",
+        "cost": {
+          "input": 31.74,
+          "output": 190.44
+        }
+      },
+      "configuredModelId": "eaef1a13-0c3f-44c7-a66d-a3ca9a73dca0",
+      "configuredAt": 1796533439458
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-5.5-flex",
+        "displayName": "openai/GPT-5.5 Flex"
+      },
+      "configuredModelId": "5b32ff05-1f43-4108-924f-130f8a15392f",
+      "configuredAt": 1796533439458
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-5.5-pro",
+        "displayName": "openai/GPT-5.5 Pro",
+        "modalities": {
+          "input": [
+            "text",
+            "image",
+            "pdf"
+          ],
+          "output": [
+            "text"
+          ]
+        },
+        "limits": {
+          "context": 1050000,
+          "output": 128000,
+          "input": 922000
+        },
+        "reasoning": true,
+        "toolCall": true,
+        "releaseDate": "2026-04-23",
+        "cost": {
+          "input": 31.74,
+          "output": 190.44
+        }
+      },
+      "configuredModelId": "b0b125ea-f2ce-4e3d-9535-d963bdb445c8",
+      "configuredAt": 1796533439458
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-5.6",
+        "displayName": "openai/GPT-5.6"
+      },
+      "configuredModelId": "f4d2758d-75f6-4281-a407-0dae3299b1f9",
+      "configuredAt": 1796533439458
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-5.6-cyber",
+        "displayName": "openai/GPT-5.6 Cyber"
+      },
+      "configuredModelId": "e6e846a2-6373-49e9-8d6e-02dc5a76c1b3",
+      "configuredAt": 1796533439458
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-5.6-fast",
+        "displayName": "openai/GPT-5.6 Fast"
+      },
+      "configuredModelId": "92f5b251-7940-49c9-9413-522706e9ddbd",
+      "configuredAt": 1796533439458
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-5.6-luna-flex",
+        "displayName": "openai/GPT-5.6 Luna Flex"
+      },
+      "configuredModelId": "24e25410-702f-4266-9735-13c1c85f6fbb",
+      "configuredAt": 1796533439459
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-5.6-luna-pro",
+        "displayName": "openai/GPT-5.6 Luna Pro",
+        "modalities": {
+          "input": [
+            "text",
+            "image",
+            "pdf"
+          ],
+          "output": [
+            "text"
+          ]
+        },
+        "limits": {
+          "context": 1050000,
+          "output": 128000,
+          "input": 922000
+        },
+        "reasoning": true,
+        "toolCall": true,
+        "releaseDate": "2026-07-09",
+        "cost": {
+          "input": 0.2116,
+          "output": 1.2696,
+          "cacheRead": 0.02116
+        }
+      },
+      "configuredModelId": "e08985c7-699e-44a0-b227-fc63d82c9401",
+      "configuredAt": 1796533439459
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-5.6-pro",
+        "displayName": "openai/GPT-5.6 Pro"
+      },
+      "configuredModelId": "63eb96bb-feba-424f-bb47-e332426a4c59",
+      "configuredAt": 1796533439459
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-5.6-sol-flex",
+        "displayName": "openai/GPT-5.6 Sol Flex"
+      },
+      "configuredModelId": "0bb334da-bce5-4167-aeee-7b29c8faea2c",
+      "configuredAt": 1796533439459
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-5.6-sol-pro",
+        "displayName": "openai/GPT-5.6 Sol Pro",
+        "modalities": {
+          "input": [
+            "text",
+            "image",
+            "pdf"
+          ],
+          "output": [
+            "text"
+          ]
+        },
+        "limits": {
+          "context": 1050000,
+          "output": 128000,
+          "input": 922000
+        },
+        "reasoning": true,
+        "toolCall": true,
+        "releaseDate": "2026-07-09",
+        "cost": {
+          "input": 4.232,
+          "output": 21.16,
+          "cacheRead": 0.4232
+        }
+      },
+      "configuredModelId": "e429ced5-988a-49cb-a941-5041214866a0",
+      "configuredAt": 1796533439459
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-5.6-terra-flex",
+        "displayName": "openai/GPT-5.6 Terra Flex"
+      },
+      "configuredModelId": "76782849-1169-4484-b818-412d9ad232d3",
+      "configuredAt": 1796533439459
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-5.6-terra-pro",
+        "displayName": "openai/GPT-5.6 Terra Pro",
+        "modalities": {
+          "input": [
+            "text",
+            "image",
+            "pdf"
+          ],
+          "output": [
+            "text"
+          ]
+        },
+        "limits": {
+          "context": 1050000,
+          "output": 128000,
+          "input": 922000
+        },
+        "reasoning": true,
+        "toolCall": true,
+        "releaseDate": "2026-07-09",
+        "cost": {
+          "input": 2.116,
+          "output": 12.696,
+          "cacheRead": 0.2116
+        }
+      },
+      "configuredModelId": "24523b61-f6eb-4b1f-8cd0-c5d390811670",
+      "configuredAt": 1796533439460
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-6-astra-flex",
+        "displayName": "openai/GPT-6 Astra Flex"
+      },
+      "configuredModelId": "443b764f-5563-48af-a5aa-cb05d30f4564",
+      "configuredAt": 1796533439460
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-6-astra-healthcare",
+        "displayName": "openai/GPT-6 Astra Healthcare"
+      },
+      "configuredModelId": "76952ee8-37e8-48b8-b377-09472352d362",
+      "configuredAt": 1796533439460
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-6-astra-healthcare-fast",
+        "displayName": "openai/GPT-6 Astra Healthcare Fast"
+      },
+      "configuredModelId": "221d256a-6115-4b83-a5c4-3808bc17a8df",
+      "configuredAt": 1796533439460
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-6-astra-pro",
+        "displayName": "openai/GPT-6 Astra Pro",
+        "modalities": {
+          "input": [
+            "text",
+            "image",
+            "pdf"
+          ],
+          "output": [
+            "text"
+          ]
+        },
+        "limits": {
+          "context": 1050000,
+          "output": 128000,
+          "input": 922000
+        },
+        "reasoning": true,
+        "toolCall": true,
+        "releaseDate": "2026-09-04",
+        "cost": {
+          "input": 10,
+          "output": 50,
+          "cacheRead": 1,
+          "cacheWrite": 12.5
+        }
+      },
+      "configuredModelId": "2592ffdc-9a1d-4fb5-8823-568facbf5a31",
+      "configuredAt": 1796533439460
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-6-astra-ultrafast",
+        "displayName": "openai/GPT-6 Astra Ultrafast"
+      },
+      "configuredModelId": "c32bb554-980d-4be1-9ca6-b3d4abca2805",
+      "configuredAt": 1796533439460
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-6-cyber",
+        "displayName": "openai/GPT-6 Cyber"
+      },
+      "configuredModelId": "da36dffb-9b0e-459f-9563-3f673515b859",
+      "configuredAt": 1796533439461
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-6-luna-flex",
+        "displayName": "openai/GPT-6 Luna Flex"
+      },
+      "configuredModelId": "d045d513-8b5f-41d5-a619-2d50341c9c9c",
+      "configuredAt": 1796533439461
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-6-luna-pro",
+        "displayName": "openai/GPT-6 Luna Pro",
+        "modalities": {
+          "input": [
+            "text",
+            "image",
+            "pdf"
+          ],
+          "output": [
+            "text"
+          ]
+        },
+        "limits": {
+          "context": 1050000,
+          "output": 128000,
+          "input": 922000
+        },
+        "reasoning": true,
+        "toolCall": true,
+        "releaseDate": "2026-09-22",
+        "cost": {
+          "input": 0.1,
+          "output": 0.5,
+          "cacheRead": 0.01,
+          "cacheWrite": 0.125
+        }
+      },
+      "configuredModelId": "b8dd2342-98dd-4c6b-b47b-454917a032a7",
+      "configuredAt": 1796533439461
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-6-sol-flex",
+        "displayName": "openai/GPT-6 Sol Flex"
+      },
+      "configuredModelId": "764c01e0-0a77-4ae8-96c8-cbdb471fc000",
+      "configuredAt": 1796533439461
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-6-sol-pro",
+        "displayName": "openai/GPT-6 Sol Pro",
+        "modalities": {
+          "input": [
+            "text",
+            "image",
+            "pdf"
+          ],
+          "output": [
+            "text"
+          ]
+        },
+        "limits": {
+          "context": 1050000,
+          "output": 128000,
+          "input": 922000
+        },
+        "reasoning": true,
+        "toolCall": true,
+        "releaseDate": "2026-09-22",
+        "cost": {
+          "input": 2,
+          "output": 10,
+          "cacheRead": 0.2,
+          "cacheWrite": 2.5
+        }
+      },
+      "configuredModelId": "d7ddefaa-8c3a-4b35-9ce0-d33eb0e1aa2b",
+      "configuredAt": 1796533439461
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-6.1-sol-flex",
+        "displayName": "openai/GPT-6.1 Sol Flex"
+      },
+      "configuredModelId": "07040270-6b14-4140-94e6-2f13bb0c2ac4",
+      "configuredAt": 1796533439461
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-6.1-sol-healthcare",
+        "displayName": "openai/GPT-6.1 Sol Healthcare"
+      },
+      "configuredModelId": "a49e534c-9171-46ed-897b-b8888c530b92",
+      "configuredAt": 1796533439461
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-6.1-sol-healthcare-fast",
+        "displayName": "openai/GPT-6.1 Sol Healthcare Fast"
+      },
+      "configuredModelId": "a4d597ba-3f7b-4a3f-9605-2d3cf1c277bf",
+      "configuredAt": 1796533439462
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-6.1-sol-pro",
+        "displayName": "openai/GPT-6.1 Sol Pro",
+        "modalities": {
+          "input": [
+            "text",
+            "image",
+            "pdf"
+          ],
+          "output": [
+            "text"
+          ]
+        },
+        "limits": {
+          "context": 1050000,
+          "output": 128000,
+          "input": 922000
+        },
+        "reasoning": true,
+        "toolCall": true,
+        "releaseDate": "2026-09-29",
+        "cost": {
+          "input": 2,
+          "output": 10,
+          "cacheRead": 0.1,
+          "cacheWrite": 2.5
+        }
+      },
+      "configuredModelId": "ac23f1a5-4cb6-494f-8b51-2f1f3e83d26c",
+      "configuredAt": 1796533439462
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-6.1-sol-ultrafast",
+        "displayName": "openai/GPT-6.1 Sol Ultrafast"
+      },
+      "configuredModelId": "09a852f1-ff83-4f98-866d-6807f94dd611",
+      "configuredAt": 1796533439462
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-6.1-terra-flex",
+        "displayName": "openai/GPT-6.1 Terra Flex"
+      },
+      "configuredModelId": "467db6a5-b58a-4cad-85e4-06a4ee289a52",
+      "configuredAt": 1796533439462
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-6.1-terra-pro",
+        "displayName": "openai/GPT-6.1 Terra Pro",
+        "modalities": {
+          "input": [
+            "text",
+            "image",
+            "pdf"
+          ],
+          "output": [
+            "text"
+          ]
+        },
+        "limits": {
+          "context": 1050000,
+          "output": 128000,
+          "input": 922000
+        },
+        "reasoning": true,
+        "toolCall": true,
+        "releaseDate": "2026-10-26",
+        "cost": {
+          "input": 1,
+          "output": 5,
+          "cacheRead": 0.05,
+          "cacheWrite": 1.25
+        }
+      },
+      "configuredModelId": "7fde30f8-1ea7-4df0-a6d9-40b14beed773",
+      "configuredAt": 1796533439462
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-6.2-astra",
+        "displayName": "openai/GPT-6.2 Astra",
+        "modalities": {
+          "input": [
+            "text",
+            "image",
+            "pdf"
+          ],
+          "output": [
+            "text"
+          ]
+        },
+        "limits": {
+          "context": 1050000,
+          "output": 128000,
+          "input": 922000
+        },
+        "reasoning": true,
+        "toolCall": true,
+        "releaseDate": "2026-11-17",
+        "cost": {
+          "input": 8,
+          "output": 40,
+          "cacheRead": 0.4,
+          "cacheWrite": 10
+        }
+      },
+      "configuredModelId": "f48e1242-2887-4293-bab6-74c4686f86ae",
+      "configuredAt": 1796533439462
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-6.2-astra-fast",
+        "displayName": "openai/GPT-6.2 Astra Fast",
+        "modalities": {
+          "input": [
+            "text",
+            "image",
+            "pdf"
+          ],
+          "output": [
+            "text"
+          ]
+        },
+        "limits": {
+          "context": 1050000,
+          "output": 128000,
+          "input": 922000
+        },
+        "reasoning": true,
+        "toolCall": true,
+        "releaseDate": "2026-11-17",
+        "cost": {
+          "input": 16,
+          "output": 80,
+          "cacheRead": 0.8,
+          "cacheWrite": 20
+        }
+      },
+      "configuredModelId": "b7f5fbec-704d-4535-965f-d070e1881302",
+      "configuredAt": 1796533439462
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-6.2-astra-healthcare",
+        "displayName": "openai/GPT-6.2 Astra Healthcare"
+      },
+      "configuredModelId": "ea413544-9304-4713-8389-96042089f902",
+      "configuredAt": 1796533439463
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-6.2-astra-healthcare-fast",
+        "displayName": "openai/GPT-6.2 Astra Healthcare Fast"
+      },
+      "configuredModelId": "d3a7df99-e792-40a2-b0dd-f364f6eb4bfe",
+      "configuredAt": 1796533439463
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-6.2-astra-pro",
+        "displayName": "openai/GPT-6.2 Astra Pro",
+        "modalities": {
+          "input": [
+            "text",
+            "image",
+            "pdf"
+          ],
+          "output": [
+            "text"
+          ]
+        },
+        "limits": {
+          "context": 1050000,
+          "output": 128000,
+          "input": 922000
+        },
+        "reasoning": true,
+        "toolCall": true,
+        "releaseDate": "2026-11-17",
+        "cost": {
+          "input": 8,
+          "output": 40,
+          "cacheRead": 0.4,
+          "cacheWrite": 10
+        }
+      },
+      "configuredModelId": "8957703b-0769-4d81-aa52-f576cee1abef",
+      "configuredAt": 1796533439463
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-6.2-astra-ultrafast",
+        "displayName": "openai/GPT-6.2 Astra Ultrafast"
+      },
+      "configuredModelId": "83af5325-ffca-4dea-a6d7-c1a3f79186e5",
+      "configuredAt": 1796533439463
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-6.2-sol",
+        "displayName": "openai/GPT-6.2 Sol",
+        "modalities": {
+          "input": [
+            "text",
+            "image",
+            "pdf"
+          ],
+          "output": [
+            "text"
+          ]
+        },
+        "limits": {
+          "context": 1050000,
+          "output": 128000,
+          "input": 922000
+        },
+        "reasoning": true,
+        "toolCall": true,
+        "releaseDate": "2026-11-17",
+        "cost": {
+          "input": 2,
+          "output": 10,
+          "cacheRead": 0.1,
+          "cacheWrite": 2.5
+        }
+      },
+      "configuredModelId": "4f226092-7d43-47d6-8275-2210f8a3cb5c",
+      "configuredAt": 1796533439463
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-6.2-sol-fast",
+        "displayName": "openai/GPT-6.2 Sol Fast",
+        "modalities": {
+          "input": [
+            "text",
+            "image",
+            "pdf"
+          ],
+          "output": [
+            "text"
+          ]
+        },
+        "limits": {
+          "context": 1050000,
+          "output": 128000,
+          "input": 922000
+        },
+        "reasoning": true,
+        "toolCall": true,
+        "releaseDate": "2026-11-17",
+        "cost": {
+          "input": 4,
+          "output": 20,
+          "cacheRead": 0.2,
+          "cacheWrite": 5
+        }
+      },
+      "configuredModelId": "be848273-2bba-4499-a45d-0771f96358a8",
+      "configuredAt": 1796533439463
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-6.2-sol-healthcare",
+        "displayName": "openai/GPT-6.2 Sol Healthcare"
+      },
+      "configuredModelId": "699103ae-1810-43de-8740-4362ecec4e0f",
+      "configuredAt": 1796533439464
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-6.2-sol-healthcare-fast",
+        "displayName": "openai/GPT-6.2 Sol Healthcare Fast"
+      },
+      "configuredModelId": "8d6d6511-d398-43e3-8e03-6ebf884a6832",
+      "configuredAt": 1796533439464
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-6.2-sol-pro",
+        "displayName": "openai/GPT-6.2 Sol Pro",
+        "modalities": {
+          "input": [
+            "text",
+            "image",
+            "pdf"
+          ],
+          "output": [
+            "text"
+          ]
+        },
+        "limits": {
+          "context": 1050000,
+          "output": 128000,
+          "input": 922000
+        },
+        "reasoning": true,
+        "toolCall": true,
+        "releaseDate": "2026-11-17",
+        "cost": {
+          "input": 2,
+          "output": 10,
+          "cacheRead": 0.1,
+          "cacheWrite": 2.5
+        }
+      },
+      "configuredModelId": "2a401fe7-8f05-435c-aff1-41b8c41e5d1f",
+      "configuredAt": 1796533439464
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-6.2-sol-ultrafast",
+        "displayName": "openai/GPT-6.2 Sol Ultrafast"
+      },
+      "configuredModelId": "ab0d6b8e-8bb8-44ea-8ee4-8e717af10405",
+      "configuredAt": 1796533439464
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-audio-1.5",
+        "displayName": "openai/GPT-Audio-1.5"
+      },
+      "configuredModelId": "cfb93ef4-d213-4d25-9077-c1bc5c0c3097",
+      "configuredAt": 1796533439464
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "opencode-go/subq-savant-1.4-free",
+        "displayName": "opencode-go/SubQ Savant 1.4 Free"
+      },
+      "configuredModelId": "4faf0fd4-4e83-4038-a947-b580dda1675e",
+      "configuredAt": 1796533439464
+    },
+    {
+      "providerId": "a001e158-0fba-434f-9a62-5543abcd8436",
+      "info": {
+        "id": "fable",
+        "displayName": "Fable 5.2",
+        "description": "For your toughest challenges"
+      },
+      "configuredModelId": "b8b24a30-1a3c-4b8a-8ff7-d447f4e0d086",
+      "configuredAt": 1796632942809
+    },
+    {
+      "providerId": "a001e158-0fba-434f-9a62-5543abcd8436",
+      "info": {
+        "id": "claude-fable-5-1",
+        "displayName": "Fable 5.1",
+        "modalities": {
+          "input": [
+            "text",
+            "image",
+            "pdf"
+          ],
+          "output": [
+            "text"
+          ]
+        },
+        "limits": {
+          "context": 1000000,
+          "output": 128000
+        },
+        "reasoning": true,
+        "toolCall": true,
+        "releaseDate": "2026-09-01",
+        "cost": {
+          "input": 10,
+          "output": 50,
+          "cacheRead": 0.25,
+          "cacheWrite": 12.5
+        },
+        "description": "Most capable for your hardest and longest-running tasks"
+      },
+      "configuredModelId": "f4ce013b-af89-404c-abeb-ee93ab865916",
+      "configuredAt": 1796632942809
     },
     {
       "providerId": "a001e158-0fba-434f-9a62-5543abcd8436",
@@ -467,8 +5458,8 @@
         },
         "description": "Fastest for quick answers"
       },
-      "configuredModelId": "b8686c41-8959-4d4f-9b19-db302dc51466",
-      "configuredAt": 1792412904104
+      "configuredModelId": "6df215f7-1218-4db1-bee5-2251c2117487",
+      "configuredAt": 1796632942810
     },
     {
       "providerId": "a001e158-0fba-434f-9a62-5543abcd8436",
@@ -500,8 +5491,8 @@
         },
         "description": "Efficient for routine tasks"
       },
-      "configuredModelId": "fee71831-ff81-4b95-ae07-31e706025058",
-      "configuredAt": 1792412904104
+      "configuredModelId": "e59bedd9-20e6-45e1-84f8-7e61d1d9f3d5",
+      "configuredAt": 1796632942810
     },
     {
       "providerId": "a001e158-0fba-434f-9a62-5543abcd8436",
@@ -533,8 +5524,8 @@
         },
         "description": "Best for everyday, complex tasks"
       },
-      "configuredModelId": "4c077435-941b-48aa-8d95-8e44e0f1e177",
-      "configuredAt": 1792412904104
+      "configuredModelId": "4e33ca01-3dc8-453e-ba26-2637661940d2",
+      "configuredAt": 1796632942810
     },
     {
       "providerId": "a001e158-0fba-434f-9a62-5543abcd8436",
@@ -566,8 +5557,8 @@
         },
         "description": "Most capable for your hardest and longest-running tasks"
       },
-      "configuredModelId": "e63a0c20-197d-4a6e-bce8-1607234c0d4d",
-      "configuredAt": 1792412904104
+      "configuredModelId": "ed332e41-f2c8-4f6b-9578-685fb95dcadc",
+      "configuredAt": 1796632942810
     },
     {
       "providerId": "a001e158-0fba-434f-9a62-5543abcd8436",
@@ -599,8 +5590,8 @@
         },
         "description": "Best for everyday, complex tasks"
       },
-      "configuredModelId": "272c0fc4-ddbe-4941-9f7d-cf803e21a055",
-      "configuredAt": 1792412904104
+      "configuredModelId": "23f2ebc1-971a-4aa2-b7e6-e5e5528942d2",
+      "configuredAt": 1796632942811
     },
     {
       "providerId": "a001e158-0fba-434f-9a62-5543abcd8436",
@@ -632,8 +5623,8 @@
         },
         "description": "Best for everyday, complex tasks"
       },
-      "configuredModelId": "fafc7a54-0a3f-47d4-a47b-24e669a4872b",
-      "configuredAt": 1792412904104
+      "configuredModelId": "a5154642-46d4-485f-87d4-a730b895abac",
+      "configuredAt": 1796632942811
     },
     {
       "providerId": "a001e158-0fba-434f-9a62-5543abcd8436",
@@ -665,8 +5656,8 @@
         },
         "description": "Best for everyday, complex tasks"
       },
-      "configuredModelId": "7b308a12-fbb6-4d01-9898-ee9acb0408d6",
-      "configuredAt": 1792412904104
+      "configuredModelId": "16bbf565-bd3d-40d7-bb32-8a103ab73491",
+      "configuredAt": 1796632942811
     },
     {
       "providerId": "a001e158-0fba-434f-9a62-5543abcd8436",
@@ -698,8 +5689,300 @@
         },
         "description": "Efficient for routine tasks"
       },
-      "configuredModelId": "cd4fcc3d-ce98-418b-9bef-e4a95cd2706e",
-      "configuredAt": 1792412904104
+      "configuredModelId": "4975c9e1-5275-47ec-a46d-dcd8df4bb9cd",
+      "configuredAt": 1796632942811
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/baidu/ernie-5.5-flash-preview",
+        "displayName": "openrouter/ERNIE-5.5-Flash-Preview"
+      },
+      "configuredModelId": "e6dd5e59-c1bb-446e-bf94-41a0a09f2905",
+      "configuredAt": 1796632950972
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/google/gemma-4-26b-a4b-it:tee",
+        "displayName": "openrouter/Gemma 4 26B A4B  (TEE)"
+      },
+      "configuredModelId": "d7a1ebbb-d5d8-4239-836a-215f0b985954",
+      "configuredAt": 1796709888298
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/z-ai/glm-5.1:tee",
+        "displayName": "openrouter/GLM 5.1 (TEE)"
+      },
+      "configuredModelId": "dff4a059-01ca-44de-8096-f09d689afb1d",
+      "configuredAt": 1796709888299
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/thinkingmachines/inkling-2-mini:tee",
+        "displayName": "openrouter/Inkling 2 Mini (TEE)"
+      },
+      "configuredModelId": "2b059efd-49bd-4568-ba39-20ff6282b14d",
+      "configuredAt": 1796709888314
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/inclusionai/ling-3.2-flash",
+        "displayName": "openrouter/Ling 3.2 Flash"
+      },
+      "configuredModelId": "29e894b2-4d1c-4916-a5f6-e36a1a730ce3",
+      "configuredAt": 1796709888314
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/qwen/qwen4-35b-a3b:tee",
+        "displayName": "openrouter/Qwen4 35B A3B (TEE)"
+      },
+      "configuredModelId": "37d2a5a6-16b5-48aa-ac2c-35e6f00a24b2",
+      "configuredAt": 1796709888314
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "opencode/muse-ember-1.1-free",
+        "displayName": "opencode/Muse Ember 1.1 Free"
+      },
+      "configuredModelId": "243422a4-4767-4d1e-8819-575a8495a6f0",
+      "configuredAt": 1796792813289
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/amazon/ergo-1.0:tee",
+        "displayName": "openrouter/Amazon Ergo (TEE)"
+      },
+      "configuredModelId": "a1b8640a-c0be-4172-beaf-6cec4a2e4447",
+      "configuredAt": 1796792813300
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/google/gemma-4-31b-it:tee",
+        "displayName": "openrouter/Gemma 4 31B (TEE)"
+      },
+      "configuredModelId": "fed5c25b-5c40-43b3-be35-ab450b5b0507",
+      "configuredAt": 1796792813301
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/meta/muse-ember-1.1:free",
+        "displayName": "openrouter/Muse Ember 1.1 (free)"
+      },
+      "configuredModelId": "c0a22b2a-d52b-463c-93f5-57824aa6e3e5",
+      "configuredAt": 1796792813314
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/qwen/qwen3.5-27b:tee",
+        "displayName": "openrouter/Qwen3.5-27B (TEE)"
+      },
+      "configuredModelId": "61569f40-dad4-4607-a423-1d8a0b42fd51",
+      "configuredAt": 1796792813315
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/qwen/qwen3.6-27b:tee",
+        "displayName": "openrouter/Qwen3.6 27B (TEE)"
+      },
+      "configuredModelId": "b7f77773-0c93-4e37-8eab-8fc3977434a0",
+      "configuredAt": 1796792813316
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/qwen/qwen3.8-27b:tee",
+        "displayName": "openrouter/Qwen3.8 27B (TEE)"
+      },
+      "configuredModelId": "0d9517b2-d41e-481a-86a0-4c945ee3c8ef",
+      "configuredAt": 1796792813317
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "opencode-go/muse-ember-1.1-free",
+        "displayName": "opencode-go/Muse Ember 1.1 Free"
+      },
+      "configuredModelId": "5d89d335-6e5e-4c79-b12e-cc08b9b800b2",
+      "configuredAt": 1796795813297
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "opencode/flint-v1.1-free",
+        "displayName": "opencode/Flint 1.1 Free"
+      },
+      "configuredModelId": "366f7e68-63d0-43e1-8b70-5badce19222b",
+      "configuredAt": 1796877192930
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/google/gemini-2.5-flash-lite",
+        "displayName": "openrouter/Gemini 2.5 Flash-Lite"
+      },
+      "configuredModelId": "72c78543-a0b4-4de6-a44f-04112200279b",
+      "configuredAt": 1796964733780
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-6.3-astra",
+        "displayName": "openai/GPT-6.3 Astra",
+        "modalities": {
+          "input": [
+            "text",
+            "image",
+            "pdf",
+            "audio"
+          ],
+          "output": [
+            "text"
+          ]
+        },
+        "limits": {
+          "context": 1050000,
+          "output": 128000,
+          "input": 922000
+        },
+        "reasoning": true,
+        "toolCall": true,
+        "releaseDate": "2026-12-11",
+        "cost": {
+          "input": 8,
+          "output": 40,
+          "cacheRead": 0.4,
+          "cacheWrite": 10
+        }
+      },
+      "configuredModelId": "dc5c86fd-c5be-4e76-81da-da124dc95e87",
+      "configuredAt": 1797042313000
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-6.3-astra-fast",
+        "displayName": "openai/GPT-6.3 Astra Fast",
+        "modalities": {
+          "input": [
+            "text",
+            "image",
+            "pdf"
+          ],
+          "output": [
+            "text"
+          ]
+        },
+        "limits": {
+          "context": 1050000,
+          "output": 128000,
+          "input": 922000
+        },
+        "reasoning": true,
+        "toolCall": true,
+        "releaseDate": "2026-12-11",
+        "cost": {
+          "input": 16,
+          "output": 80,
+          "cacheRead": 0.8,
+          "cacheWrite": 20
+        }
+      },
+      "configuredModelId": "b0b12876-44fd-4f3a-a38e-e4b807e99643",
+      "configuredAt": 1797042313007
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/openai/gpt-6.3-astra",
+        "displayName": "openrouter/GPT-6.3 Astra"
+      },
+      "configuredModelId": "039ff46b-83ed-4b15-9482-8f8bb95e34ed",
+      "configuredAt": 1797042313008
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-6-luna-healthcare",
+        "displayName": "openai/GPT-6 Luna Healthcare"
+      },
+      "configuredModelId": "54da5819-2c52-4910-8ed0-ff844345e97f",
+      "configuredAt": 1797141307315
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-6-luna-healthcare-fast",
+        "displayName": "openai/GPT-6 Luna Healthcare Fast"
+      },
+      "configuredModelId": "cd91acf3-0051-4b4e-bbc5-059ad0216e7a",
+      "configuredAt": 1797141307319
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-6.1-terra-healthcare",
+        "displayName": "openai/GPT-6.1 Terra Healthcare"
+      },
+      "configuredModelId": "293f0849-a910-40e6-9f55-bd441a69c237",
+      "configuredAt": 1797141307319
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-6.1-terra-healthcare-fast",
+        "displayName": "openai/GPT-6.1 Terra Healthcare Fast"
+      },
+      "configuredModelId": "fb680650-f3ce-44a2-90c0-e89f1c796e81",
+      "configuredAt": 1797141307326
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-6.3-astra-healthcare",
+        "displayName": "openai/GPT-6.3 Astra Healthcare"
+      },
+      "configuredModelId": "36a9d510-3743-4eb0-a4eb-28041989e940",
+      "configuredAt": 1797141307326
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openai/gpt-6.3-astra-healthcare-fast",
+        "displayName": "openai/GPT-6.3 Astra Healthcare Fast"
+      },
+      "configuredModelId": "9c086563-855e-441b-9527-9cc4f0c53a8f",
+      "configuredAt": 1797141307327
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/deepseek/deepseek-v4.1-flash-1214",
+        "displayName": "openrouter/DeepSeek V4.1 Flash 1214"
+      },
+      "configuredModelId": "7a93759d-f602-47de-b42b-e69d5ce2d2e1",
+      "configuredAt": 1797311257803
+    },
+    {
+      "providerId": "6de48ff5-e3aa-40f2-9145-ea44247b33ac",
+      "info": {
+        "id": "openrouter/z-ai/glm-5.3:free",
+        "displayName": "openrouter/GLM 5.3 (free)"
+      },
+      "configuredModelId": "8b2a5a4e-fe74-4f9b-8e21-f8b3c0323b18",
+      "configuredAt": 1797311257803
     }
   ],
   "backends": {
@@ -707,17 +5990,13 @@
       "enabledModels": [
         "96efe857-71b6-4194-94bf-46127fa77c9c",
         "864e396f-ea19-410a-80c5-5c0560435738",
-        "96d0a067-c711-4989-89c0-88662546ff21",
         "2518efee-f851-4909-8deb-b743f1b79b34",
-        "4f0f02d1-6e71-4e08-8aa7-b74ed4a0376a",
-        "b8686c41-8959-4d4f-9b19-db302dc51466",
-        "fee71831-ff81-4b95-ae07-31e706025058",
-        "4c077435-941b-48aa-8d95-8e44e0f1e177",
-        "e63a0c20-197d-4a6e-bce8-1607234c0d4d",
-        "272c0fc4-ddbe-4941-9f7d-cf803e21a055",
-        "fafc7a54-0a3f-47d4-a47b-24e669a4872b",
-        "7b308a12-fbb6-4d01-9898-ee9acb0408d6",
-        "cd4fcc3d-ce98-418b-9bef-e4a95cd2706e"
+        "4f0f02d1-6e71-4e08-8aa7-b74ed4a0376a"
+      ]
+    },
+    "opencode": {
+      "enabledModels": [
+        "9236b1d5-693b-45af-be8d-8ab16e604113"
       ]
     }
   },
@@ -863,14 +6142,16 @@
     ],
     "defaultEnabledIds": [
       "copilot-plus-flash",
-      "glm-5.2",
       "glm-5.3-flash",
-      "deepseek-v4-pro",
-      "deepseek-v4.1-flash",
-      "minimax-m3"
+      "deepseek-v4.1-flash"
     ]
   },
+  "copilotPlusModelChoices": {},
+  "connectors": [],
+  "customConnectors": [],
+  "autoAddActiveContentToContext": true,
+  "docProcessorBackend": "plus",
   "miyoConnectionMode": "local",
   "_keychainVaultId": "49738be9",
-  "settingsVersion": 14
+  "settingsVersion": 17
 }

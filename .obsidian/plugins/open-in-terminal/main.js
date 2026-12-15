@@ -214,6 +214,9 @@ const buildMacLaunch = (app, cwd, action, options) => {
 // Start-Process accepts a command-line string, not an argv array. Apply Windows
 // argv quoting before embedding that string as a literal in the encoded script.
 const quoteWindowsArg = (value) => '"' + value.replace(/(\\*)"/g, '$1$1\\"').replace(/(\\+)$/g, '$1$1') + '"';
+// wsl.exe treats quoted option tokens as Linux commands (#21). Preserve bare
+// tokens; values containing whitespace/quotes still need Windows argv escaping.
+const quoteNativeArg = (value) => !value || /[\s"]/.test(value) ? quoteWindowsArg(value) : value;
 const encodePowerShell = (script) => Buffer.from(script, 'utf16le').toString('base64');
 // Bypass PowerShell 5.1's lossy native argv serialization. Known npm shims
 // are resolved to their package bin; native executables run directly and
@@ -226,7 +229,7 @@ const nativePowerShell = (executable, args) => {
     const packageName = packages[executable];
     const lines = [
         `$resolved = (Get-Command -Name ${quotePowerShell(executable)} -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source`,
-        `$arguments = ${quotePowerShell(args.map(quoteWindowsArg).join(' '))}`,
+        `$arguments = ${quotePowerShell(args.map(quoteNativeArg).join(' '))}`,
         "if ([IO.Path]::GetExtension($resolved) -in @('.cmd', '.bat')) {"
     ];
     if (packageName) {
@@ -507,7 +510,7 @@ const resolveLaunchPath = (vaultPath, openAtCurrentNoteFolder, noteFolderPath) =
     if (!rel || rel === '') {
         return vaultRoot;
     }
-    if (rel.startsWith('..') || path.isAbsolute(rel)) {
+    if ((rel === '..' || rel.startsWith(`..${path.sep}`)) || path.isAbsolute(rel)) {
         return vaultRoot;
     }
     return candidate;
@@ -690,12 +693,20 @@ class OpenInTerminalPlugin extends obsidian.Plugin {
         if (!probe)
             return false;
         return new Promise((resolve) => {
-            const child = child_process.spawn(probe.executable, probe.args, {
-                cwd: probe.cwd,
-                stdio: 'ignore'
-            });
-            child.on('close', (code) => resolve(code === 0));
-            child.on('error', () => resolve(false));
+            try {
+                const child = child_process.spawn(probe.executable, probe.args, {
+                    cwd: probe.cwd,
+                    shell: false,
+                    windowsHide: true,
+                    timeout: 10000,
+                    stdio: 'ignore'
+                });
+                child.on('close', (code) => resolve(code === 0));
+                child.on('error', () => resolve(false));
+            }
+            catch (_a) {
+                resolve(false);
+            }
         });
     }
 }

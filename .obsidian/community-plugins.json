@@ -9,14 +9,16 @@
   "bible-verse",
   "languagetool",
   "tasknotes",
-  "calendar",
   "notebook-navigator",
-  "obsidian-full-calendar",
   "obsidian-minimal-settings",
   "obsidian-smart-typography",
   "obsidian-outliner",
   "periodic-notes",
   "terminal",
   "open-in-terminal",
-  "quick-autocorrect"
+  "quick-autocorrect",
+  "youversion-linker",
+  "obsidian-spaced-repetition",
+  "templater-obsidian",
+  "full-calendar-remastered"
 ]

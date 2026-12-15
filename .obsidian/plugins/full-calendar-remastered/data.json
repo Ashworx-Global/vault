@@ -1,0 +1,229 @@
+{
+  "sidebarConfig": {
+    "enabled": true,
+    "width": 290,
+    "isCollapsed": false,
+    "collapsedModules": {
+      "mini-month": false,
+      "up-next": false,
+      "task-backlog": false,
+      "agent": false
+    },
+    "moduleOrder": [
+      "mini-month",
+      "up-next",
+      "task-backlog",
+      "agent"
+    ]
+  },
+  "githubToken": null,
+  "availabilityGistId": null,
+  "availabilityExportPath": "",
+  "availabilityDefaultTimeRange": {
+    "startTime": "09:00",
+    "endTime": "17:00"
+  },
+  "useLegacyPlaintextCredentials": false,
+  "calendarSources": [
+    {
+      "type": "local",
+      "name": "New Local Calendar",
+      "color": "#3b82f6",
+      "id": "local_1",
+      "directory": "/",
+      "template": "",
+      "taskCompletionStyle": "datetime"
+    },
+    {
+      "type": "google",
+      "name": "leatitia.ashworth@gmail.com",
+      "color": "#9a9cff",
+      "id": "google_1",
+      "googleAccountId": "gcal_leeroya@gmail.com",
+      "calendarId": "leatitia.ashworth@gmail.com"
+    },
+    {
+      "type": "google",
+      "name": "Holidays in South Africa",
+      "color": "#42d692",
+      "id": "google_2",
+      "googleAccountId": "gcal_leeroya@gmail.com",
+      "calendarId": "en.sa#holiday@group.v.calendar.google.com"
+    },
+    {
+      "type": "google",
+      "name": "Project JARVIS Programming",
+      "color": "#4986e7",
+      "id": "google_3",
+      "googleAccountId": "gcal_leeroya@gmail.com",
+      "calendarId": "classroom110442242029673155743@group.calendar.google.com"
+    },
+    {
+      "type": "google",
+      "name": "Project JARVIS Programming",
+      "color": "#1c3aa9",
+      "id": "google_4",
+      "googleAccountId": "gcal_leeroya@gmail.com",
+      "calendarId": "classroom105428389913034458363@group.calendar.google.com"
+    },
+    {
+      "type": "google",
+      "name": "Church Life ",
+      "color": "#7bd148",
+      "id": "google_5",
+      "googleAccountId": "gcal_leeroya@gmail.com",
+      "calendarId": "c_k9tfed6qj48htgrcspaa0httt8@group.calendar.google.com"
+    },
+    {
+      "type": "google",
+      "name": "leeroya@gmail.com",
+      "color": "#9fe1e7",
+      "id": "google_6",
+      "googleAccountId": "gcal_leeroya@gmail.com",
+      "calendarId": "leeroya@gmail.com"
+    },
+    {
+      "type": "google",
+      "name": "Family",
+      "color": "#f691b2",
+      "id": "google_7",
+      "googleAccountId": "gcal_leeroya@gmail.com",
+      "calendarId": "family16694984729650075463@group.calendar.google.com"
+    },
+    {
+      "type": "google",
+      "name": "Home",
+      "color": "#d06b64",
+      "id": "google_8",
+      "googleAccountId": "gcal_leeroya@gmail.com",
+      "calendarId": "5iclmdon1ffa6k880ae80jcff8@group.calendar.google.com"
+    }
+  ],
+  "defaultCalendarId": null,
+  "firstDay": 0,
+  "initialView": {
+    "desktop": "timeGridWeek",
+    "mobile": "timeGrid3Days"
+  },
+  "timeFormat24h": false,
+  "clickToCreateEventFromMonthView": true,
+  "displayTimezone": "Africa/Johannesburg",
+  "lastSystemTimezone": "Africa/Johannesburg",
+  "enableAdvancedCategorization": false,
+  "chrono_analyser_config": null,
+  "categorySettings": [],
+  "useCustomGoogleClient": false,
+  "googleClientId": "",
+  "googleClientSecret": "",
+  "googleUseCopyPasteAuth": false,
+  "googleAccounts": [
+    {
+      "id": "gcal_leeroya@gmail.com",
+      "email": "leeroya@gmail.com",
+      "refreshToken": null,
+      "accessToken": null,
+      "expiryDate": 1797314861938,
+      "grantedScopes": "https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/calendar.events email"
+    }
+  ],
+  "useCustomMicrosoftClient": false,
+  "microsoftClientId": "",
+  "microsoftProxyBaseUrl": "",
+  "microsoftAccounts": [],
+  "businessHours": {
+    "enabled": false,
+    "daysOfWeek": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "startTime": "09:00",
+    "endTime": "17:00"
+  },
+  "enableBackgroundEvents": true,
+  "enableReminders": true,
+  "workspaces": [],
+  "activeWorkspace": null,
+  "showEventInStatusBar": false,
+  "highlightCurrentOrNextEvent": true,
+  "enableLivePreview": true,
+  "slotMinTime": "00:00",
+  "slotMaxTime": "24:00",
+  "allDaySlot": true,
+  "timeGridDayHeaderFormat": "day-mmdd",
+  "weekends": true,
+  "hiddenDays": [],
+  "dayMaxEvents": false,
+  "activityWatch": {
+    "enabled": true,
+    "apiUrl": "http://127.0.0.1:5600",
+    "lastSyncTime": 0,
+    "autoSyncEnabled": false,
+    "autoSyncIntervalMins": 10,
+    "targetCalendarId": "",
+    "syncStrategy": "auto",
+    "customDateStart": "",
+    "customDateEnd": "",
+    "profiles": []
+  },
+  "tasksIntegration": {
+    "backlogDateTarget": "scheduledDate",
+    "calendarDisplayDateTarget": "scheduledDate",
+    "openEditModalAfterBacklogDrop": false,
+    "taskDisplayFormat": "dayPlanner",
+    "includeGlobalQueryInBacklog": false,
+    "backlogQuery": ""
+  },
+  "milestones": {
+    "counters": {},
+    "unlockedAt": {},
+    "shown": {}
+  },
+  "enableMonthlyStatsReport": false,
+  "lastMonthlyMilestonesGeneratedMonth": null,
+  "lastMonthlyMilestonesCheckDate": null,
+  "fcrReminderCompanion": {
+    "enabled": false,
+    "apiUrl": "http://127.0.0.1:45677"
+  },
+  "apiTokens": {},
+  "authorizedTokens": {},
+  "enableLocalServer": false,
+  "localServerPort": 8540,
+  "milestoneNotifierDuration": 8000,
+  "enableDefaultReminder": true,
+  "defaultReminderMinutes": 10,
+  "currentVersion": "0.13.8",
+  "linkedNotesDirectory": "",
+  "linkedNoteLinkStrategy": "deadline",
+  "taskBacklogLastProviderId": "",
+  "caldavTaskInboxLastCalendarId": "",
+  "weatherCity": "",
+  "weatherLatitude": null,
+  "weatherLongitude": null,
+  "weatherHide": false,
+  "weatherInputMode": "city",
+  "weatherUnit": "C",
+  "linkedNoteTemplate": "# {{title}}\n\n**Date**: {{date}}\n**Time**: {{timeString}}\n**Location**: {{location}}\n**Calendar**: {{calendarName}}\n\n## Description\n{{description}}\n\n## Notes\n- ",
+  "enableLinkedNoteTemplatesPreset": false,
+  "linkedNoteTemplatesPresets": [],
+  "openDailyNoteOnDateClick": true,
+  "breakTimer": {
+    "enabled": true,
+    "intervalMins": 60,
+    "idleThresholdMins": 30,
+    "breakDurationSecs": 30
+  },
+  "agent": {
+    "enabled": true,
+    "mode": "managed",
+    "endpointUrl": "https://api.openai.com/v1",
+    "model": "gpt-4o-mini",
+    "apiKey": "",
+    "specUrl": "https://fcr-cdn.plugin-fcr.workers.dev/assets/agent/agent-spec.md",
+    "maxRetries": 3,
+    "timeoutMs": 60000
+  }
+}
