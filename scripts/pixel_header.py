@@ -107,7 +107,9 @@ def _translation_text(body: str, label: str) -> tuple[str, str] | None:
             out = []
             for nxt in lines[i + 1:]:
                 if nxt.startswith(("\t", "    ")):
-                    out.append(nxt.strip())
+                    t = re.sub(r"%%.*?%%", "", nxt).strip()   # template placeholder ("%% Paste the ESV text here. %%")
+                    if t:
+                        out.append(t)
                 elif nxt.strip() and out:
                     break
                 elif nxt.strip().startswith("#"):

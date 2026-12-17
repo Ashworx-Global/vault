@@ -410,6 +410,7 @@ def to_plain(md: str) -> str:
     t = re.sub(r"^\s*>\s*\[!\w+\].*$", "", t, flags=re.M)
     t = re.sub(r"\[\[[^\]|]*\|([^\]]*)\]\]", r"\1", t)
     t = re.sub(r"\[\[([^\]|#]*)[^\]]*\]\]", r"\1", t)
+    t = re.sub(r"^[ \t]*!\[[^\]]*\]\([^)]*\)[ \t]*$", "", t, flags=re.M)   # picture lines: nothing to read
     t = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", t)
     t = re.sub(r"^\s*>\s?", "", t, flags=re.M)
     t = re.sub(r"^#+\s*", "", t, flags=re.M)
@@ -598,6 +599,28 @@ def image_added_dates() -> dict[str, int]:
 
 PIXEL_HEADER_RE = re.compile(r"^[ \t]*!\[\[(?:Daily/)?Pixel-Headers/([^\]|#]+?\.(?:png|jpe?g|webp))(?:\|([^\]]*))?\]\][ \t]*(?:\n|$)",
                              re.M | re.I)
+
+
+# Any other ![[file.png]] / ![[file.png|alt]] embed line. The file name may itself hold brackets
+# ("Genesis 223 [widescreen].png"), so one level of [...] is allowed inside.
+IMAGE_EMBED_RE = re.compile(r"^[ \t]*!\[\[((?:[^\[\]|]|\[[^\[\]]*\])+?\.(?:png|jpe?g|webp|gif))(?:\|([^\]]*))?\]\][ \t]*$",
+                            re.M | re.I)
+
+
+def resolve_image_embeds(body: str, base: str) -> str:
+    """Turn Resources/Scripture-Images embeds into markdown images (the Resources build copies every
+    picture to /resources/scripture-images/<slug>.<ext>); drop embeds of files the site doesn't
+    publish, so none shows as raw ![[...]] text."""
+    def repl(m: re.Match) -> str:
+        name = Path(m.group(1)).name
+        img = SCRIPTURE_IMG_DIR / name
+        if not img.is_file():
+            return ""
+        alt = (m.group(2) or "").strip()
+        if not alt or alt.isdigit() or re.fullmatch(r"\d+x\d+", alt):
+            alt = "Scripture image: " + re.sub(r"\s*\[[^\]]*\]\s*$", "", img.stem)
+        return f"![{alt}]({base}/resources/scripture-images/{slugify(img.stem)}{img.suffix.lower()})"
+    return IMAGE_EMBED_RE.sub(repl, body)
 
 
 def split_pixel_header(body: str) -> tuple[dict | None, str]:
@@ -1295,6 +1318,7 @@ def main() -> int:
         raw = f.read_text(encoding="utf-8", errors="replace")
         fm, body = split_frontmatter(raw)
         pixel_header, body = split_pixel_header(body)
+        body = resolve_image_embeds(body, base)
         m = re.match(r"(\d{4}-\d{2}-\d{2})", stem)
         # A bare reference ("Genesis 2 v 3 to 7") becomes "Formed from the Dust: Genesis 2:3–7", so the
         # search result and heading say what the reading is about (theme: frontmatter, else the first
