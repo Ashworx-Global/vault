@@ -1524,19 +1524,23 @@ def main() -> int:
             u = linkmap.get(ref.lower()) or linkmap.get(slugify(ref))
             if u:
                 links.append(f'<a class="tag" href="{u}">{esc(ref)}</a>')
-        # Pixel-art header (scripts/pixel_header.py), centred above the date and title.
+        # Header picture (scripts/pixel_header.py), centred above the date and title.
         header_html = ""
         ph = p.get("pixel_header")
         if ph:
             ph_rel = f"daily/{p['slug']}/pixel-header{ph['path'].suffix.lower()}"
             (out / ph_rel).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ph["path"], out / ph_rel)
-            alt = ph["alt"] or f"Pixel art illustration for {p['title']}"
+            alt = ph["alt"] or f"Illustration for {p['title']}"
             wh = (f' width="{ph["size"][0]}" height="{ph["size"][1]}"' if ph["size"] else "")
+            # Small pictures are pixel art (PixelLab, 400x224): scale them up with hard pixels.
+            # Painted headers (Gemini, 1280x720) are scaled smoothly.
+            pixel_art = bool(ph["size"]) and ph["size"][0] <= 800
+            rendering = " image-rendering: pixelated;" if pixel_art else ""
             header_html = (f'<figure class="pixel-header" style="margin: 0 auto 1.5rem; text-align: center;">'
                            f'<img src="{base}/{ph_rel}" alt="{esc(alt)}"{wh} loading="eager" '
-                           f'style="display: block; margin: 0 auto; width: 100%; max-width: 800px; height: auto; '
-                           f'image-rendering: pixelated; border-radius: 6px;"></figure>')
+                           f'style="display: block; margin: 0 auto; width: 100%; max-width: 800px; height: auto;{rendering} '
+                           f'border-radius: 6px;"></figure>')
         body_html = (header_html
                      + f'<p class="text-sm font-medium" style="color: var(--color-gold);">{esc(p.get("date",""))}</p>'
                      f'<h1 class="font-display text-3xl md:text-4xl font-black mb-3">{esc(p["title"])}</h1>'

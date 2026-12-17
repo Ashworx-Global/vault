@@ -1,27 +1,37 @@
 #!/usr/bin/env python3
-"""Generate one PixelLab pixel-art header for a Daily note and embed it under the note's frontmatter.
+"""Generate one header picture for a Daily note and embed it under the note's frontmatter.
 
 The picture illustrates the verse named in the note's heading (for example
-"2026-11-06 (Genesis 1 v 1-2)"). The prompt uses the note's ESV text for that reading when it
-is there. It is saved to Daily/Pixel-Headers/<note-slug>.png and embedded as the first line
-of the note body:
+"2026-11-06 (Genesis 1 v 1-2)"). It is saved to Daily/Pixel-Headers/<note-slug>.png (the folder
+keeps its old name so existing embeds and the site build keep working) and embedded as the
+first line of the note body:
 
-    ![[Daily/Pixel-Headers/2026-11-06-genesis-1-v-1-2.png|Pixel art: Genesis 1:1–2]]
+    ![[Daily/Pixel-Headers/2026-11-06-genesis-1-v-1-2.png|Illustration: Genesis 1:1–2]]
 
 scripts/build-site.py shows that embed centred above the daily page's title.
 
-The API key is read from PIXELLAB_API_KEY in the environment or in the vault's .env
-(git-ignored). Get it from https://www.pixellab.ai/account.
+Providers (--provider):
+  gemini    (default from 2026-12-17) a painted biblical illustration, 1280x720, from Google's
+            Gemini image model. The prompt names the passage and, when the note has it, quotes
+            the ESV text, and asks for the scene the verses actually describe. Key:
+            GEMINI_API_KEY (https://aistudio.google.com/apikey). Model: --gemini-model or
+            GEMINI_IMAGE_MODEL, default gemini-3.1-flash-image-preview.
+  pixellab  the earlier pixel-art headers (400x224). Key: PIXELLAB_API_KEY
+            (https://www.pixellab.ai/account).
+Keys are read from the environment or the vault's git-ignored .env.
 
 Usage:
-    python3 scripts/pixel_header.py "Daily/<note>.md" [--dry-run] [--force] [--size 400x224]
-                                    [--model pixflux|pixen] [--seed N]
+    python3 scripts/pixel_header.py "Daily/<note>.md" [--dry-run] [--force]
+                                    [--provider gemini|pixellab] [--gemini-model NAME]
+                                    [--size 400x224] [--model pixflux|pixen] [--seed N]
                                     [--prompt "verse text"] [--ref "Genesis 2:7"] [--overlay "verse text"]
+                                    [--scene "what to show"]
 
 --prompt replaces the note's verse text in the image prompt, and --ref the reference shown with it.
+--scene adds your own description of what the picture should show.
 --overlay writes that text (with the reference) over the bottom of the finished picture to promote
-the verse. Pixel-art models garble lettering, so the text is drawn afterwards with Pillow, on a
-2x nearest-neighbour copy so both the pixels and the letters stay sharp on the site.
+the verse. Image models garble lettering, so the text is drawn afterwards with Pillow (pixel art
+on a 2x nearest-neighbour copy so both the pixels and the letters stay sharp on the site).
 """
 from __future__ import annotations
 
@@ -40,6 +50,9 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 HEADER_DIR = REPO / "Daily" / "Pixel-Headers"
 API = "https://api.pixellab.ai/v2"
+GEMINI_API = "https://generativelanguage.googleapis.com/v1beta/models"
+GEMINI_MODEL = "gemini-3.1-flash-image-preview"
+PAINTED_SIZE = (1280, 720)
 HEADER_RE = re.compile(r"^[ \t]*!\[\[(?:Daily/)?Pixel-Headers/[^\]]+\]\][ \t]*$", re.M)
 MAX_VERSE_CHARS = 700
 
@@ -69,12 +82,12 @@ def split_frontmatter(text: str) -> tuple[str, str]:
 def pretty_ref(ref: str) -> str:
     """'Genesis 1 v 1-2' -> 'Genesis 1:1–2'; 'Gen 1:1-2' -> 'Genesis 1:1–2'."""
     ref = ref.strip()
-    m = re.match(r"^((?:[1-3]\s?)?[A-Za-z]+(?: [A-Za-z]+)*)\.?\s+(\d+)\s*(?:v|:)\s*(\d+(?:\s*[-–]\s*\d+)?)$", ref)
+    m = re.match(r"^((?:[1-3]\s?)?[A-Za-z]+(?: [A-Za-z]+)*)\.?\s+(\d+)\s*(?:v|:)\s*(\d+(?:\s*(?:[-–]|to)\s*\d+)?)$", ref)
     if not m:
         return ref
     book, ch, vs = m.groups()
     book = BOOKS.get(book.lower().replace(" ", ""), book)
-    return f"{book} {ch}:{re.sub(r'\s*[-–]\s*', '–', vs)}"
+    return f"{book} {ch}:{re.sub(r'\s*(?:[-–]|to)\s*', '–', vs)}"
 
 
 def heading_ref(note: Path, body: str) -> str | None:
@@ -110,10 +123,8 @@ def _translation_text(body: str, label: str) -> tuple[str, str] | None:
                     t = re.sub(r"%%.*?%%", "", nxt).strip()   # template placeholder ("%% Paste the ESV text here. %%")
                     if t:
                         out.append(t)
-                elif nxt.strip() and out:
-                    break
-                elif nxt.strip().startswith("#"):
-                    break
+                elif nxt.strip():   # the block ends at the first unindented line (an empty block
+                    break           # must not borrow a quote from the reflection further down)
             if out:
                 return " ".join(out), hm.group(1)
         cm = re.match(rf"^\s*>\s*\[!bible\].*?\s-\s({label})\]", ln)
@@ -177,15 +188,82 @@ def build_prompt(ref: str, verse: str | None, show_ref: bool = True, overlay: bo
             f"No text, no letters, no words, no signature, no watermark.")
 
 
-def api_key() -> str | None:
-    key = os.environ.get("PIXELLAB_API_KEY")
+def build_painted_prompt(ref: str, verse: str | None, scene: str | None = None, overlay: bool = False) -> str:
+    """Prompt for a capable general image model: name the passage so the model can draw on what
+    it says, quote the note's text when there is one, and ask for the events it describes."""
+    if verse and len(verse) > MAX_VERSE_CHARS:
+        verse = verse[:MAX_VERSE_CHARS].rsplit(" ", 1)[0] + "…"
+    text = f' The passage reads: "{verse.rstrip(". ")}".' if verse else ""
+    own = f" Show this: {scene.rstrip('. ')}." if scene else ""
+    layout = " Keep the main subject in the upper two thirds; the bottom third is calmer, for a caption." if overlay else ""
+    return (f"A painted biblical illustration of {ref} (ESV).{text}{own} Depict faithfully and literally the "
+            "people, places and events this passage describes, as in a classic illustrated Bible: "
+            "accurate to the text and its ancient Near Eastern setting, no modern objects, modest and "
+            "reverent (figures in Eden are modestly covered by foliage or simple garments). "
+            "Rich oil-painting style, warm natural light, wide cinematic 16:9 landscape composition."
+            f"{layout} Absolutely no text, letters, words, captions, signature or watermark in the image.")
+
+
+def api_key(name: str = "PIXELLAB_API_KEY") -> str | None:
+    key = os.environ.get(name)
     env = REPO / ".env"
     if not key and env.is_file():
         for ln in env.read_text(encoding="utf-8").splitlines():
-            m = re.match(r"\s*(?:export\s+)?PIXELLAB_API_KEY\s*=\s*(.+?)\s*$", ln)
+            m = re.match(rf"\s*(?:export\s+)?{name}\s*=\s*(.+?)\s*$", ln)
             if m:
                 key = m.group(1).strip().strip('"').strip("'")
     return key or None
+
+
+def generate_gemini(prompt: str, model: str, key: str, size: tuple[int, int] = PAINTED_SIZE) -> bytes:
+    """One picture from the Gemini API (generateContent with an image response), returned as a
+    PNG centre-cropped and resized to `size` (the model may ignore the requested aspect ratio)."""
+    import io
+    from PIL import Image
+
+    body = {"contents": [{"parts": [{"text": prompt}]}],
+            "generationConfig": {"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "16:9"}}}
+    req = urllib.request.Request(f"{GEMINI_API}/{model}:generateContent", data=json.dumps(body).encode(),
+                                 method="POST", headers={"x-goog-api-key": key, "Content-Type": "application/json"})
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(req, timeout=240) as r:
+                data = json.load(r)
+            break
+        except urllib.error.HTTPError as e:
+            detail = e.read().decode(errors="replace")[:400]
+            if e.code in (429, 500, 503) and attempt < 3:
+                time.sleep(15 * (attempt + 1))
+                continue
+            hint = {400: "request rejected (check the model name with --gemini-model)",
+                    403: "API key rejected or the API is not enabled - check GEMINI_API_KEY",
+                    404: "model not found - pass a current one with --gemini-model",
+                    429: "rate limit or quota reached (billing may need enabling at aistudio.google.com)"}.get(e.code, "")
+            sys.exit(f"Gemini error {e.code} {hint}: {detail}")
+    raw = None
+    for cand in data.get("candidates") or []:
+        for part in (cand.get("content") or {}).get("parts") or []:
+            inline = part.get("inlineData") or part.get("inline_data")
+            if inline and inline.get("data"):
+                raw = base64.b64decode(inline["data"])
+                break
+        if raw:
+            break
+    if not raw:
+        reason = (data.get("promptFeedback") or {}).get("blockReason") or \
+                 [c.get("finishReason") for c in data.get("candidates") or []]
+        sys.exit(f"Gemini returned no image ({reason}); try --scene to describe it differently: {str(data)[:300]}")
+    if data.get("usageMetadata"):
+        print(f"usage: {data['usageMetadata']}")
+    img = Image.open(io.BytesIO(raw)).convert("RGB")
+    tw, th = size
+    scale = max(tw / img.width, th / img.height)
+    img = img.resize((round(img.width * scale), round(img.height * scale)), Image.LANCZOS)
+    left, top = (img.width - tw) // 2, (img.height - th) // 2
+    img = img.crop((left, top, left + tw, top + th))
+    out = io.BytesIO()
+    img.save(out, "PNG", optimize=True)
+    return out.getvalue()
 
 
 def generate(prompt: str, size: tuple[int, int], model: str, seed: int | None, key: str) -> bytes:
@@ -241,12 +319,13 @@ def _font(size: int):
 
 
 def add_overlay(png: bytes, text: str, ref: str, scale: int = 2) -> bytes:
-    """Upscale the picture (nearest neighbour) and write the verse and reference across the bottom."""
+    """Write the verse and reference across the bottom (pixel art: upscaled first, nearest neighbour)."""
     import io
     from PIL import Image, ImageDraw
 
     img = Image.open(io.BytesIO(png)).convert("RGBA")
-    img = img.resize((img.width * scale, img.height * scale), Image.NEAREST)
+    if scale > 1:
+        img = img.resize((img.width * scale, img.height * scale), Image.NEAREST)
     w, h = img.size
     pad = round(w * 0.035)
     quote = f"“{' '.join(text.split()).strip('“”\" ')}”"
@@ -307,8 +386,13 @@ def main() -> None:
     ap.add_argument("note")
     ap.add_argument("--dry-run", action="store_true", help="show the prompt and plan; call nothing, write nothing")
     ap.add_argument("--force", action="store_true", help="regenerate even if the note already has a header")
-    ap.add_argument("--size", default="400x224", help="WIDTHxHEIGHT (pixflux max 400 a side; pixen max 512x512 area)")
-    ap.add_argument("--model", choices=["pixflux", "pixen"], default="pixflux")
+    ap.add_argument("--provider", choices=["gemini", "pixellab"], default="gemini",
+                    help="gemini: painted illustration (default); pixellab: the earlier pixel art")
+    ap.add_argument("--gemini-model", default=os.environ.get("GEMINI_IMAGE_MODEL", GEMINI_MODEL))
+    ap.add_argument("--scene", help="your own description of what the picture should show (gemini)")
+    ap.add_argument("--size", help="WIDTHxHEIGHT (gemini default 1280x720; pixellab default 400x224, "
+                                   "pixflux max 400 a side, pixen max 512x512 area)")
+    ap.add_argument("--model", choices=["pixflux", "pixen"], default="pixflux", help="PixelLab model")
     ap.add_argument("--seed", type=int)
     ap.add_argument("--prompt", help="verse text to illustrate instead of the note's translation block")
     ap.add_argument("--ref", help="reference for the prompt, overlay and alt text (default: the note's heading)")
@@ -322,7 +406,9 @@ def main() -> None:
         sys.exit(f"no such note: {a.note}")
     text = note.read_text(encoding="utf-8")
     fm, body = split_frontmatter(text)
-    w, h = (int(x) for x in a.size.lower().split("x"))
+    painted = a.provider == "gemini"
+    size = a.size or ("{}x{}".format(*PAINTED_SIZE) if painted else "400x224")
+    w, h = (int(x) for x in size.lower().split("x"))
 
     ref = pretty_ref(a.ref) if a.ref else heading_ref(note, body)
     if not ref:
@@ -331,10 +417,13 @@ def main() -> None:
         verse, version = " ".join(a.prompt.split()), "--prompt"
     else:
         verse, version = verse_text(body)
-    prompt = build_prompt(ref, verse, show_ref=not a.prompt, overlay=bool(a.overlay))
+    if painted:
+        prompt = build_painted_prompt(ref, verse, a.scene, overlay=bool(a.overlay))
+    else:
+        prompt = build_prompt(ref, verse, show_ref=not a.prompt, overlay=bool(a.overlay))
     img = HEADER_DIR / f"{slugify(note.stem)}.png"
     rel = img.relative_to(REPO).as_posix()
-    alt = f"Pixel art: {ref}"
+    alt = f"{'Illustration' if painted else 'Pixel art'}: {ref}"
     if a.overlay:  # the verse is in the picture, so screen readers and search need it in the alt text
         alt += f" — “{' '.join(a.overlay.split()).strip('“”\" ')}”"
     embed = f"![[{rel}|{alt.replace(']', '')}]]"
@@ -343,26 +432,33 @@ def main() -> None:
     print(f"note:   {note.relative_to(REPO)}")
     print(f"verse:  {ref} ({'text from --prompt' if a.prompt else f'{version} text from the note' if verse else 'no verse text found - reference only'})")
     print(f"prompt: {prompt}")
-    print(f"image:  {rel} ({w}x{h}, {a.model})")
+    print(f"image:  {rel} ({w}x{h}, {a.gemini_model if painted else 'pixellab ' + a.model})")
     if a.overlay:
-        print(f"overlay: “{' '.join(a.overlay.split())}” — {ref} (picture saved at 2x, {w * 2}x{h * 2})")
+        print(f"overlay: “{' '.join(a.overlay.split())}” — {ref}"
+              + ("" if painted else f" (picture saved at 2x, {w * 2}x{h * 2})"))
     if has_embed and img.is_file() and not a.force:
-        print("skip:   note already has a pixel header (use --force to regenerate)")
+        print("skip:   note already has a header picture (use --force to regenerate)")
         return
     if a.dry_run:
         print("dry run - nothing generated or written")
         return
-    key = api_key()
-    if not key:
-        sys.exit("PIXELLAB_API_KEY is not set (environment or .env in the vault root); "
-                 "get a key at https://www.pixellab.ai/account")
-
-    png = generate(prompt, (w, h), a.model, a.seed, key)
+    if painted:
+        key = api_key("GEMINI_API_KEY")
+        if not key:
+            sys.exit("GEMINI_API_KEY is not set (environment or .env in the vault root); "
+                     "get a key at https://aistudio.google.com/apikey")
+        png = generate_gemini(prompt, a.gemini_model, key, (w, h))
+    else:
+        key = api_key()
+        if not key:
+            sys.exit("PIXELLAB_API_KEY is not set (environment or .env in the vault root); "
+                     "get a key at https://www.pixellab.ai/account")
+        png = generate(prompt, (w, h), a.model, a.seed, key)
     if a.overlay:
         raw = REPO / ".cache" / "pixel-headers" / img.name  # clean picture, so the overlay can be redone
         raw.parent.mkdir(parents=True, exist_ok=True)
         raw.write_bytes(png)
-        png = add_overlay(png, a.overlay, ref)
+        png = add_overlay(png, a.overlay, ref, scale=1 if painted else 2)
     HEADER_DIR.mkdir(parents=True, exist_ok=True)
     img.write_bytes(png)
     print(f"saved:  {rel} ({len(png) // 1024} KB)")
