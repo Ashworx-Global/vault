@@ -220,13 +220,39 @@ def _text_paragraphs(lines):
     return blocks
 
 
+TRANSLATION_HEADING_RE = re.compile(r"#{1,6}\s+[A-Z][A-Z0-9]{1,7}(?:-[A-Z0-9]+)*\s*")
+
+
+def drop_empty_translations(lines: list[str]) -> list[str]:
+    """Remove "## NIV" / "## ESV" headings whose verse text hasn't been pasted yet (only the
+    template's %% placeholder %% under them), so the post doesn't show empty headings."""
+    out, i = [], 0
+    while i < len(lines):
+        if TRANSLATION_HEADING_RE.fullmatch(lines[i].strip()):
+            j = i + 1
+            while j < len(lines) and not re.sub(r"%%.*?%%", "", lines[j]).strip():
+                j += 1                     # blank lines and placeholder comments
+            nxt = lines[j] if j < len(lines) else ""
+            if not nxt.startswith(("\t", "    ")) or TRANSLATION_HEADING_RE.fullmatch(nxt.strip()):
+                i = j                      # nothing indented follows: an empty translation block
+                continue
+        out.append(lines[i])
+        i += 1
+    return out
+
+
 def build_body(body: str) -> str:
     """Intro + one section per [!bible] callout, minus the verse dump."""
     body = body.split(SKIP_FROM)[0]
     parts = [[]]            # parts[0] is the intro, then one list per reading
     headings = [None]
     in_callout = False
-    for ln in body.splitlines():
+    # Logos pastes end the callout's verse dump with "%%>". The newer template has a one-line
+    # callout followed by "## NIV" / "## ESV" blocks, so without that marker the callout ends at
+    # its first line that doesn't start with ">".
+    end_marker = "%%>" in body
+    lines = drop_empty_translations(body.splitlines())
+    for ln in lines:
         m = re.match(r">\s*\[!bible\][+-]?\s*\[([^\]]+)\]\(([^)\s]+)\)", ln)
         if m:
             title, url = m.groups()
@@ -248,12 +274,16 @@ def build_body(body: str) -> str:
             in_callout = True
             continue
         if in_callout:
-            if "%%>" in ln:
-                in_callout = False
-            continue
+            if end_marker:
+                if "%%>" in ln:
+                    in_callout = False
+                continue
+            if ln.lstrip().startswith(">"):
+                continue
+            in_callout = False
         if re.fullmatch(r"\s*(\[\[[^\]]+\]\]\s*)+", ln):   # backlink line
             continue
-        if re.fullmatch(r"\s*!\[\[[^\]]+\]\]\s*", ln):     # image embed (pixel header): add it in Patreon by hand
+        if re.fullmatch(r"\s*!\[\[(?:[^\[\]]|\[[^\[\]]*\])+\]\]\s*", ln):   # image embed, even "x [widescreen].png"
             continue
         if re.fullmatch(r"\s*(\[[^\]]+\]\([^)]+\)\s*\*?\s*)+", ln) and not headings[-1]:
             continue                                         # plain reading-links line

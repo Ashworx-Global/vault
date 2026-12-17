@@ -98,6 +98,24 @@ class ClipboardTests(unittest.TestCase):
         run.assert_not_called()
 
 
+class NewTemplateTests(unittest.TestCase):
+    """One-line [!bible] callout, ## NIV / ## ESV blocks and no %%> end marker."""
+
+    def test_reflection_kept_and_empty_translation_blocks_dropped(self):
+        body = ("> [!bible] [Genesis 2:15-25](https://ref.ly/logosres/esv?ref=BibleESV.Ge2.15)\n\n"
+                "## NIV\n\n\t%% Paste the NIV text here. %%\n\n## ESV\n\n\t%% Paste the ESV text here. %%\n\n\n"
+                "Man first experiences the sabbath.\n\n\tIt is not good that the man should be alone (Ge 2:18)\n\n"
+                "![[Genesis 223 [widescreen].png]]\n\n## Final thoughts\n\nGod created marriage.\n")
+        html = patreon_post.build_body(body)
+        self.assertIn("Man first experiences the sabbath.", html)
+        self.assertIn("God created marriage.", html)
+        self.assertIn("alone</em> (Ge 2:18)", html)
+        self.assertNotIn("NIV", html)
+        self.assertNotIn("ESV</h", html)
+        self.assertNotIn("![[", html)
+        self.assertNotIn("%%", html)
+
+
 class PostExtrasTests(unittest.TestCase):
     """Themed title, pixel header picture, closing question and join line."""
 

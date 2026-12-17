@@ -212,6 +212,23 @@ function Join-Blocks([string[]]$Lines) {
     return $blocks
 }
 
+function Remove-EmptyTranslations([string[]]$Lines) {
+    # Drop "## NIV" / "## ESV" headings with only the template's %% placeholder %% under them.
+    $heading = '^#{1,6}\s+[A-Z][A-Z0-9]{1,7}(?:-[A-Z0-9]+)*\s*$'
+    $out = [System.Collections.Generic.List[string]]::new()
+    $i = 0
+    while ($i -lt $Lines.Count) {
+        if ($Lines[$i].Trim() -match $heading) {
+            $j = $i + 1
+            while ($j -lt $Lines.Count -and -not ([regex]::Replace($Lines[$j], '%%.*?%%', '')).Trim()) { $j++ }
+            $next = if ($j -lt $Lines.Count) { $Lines[$j] } else { '' }
+            if (-not ($next.StartsWith("`t") -or $next.StartsWith('    ')) -or $next.Trim() -match $heading) { $i = $j; continue }
+        }
+        $out.Add($Lines[$i]); $i++
+    }
+    return ,$out.ToArray()
+}
+
 function ConvertTo-PostBody([string]$Body) {
     # Intro + one section per [!bible] callout, minus the verse dump.
     $body = ($Body -split [regex]::Escape($SKIP_FROM), 2)[0]
@@ -221,7 +238,9 @@ function ConvertTo-PostBody([string]$Body) {
     $headings.Add($null)
     [bool]$inCallout = $false
 
-    foreach ($line in ($body -split '\r?\n')) {
+    # Logos pastes end the callout with "%%>"; the newer one-line callout ends at its first line not starting with ">".
+    $endMarker = $body.Contains('%%>')
+    foreach ($line in (Remove-EmptyTranslations @($body -split '\r?\n'))) {
         $m = [regex]::Match($line, '^>\s*\[!bible\][+-]?\s*\[([^\]]+)\]\(([^)\s]+)\)')
         if ($m.Success) {
             [void]$headings.Add(@($m.Groups[1].Value, $m.Groups[2].Value))
@@ -230,14 +249,18 @@ function ConvertTo-PostBody([string]$Body) {
             continue
         }
         if ($inCallout) {
-            if ($line -match '%%>') { $inCallout = $false }
-            continue
+            if ($endMarker) {
+                if ($line -match '%%>') { $inCallout = $false }
+                continue
+            }
+            if ($line.TrimStart().StartsWith('>')) { continue }
+            $inCallout = $false
         }
         $trim = $line.Trim()
         $partsLast = $parts[$parts.Count - 1]
         $headLast = $headings[$headings.Count - 1]
         if ($trim -match '^(\[\[[^\]]+\]\]\s*)+$') { continue }                    # backlink line
-        if ($trim -match '^!\[\[[^\]]+\]\]$') { continue }                         # image embed (pixel header, added as <img> above)
+        if ($trim -match '^!\[\[(?:[^\[\]]|\[[^\[\]]*\])+\]\]$') { continue }                         # image embed (pixel header, added as <img> above)
         if ((-not $headLast) -and
             ($trim -match '^(\[[^\]]+\]\([^)]+\)\s*\*?\s*)+$')) {
             continue                                                              # plain reading-links line
