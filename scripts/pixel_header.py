@@ -232,9 +232,14 @@ def generate_gemini(prompt: str, model: str, key: str, size: tuple[int, int] = P
             break
         except urllib.error.HTTPError as e:
             detail = e.read().decode(errors="replace")[:400]
-            if e.code in (429, 500, 503) and attempt < 3:
+            quota = "quota" in detail.lower()   # out of quota (e.g. the free tier, which has no image
+            if e.code in (429, 500, 503) and attempt < 3 and not quota:   # quota): retrying won't help
                 time.sleep(15 * (attempt + 1))
                 continue
+            if quota:
+                sys.exit("Gemini error 429: this key has no image quota. Image models need billing: "
+                         "turn it on for the key's project at https://aistudio.google.com/apikey "
+                         f"(\"Set up billing\"), then run again. {detail[:200]}")
             hint = {400: "request rejected (check the model name with --gemini-model)",
                     403: "API key rejected or the API is not enabled - check GEMINI_API_KEY",
                     404: "model not found - pass a current one with --gemini-model",
