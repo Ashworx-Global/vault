@@ -212,17 +212,18 @@ function Join-Blocks([string[]]$Lines) {
     return $blocks
 }
 
-function Remove-EmptyTranslations([string[]]$Lines) {
-    # Drop "## NIV" / "## ESV" headings with only the template's %% placeholder %% under them.
+function Remove-Translations([string[]]$Lines) {
+    # Drop "## NIV" / "## ESV" blocks (heading plus indented verse text or placeholder):
+    # the post links the reading instead of pasting the full verse text.
     $heading = '^#{1,6}\s+[A-Z][A-Z0-9]{1,7}(?:-[A-Z0-9]+)*\s*$'
     $out = [System.Collections.Generic.List[string]]::new()
     $i = 0
     while ($i -lt $Lines.Count) {
-        if ($Lines[$i].Trim() -match $heading) {
-            $j = $i + 1
-            while ($j -lt $Lines.Count -and -not ([regex]::Replace($Lines[$j], '%%.*?%%', '')).Trim()) { $j++ }
-            $next = if ($j -lt $Lines.Count) { $Lines[$j] } else { '' }
-            if (-not ($next.StartsWith("`t") -or $next.StartsWith('    ')) -or $next.Trim() -match $heading) { $i = $j; continue }
+        if ($Lines[$i].Trim() -cmatch $heading) {
+            $i++
+            while ($i -lt $Lines.Count -and ($Lines[$i].StartsWith("`t") -or $Lines[$i].StartsWith('    ') -or
+                    -not ([regex]::Replace($Lines[$i], '%%.*?%%', '')).Trim())) { $i++ }
+            continue
         }
         $out.Add($Lines[$i]); $i++
     }
@@ -240,7 +241,7 @@ function ConvertTo-PostBody([string]$Body) {
 
     # Logos pastes end the callout with "%%>"; the newer one-line callout ends at its first line not starting with ">".
     $endMarker = $body.Contains('%%>')
-    foreach ($line in (Remove-EmptyTranslations @($body -split '\r?\n'))) {
+    foreach ($line in (Remove-Translations @($body -split '\r?\n'))) {
         $m = [regex]::Match($line, '^>\s*\[!bible\][+-]?\s*\[([^\]]+)\]\(([^)\s]+)\)')
         if ($m.Success) {
             [void]$headings.Add(@($m.Groups[1].Value, $m.Groups[2].Value))

@@ -115,6 +115,17 @@ class NewTemplateTests(unittest.TestCase):
         self.assertNotIn("![[", html)
         self.assertNotIn("%%", html)
 
+    def test_filled_translation_blocks_are_left_out(self):
+        body = ("> [!bible] [Genesis 2:15-25](https://ref.ly/x)\n\n## NIV\n\n\tThe Lord God took the man.\n\t\n"
+                "\tAdam and his wife were both naked.\n\n## ESV\n\n\tThe Lord God took the man and put him.\n\n"
+                "## Comments\n\nMy reflection.\n\n\tIt is not good (Ge 2:18)\n")
+        html = patreon_post.build_body(body)
+        self.assertNotIn("took the man", html)
+        self.assertNotIn("NIV", html)
+        self.assertIn("My reflection.", html)
+        self.assertIn("It is not good", html)
+        self.assertIn("Comments", html)
+
 
 class PostExtrasTests(unittest.TestCase):
     """Themed title, pixel header picture, closing question and join line."""

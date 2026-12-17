@@ -223,19 +223,17 @@ def _text_paragraphs(lines):
 TRANSLATION_HEADING_RE = re.compile(r"#{1,6}\s+[A-Z][A-Z0-9]{1,7}(?:-[A-Z0-9]+)*\s*")
 
 
-def drop_empty_translations(lines: list[str]) -> list[str]:
-    """Remove "## NIV" / "## ESV" headings whose verse text hasn't been pasted yet (only the
-    template's %% placeholder %% under them), so the post doesn't show empty headings."""
+def drop_translations(lines: list[str]) -> list[str]:
+    """Remove "## NIV" / "## ESV" blocks: the heading and the indented verse text (or template
+    placeholder) under it. The post links the reading instead of pasting the full verse text."""
     out, i = [], 0
     while i < len(lines):
         if TRANSLATION_HEADING_RE.fullmatch(lines[i].strip()):
-            j = i + 1
-            while j < len(lines) and not re.sub(r"%%.*?%%", "", lines[j]).strip():
-                j += 1                     # blank lines and placeholder comments
-            nxt = lines[j] if j < len(lines) else ""
-            if not nxt.startswith(("\t", "    ")) or TRANSLATION_HEADING_RE.fullmatch(nxt.strip()):
-                i = j                      # nothing indented follows: an empty translation block
-                continue
+            i += 1
+            while i < len(lines) and (lines[i].startswith(("\t", "    "))
+                                      or not re.sub(r"%%.*?%%", "", lines[i]).strip()):
+                i += 1                     # indented verse lines, blank lines, placeholders
+            continue
         out.append(lines[i])
         i += 1
     return out
@@ -251,7 +249,7 @@ def build_body(body: str) -> str:
     # callout followed by "## NIV" / "## ESV" blocks, so without that marker the callout ends at
     # its first line that doesn't start with ">".
     end_marker = "%%>" in body
-    lines = drop_empty_translations(body.splitlines())
+    lines = drop_translations(body.splitlines())
     for ln in lines:
         m = re.match(r">\s*\[!bible\][+-]?\s*\[([^\]]+)\]\(([^)\s]+)\)", ln)
         if m:
