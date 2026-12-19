@@ -12,7 +12,7 @@ cssclasses:
   - verse
 ---
 
-[[2026-12-18 (Genesis 3 v 1)]] · [[Genesis 2 v 15–25]]
+[[2026-12-18 (Genesis 3 v 1)]] · [[Genesis 2 v 15–25]] · [[Genesis 3 v 2–3]]
 
 > **NIV** — Now the serpent was more crafty than any of the wild animals the Lord God had made. He said to the woman, “Did God really say, ‘You must not eat from any tree in the garden’?”
 
