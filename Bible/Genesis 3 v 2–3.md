@@ -12,7 +12,7 @@ cssclasses:
   - verse
 ---
 
-[[2026-12-19 (Genesis 3 v 2 to 3)]] · [[Genesis 3 v 1]]
+[[2026-12-19 (Genesis 3 v 2 to 3)]] · [[Genesis 3 v 1]] · [[Genesis 3 v 4–6]]
 
 > **NIV** — The woman said to the serpent, “We may eat fruit from the trees in the garden, but God did say, ‘You must not eat fruit from the tree that is in the middle of the garden, and you must not touch it, or you will die.’ ”
 
