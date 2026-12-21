@@ -136,7 +136,12 @@ function Get-HarvestedTheme([string]$Body) {
 function Get-PostTitle([string]$Name, [hashtable]$Fields, [string[]]$Tags, [string]$Body) {
     # Keep descriptive titles; give a bare reference a theme so it reads as a reason to click.
     $ref = Get-PrettyRef $Name
-    if (-not $ref) { return $Name }
+    if (-not $ref) {
+        # A descriptive name still gives way to a full patreon_title ("Shame: Genesis 3:7-11").
+        $full = [string]$Fields['patreon_title']
+        if ($full -match '\d+:\d+') { return (Get-TitleCase $full) }
+        return $Name
+    }
     $theme = if ($Fields['theme']) { $Fields['theme'] } elseif ($Fields['patreon_title']) { $Fields['patreon_title'] } else { Get-HarvestedTheme $Body }
     if (-not $theme -and $Tags.Count) { $theme = (Get-Culture).TextInfo.ToTitleCase(($Tags[0] -replace '-', ' ')) }
     if ($theme -match '\d+:\d+') { return (Get-TitleCase $theme) }   # already a full title

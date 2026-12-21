@@ -1554,8 +1554,11 @@ def main() -> int:
                       + '</div>' + reading_cta(p))
         tags = p["fm"].get("tags", [])
         topics = [t.replace("-", " ") for t in tags[:4]]
-        # Don't repeat the note's own title as a topic (e.g. "Exclusivity: Exclusivity").
-        topics = [t for t in topics if t.lower() != p["title"].lower()]
+        # Don't repeat a word already in the title as a topic ("Exclusivity: Exclusivity",
+        # "Shame: Genesis 3:7-11: Shame").
+        title_words = set(re.findall(r"[a-z]+", p["title"].lower()))
+        topics = [t for t in topics if t.lower() != p["title"].lower()
+                  and not set(re.findall(r"[a-z]+", t.lower())) <= title_words]
         topics = [t[:1].upper() + t[1:] for t in topics]
         # Keep proper nouns capitalised inside a topic ("Heirs in Christ", not "Heirs in christ").
         topics = [" ".join(TAG_KEEP_CASE.get(w.lower(), w) if i else w for i, w in enumerate(t.split()))
@@ -1563,7 +1566,7 @@ def main() -> int:
         # Title: the note's own title plus its first topic when it fits the ~60 character search-result limit.
         # The H1 and the source file are unchanged; the template uses a shorter site suffix for long titles.
         title_tag = p["title"]
-        if topics and len(p["title"]) + len(topics[0]) + 2 <= 33:
+        if topics and ":" not in p["title"] and len(p["title"]) + len(topics[0]) + 2 <= 33:
             title_tag = f"{p['title']}: {topics[0]}"
         listed = topics[:3]
         listed = ", ".join(listed[:-1]) + " and " + listed[-1] if len(listed) > 1 else "".join(listed)

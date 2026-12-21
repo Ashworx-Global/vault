@@ -127,7 +127,9 @@ def post_title(name: str, fields: dict, tags: list, body: str, vault: Path = REP
     """Keep descriptive titles; give a bare reference a theme so it reads as a reason to click."""
     ref = pretty_ref(name)
     if not ref:
-        return name
+        full = fields.get("patreon_title") or ""
+        # A descriptive name still gives way to a full patreon_title ("Shame: Genesis 3:7-11").
+        return title_case(full) if re.search(r"\d+:\d+", full) else name
     theme = fields.get("theme") or fields.get("patreon_title") or harvested_theme(body, vault)
     if not theme and tags:
         theme = tags[0].replace("-", " ").title()
