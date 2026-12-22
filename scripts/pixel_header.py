@@ -11,7 +11,11 @@ first line of the note body:
 scripts/build-site.py shows that embed centred above the daily page's title.
 
 Providers (--provider):
-  gemini    (default from 2026-12-17) a painted biblical illustration, 1280x720, from Google's
+  banner    (default from 2026-12-22) no picture model: the verse itself, drawn as a typographic
+            banner (1600x640) in a scene chosen from the verse (scripts/verse_banner.py: dusk
+            over Eden, a garden morning, sunrise, sea, night sky or parchment) - the ESV text under the note's "## ESV" heading (verse numbers
+            removed, long passages cut at a sentence end) with the reference beneath. No API key.
+  gemini    (default 2026-12-17 to 2026-12-21) a painted biblical illustration, 1280x720, from Google's
             Gemini image model. The prompt names the passage and, when the note has it, quotes
             the ESV text, and asks for the scene the verses actually describe. Key:
             GEMINI_API_KEY (https://aistudio.google.com/apikey). Model: --gemini-model or
@@ -93,6 +97,9 @@ def pretty_ref(ref: str) -> str:
 def heading_ref(note: Path, body: str) -> str | None:
     """The verse in the note's heading, else the first reading callout or link line."""
     title = re.sub(r"^\d{4}-\d{2}-\d{2}\s*", "", note.stem).strip("() ")
+    m = re.search(r"(?:^|\s)((?:[1-3]\s?)?[A-Z][a-z]+\.?\s+\d+\s*(?:v|:)\s*\d+(?:\s*(?:[-–]|to)\s*\d+)?)\s*$", title)
+    if m:   # "Blame - Genesis 3 v 11 to 13" -> the reference at the end
+        return pretty_ref(m.group(1))
     if re.search(r"\d+\s*(?:v|:)\s*\d+", title):
         return pretty_ref(title)
     m = re.search(r">\s*\[!bible\][+-]?\s*\[([^\]]+?)\s+-\s+[^\]]+\]", body)
@@ -386,20 +393,71 @@ def add_overlay(png: bytes, text: str, ref: str, scale: int = 2) -> bytes:
     return out.getvalue()
 
 
+BANNER_SIZE = (1600, 640)
+BANNER_MAX_CHARS = 560   # longer passages are cut at a sentence end and marked with …
+
+
+def banner_verse_text(body: str) -> tuple[str | None, str | None]:
+    """(text, translation) for the banner: everything under the ESV heading (else the first
+    translation heading) up to the next heading, verse numbers removed; else verse_text()."""
+    lines = body.splitlines()
+    for label in ("ESV", r"[A-Z][A-Z0-9]+(?:-[A-Z0-9]+)*"):
+        for i, ln in enumerate(lines):
+            hm = re.match(rf"^#{{1,6}}\s*({label})\s*$", ln.strip())
+            if not hm:
+                continue
+            out = []
+            for nxt in lines[i + 1:]:
+                if re.match(r"^\s*#{1,6}\s", nxt):
+                    break
+                t = re.sub(r"%%.*?%%|<[^>]+>", "", nxt).strip()
+                t = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", t)   # leftover markdown links
+                if t:
+                    out.append(t)
+            text = clean_verse(" ".join(out))
+            if text:
+                return text, hm.group(1)
+    text, version = verse_text(body)
+    return (clean_verse(text), version) if text else (None, None)
+
+
+def clean_verse(text: str) -> str:
+    """Drop verse numbers ('11 He said … 12 The man said') and squeeze spaces."""
+    text = re.sub(r"(^|(?<=[\s.,;:!?”’\"']))\d{1,3}\s+(?=[“‘\"'(A-Za-z])", "", text)
+    return " ".join(text.split())
+
+
+def shorten(text: str, limit: int = BANNER_MAX_CHARS) -> str:
+    import verse_banner
+    return verse_banner.shorten(text, limit)
+
+
+def make_banner(text: str, ref: str, translation: str | None = None,
+                size: tuple[int, int] = BANNER_SIZE, theme: str | None = None,
+                highlight: str | None = None) -> bytes:
+    """The verse as a themed typographic banner (scripts/verse_banner.py)."""
+    import verse_banner
+    return verse_banner.make_banner(text, ref, translation, size, theme, highlight)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("note")
     ap.add_argument("--dry-run", action="store_true", help="show the prompt and plan; call nothing, write nothing")
     ap.add_argument("--force", action="store_true", help="regenerate even if the note already has a header")
-    ap.add_argument("--provider", choices=["gemini", "pixellab"], default="gemini",
-                    help="gemini: painted illustration (default); pixellab: the earlier pixel art")
+    ap.add_argument("--provider", choices=["banner", "gemini", "pixellab"], default="banner",
+                    help="banner: the verse as a typographic graphic (default, no API key); "
+                         "gemini: painted illustration; pixellab: the earlier pixel art")
     ap.add_argument("--gemini-model", default=os.environ.get("GEMINI_IMAGE_MODEL", GEMINI_MODEL))
     ap.add_argument("--scene", help="your own description of what the picture should show (gemini)")
     ap.add_argument("--size", help="WIDTHxHEIGHT (gemini default 1280x720; pixellab default 400x224, "
                                    "pixflux max 400 a side, pixen max 512x512 area)")
     ap.add_argument("--model", choices=["pixflux", "pixen"], default="pixflux", help="PixelLab model")
     ap.add_argument("--seed", type=int)
-    ap.add_argument("--prompt", help="verse text to illustrate instead of the note's translation block")
+    ap.add_argument("--theme", choices=["fall", "eden", "light", "sea", "night", "parchment"],
+                    help="banner scene (default: chosen from the verse's words)")
+    ap.add_argument("--highlight", help="banner: the phrase to set in gold (default: the first sentence spoken; '' for none)")
+    ap.add_argument("--prompt", help="verse text to use (banner: the words shown) instead of the note's translation block")
     ap.add_argument("--ref", help="reference for the prompt, overlay and alt text (default: the note's heading)")
     ap.add_argument("--overlay", help="text to write over the bottom of the picture (with the reference)")
     a = ap.parse_args()
@@ -411,8 +469,10 @@ def main() -> None:
         sys.exit(f"no such note: {a.note}")
     text = note.read_text(encoding="utf-8")
     fm, body = split_frontmatter(text)
+    banner = a.provider == "banner"
     painted = a.provider == "gemini"
-    size = a.size or ("{}x{}".format(*PAINTED_SIZE) if painted else "400x224")
+    size = a.size or ("{}x{}".format(*BANNER_SIZE) if banner else
+                      "{}x{}".format(*PAINTED_SIZE) if painted else "400x224")
     w, h = (int(x) for x in size.lower().split("x"))
 
     ref = pretty_ref(a.ref) if a.ref else heading_ref(note, body)
@@ -420,16 +480,27 @@ def main() -> None:
         sys.exit("no verse found in the note's heading, reading callouts or link line; nothing generated")
     if a.prompt:
         verse, version = " ".join(a.prompt.split()), "--prompt"
+    elif banner:
+        verse, version = banner_verse_text(body)
     else:
         verse, version = verse_text(body)
-    if painted:
+    if banner:
+        if not verse:
+            sys.exit(f"no verse text found under a translation heading for {ref}; pass it with --prompt")
+        import verse_banner
+        prompt = (f"banner ({a.theme or verse_banner.pick_theme(verse)} scene, gold: "
+                  f"{a.highlight if a.highlight is not None else verse_banner.key_phrase(shorten(verse))}): "
+                  f"{shorten(verse)} — {ref} ({version})")
+    elif painted:
         prompt = build_painted_prompt(ref, verse, a.scene, overlay=bool(a.overlay))
     else:
         prompt = build_prompt(ref, verse, show_ref=not a.prompt, overlay=bool(a.overlay))
     img = HEADER_DIR / f"{slugify(note.stem)}.png"
     rel = img.relative_to(REPO).as_posix()
     alt = f"{'Illustration' if painted else 'Pixel art'}: {ref}"
-    if a.overlay:  # the verse is in the picture, so screen readers and search need it in the alt text
+    if banner:   # the verse is the picture, so the alt text carries it
+        alt = f"{ref}: {shorten(verse)}"
+    elif a.overlay:  # the verse is in the picture, so screen readers and search need it in the alt text
         alt += f" — “{' '.join(a.overlay.split()).strip('“”\" ')}”"
     embed = f"![[{rel}|{alt.replace(']', '')}]]"
     has_embed = bool(HEADER_RE.search(body))
@@ -437,7 +508,7 @@ def main() -> None:
     print(f"note:   {note.relative_to(REPO)}")
     print(f"verse:  {ref} ({'text from --prompt' if a.prompt else f'{version} text from the note' if verse else 'no verse text found - reference only'})")
     print(f"prompt: {prompt}")
-    print(f"image:  {rel} ({w}x{h}, {a.gemini_model if painted else 'pixellab ' + a.model})")
+    print(f"image:  {rel} ({w}x{h}, {'text banner' if banner else a.gemini_model if painted else 'pixellab ' + a.model})")
     if a.overlay:
         print(f"overlay: “{' '.join(a.overlay.split())}” — {ref}"
               + ("" if painted else f" (picture saved at 2x, {w * 2}x{h * 2})"))
@@ -447,7 +518,9 @@ def main() -> None:
     if a.dry_run:
         print("dry run - nothing generated or written")
         return
-    if painted:
+    if banner:
+        png = make_banner(verse, ref, None if version == "--prompt" else version, (w, h), a.theme, a.highlight)
+    elif painted:
         key = api_key("GEMINI_API_KEY")
         if not key:
             sys.exit("GEMINI_API_KEY is not set (environment or .env in the vault root); "
@@ -459,7 +532,7 @@ def main() -> None:
             sys.exit("PIXELLAB_API_KEY is not set (environment or .env in the vault root); "
                      "get a key at https://www.pixellab.ai/account")
         png = generate(prompt, (w, h), a.model, a.seed, key)
-    if a.overlay:
+    if a.overlay and not banner:
         raw = REPO / ".cache" / "pixel-headers" / img.name  # clean picture, so the overlay can be redone
         raw.parent.mkdir(parents=True, exist_ok=True)
         raw.write_bytes(png)

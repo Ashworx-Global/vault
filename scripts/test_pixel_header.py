@@ -31,6 +31,51 @@ class PromptTests(unittest.TestCase):
         self.assertNotIn("Pixel", ph.build_painted_prompt("Genesis 1:1", None))
 
 
+class BannerTests(unittest.TestCase):
+    def test_reference_is_taken_from_the_end_of_a_titled_heading(self):
+        from pathlib import Path
+        for stem in ("2026-12-22 (Blame - Genesis 3 v 11 to 13)", "2026-12-21 (Shame Genesis 3 v 7 to 11)"):
+            self.assertIn(ph.heading_ref(Path(stem + ".md"), ""), ("Genesis 3:11–13", "Genesis 3:7–11"))
+
+    def test_esv_text_without_indent_and_verse_numbers_removed(self):
+        body = "## ESV\n\n 11 He said, “Who told you?” 12 The man said, “The woman.”\n\n## Observations\n\nMine.\n"
+        self.assertEqual(ph.banner_verse_text(body),
+                         ("He said, “Who told you?” The man said, “The woman.”", "ESV"))
+
+    def test_long_passage_is_cut_at_a_sentence(self):
+        text = "First sentence here. " * 60
+        out = ph.shorten(text)
+        self.assertTrue(out.endswith("here. …"))
+        self.assertLessEqual(len(out), ph.BANNER_MAX_CHARS + 2)
+
+    def test_banner_is_a_png_of_the_banner_size(self):
+        from PIL import Image
+        png = ph.make_banner("In the beginning, God created the heavens and the earth.", "Genesis 1:1", "ESV")
+        img = Image.open(io.BytesIO(png))
+        self.assertEqual((img.format, img.size), ("PNG", ph.BANNER_SIZE))
+
+
+class VerseBannerTests(unittest.TestCase):
+    def test_theme_follows_the_verse(self):
+        import verse_banner as vb
+        self.assertEqual(vb.pick_theme("The serpent deceived me, and I ate."), "fall")
+        self.assertEqual(vb.pick_theme("The LORD God planted a garden in Eden"), "eden")
+        self.assertEqual(vb.pick_theme("For I know the plans I have for you"), "parchment")
+
+    def test_key_phrase_is_the_first_spoken_sentence_but_never_the_whole_verse(self):
+        import verse_banner as vb
+        self.assertEqual(vb.key_phrase("He said, “Who told you that you were naked? Have you eaten?” The man said."),
+                         "Who told you that you were naked?")
+        self.assertIsNone(vb.key_phrase("God said, “Let the waters swarm with swarms of living creatures.”"))
+
+    def test_every_theme_renders(self):
+        import verse_banner as vb
+        from PIL import Image
+        for theme in vb.THEMES:
+            png = vb.make_banner("He said, “Who told you?” and I ate.", "Genesis 3:11", "ESV", theme=theme)
+            self.assertEqual(Image.open(io.BytesIO(png)).size, vb.SIZE, theme)
+
+
 class GeminiTests(unittest.TestCase):
     def _reply(self, w, h):
         from PIL import Image
