@@ -8,7 +8,7 @@ tags:
 patreon_title: "Shame: Genesis 3:7-11"
 bible_gateway: https://www.biblegateway.com/passage/?search=Genesis%203%3A7-11&version=NIV%3BESV
 logos: https://ref.ly/logosres/esv?ref=BibleESV.Ge3.7
-site: https://manofgod.online/daily/2026-12-21-shame/
+site: https://manofgod.online/daily/2026-12-21-shame-genesis-3-v-7-to-11/
 patreon_page: https://www.patreon.com/c/ManOfGodSA
 patreon:
 ---

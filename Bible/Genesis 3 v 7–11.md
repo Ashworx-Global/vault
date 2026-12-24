@@ -12,7 +12,7 @@ cssclasses:
   - verse
 ---
 
-[[2026-12-21 (Shame)]] · [[Genesis 3 v 4–6]] · [[Genesis 3 v 2–3]] · [[Genesis 3 v 1]]
+[[2026-12-21 (Shame Genesis 3 v 7 to 11)]] · [[Genesis 3 v 4–6]] · [[Genesis 3 v 2–3]] · [[Genesis 3 v 1]]
 
 > **NIV** — Then the eyes of both of them were opened, and they realized they were naked; so they sewed fig leaves together and made coverings for themselves. Then the man and his wife heard the sound of the Lord God as he was walking in the garden in the cool of the day, and they hid from the Lord God among the trees of the garden. But the Lord God called to the man, “Where are you?” He answered, “I heard you in the garden, and I was afraid because I was naked; so I hid.” And he said, “Who told you that you were naked? Have you eaten from the tree that I commanded you not to eat from?”
 
