@@ -700,6 +700,39 @@ def _find_serif(bold: bool = True) -> str | None:
     return _find_font(bold)
 
 
+# Old address -> new address, for pages whose note was renamed after its link was shared.
+REDIRECTS = {
+    "daily/2026-12-21-shame": "daily/2026-12-21-shame-genesis-3-v-7-to-11",
+}
+
+
+def write_redirects(out: Path, base: str, redirects: dict[str, str]) -> None:
+    """Forwarding pages at old addresses (GitHub Pages has no server redirects).
+
+    Google treats an instant meta refresh as a permanent redirect. The pages stay out of the
+    sitemap and llms.txt, and never replace a page that was really built.
+    """
+    for old, new in redirects.items():
+        if not (out / new / "index.html").is_file():
+            raise SystemExit(f"redirect target is not built: {new}")
+        page = out / old / "index.html"
+        if page.exists():
+            raise SystemExit(f"redirect would replace a real page: {old}")
+        path, full = html.escape(f"{base}/{new}/"), html.escape(f"{SITE_URL}{base}/{new}/")
+        page.parent.mkdir(parents=True, exist_ok=True)
+        page.write_text(f'''<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>This page has moved</title>
+<meta http-equiv="refresh" content="0; url={path}">
+<link rel="canonical" href="{full}">
+</head>
+<body><p>This page has moved: <a href="{path}">continue to the reading</a>.</p></body>
+</html>
+''', encoding="utf-8")
+
+
 def make_pin_image(out_path: Path, title: str, when: str, text: str, picture: Path | None) -> bool:
     """A tall 1000x1500 Pinterest pin: the reading's scripture picture (or the logo) on top,
     then the date, title and daily question / highlighted verse, then a manofgod.online bar."""
@@ -2161,6 +2194,8 @@ def main() -> int:
         blog_dir = out / "blog"
         blog_dir.mkdir(parents=True, exist_ok=True)
         (blog_dir / "feed.xml").write_text(blog_feed, encoding="utf-8")
+
+    write_redirects(out, base, REDIRECTS)
 
     print(f"built {len(pages)} pages ({len(daily)} daily, {len(bible)} verse, {len(posts)} articles) -> {out}")
     return 0

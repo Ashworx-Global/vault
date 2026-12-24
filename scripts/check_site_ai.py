@@ -13,6 +13,7 @@ Checks:
   - every daily, blog and resource URL in the sitemap is listed in llms.txt
   - llms-full.txt has no leftover wikilink or callout syntax
   - no pages point at the old /vault base path
+  - redirects for renamed notes point at a built page and stay out of the sitemap
 """
 
 from __future__ import annotations
@@ -44,7 +45,15 @@ def main() -> int:
     if failures:
         return report(failures, dist)
     
-    pages = [p for p in dist.rglob("index.html")]
+    # Forwarding pages for renamed notes are checked on their own: they carry no content or JSON-LD
+    refresh = re.compile(r'<meta http-equiv="refresh" content="0; url=([^"]+)">')
+    pages, redirects = [], {}
+    for p in dist.rglob("index.html"):
+        m = refresh.search(p.read_text(encoding="utf-8", errors="replace"))
+        if m:
+            redirects[p.parent.relative_to(dist).as_posix()] = m.group(1)
+        else:
+            pages.append(p)
     
     # Validate the RSS feed is well-formed XML and lists the newest daily note
     try:
@@ -111,6 +120,11 @@ def main() -> int:
     sitemap = (dist / "sitemap.xml").read_text(encoding="utf-8")
     urls = re.findall(r"<loc>([^<]+)</loc>", sitemap)
     guide = (dist / "llms.txt").read_text(encoding="utf-8")
+    for old, target in redirects.items():
+        if not (dist / target.strip("/") / "index.html").is_file():
+            fail(f"redirect {old} points at a missing page: {target}")
+        if f"{SITE_URL_PREFIX}{old}/" in urls:
+            fail(f"redirect {old} is listed in the sitemap")
     listed = [u for u in urls if re.search(r"/(daily|blog|resources)/[^/]+/$", u) and "/scripture-images/" not in u]
     for u in listed:
         rel = u.replace(SITE_URL_PREFIX, "")
