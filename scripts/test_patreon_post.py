@@ -191,6 +191,9 @@ Our reflection.
             patreon_post.post_title("Genesis 2 v 8 to 14", {"patreon_title": "A Garden Planted in Eden: Genesis 2:8–14"},
                                     [], body, self.vault),
             "A Garden Planted in Eden: Genesis 2:8–14")
+        self.assertEqual(
+            patreon_post.post_title("Genesis 3 v 14 to 20", {"patreon_title": "The curse: Genesis 3 v 14 to 20"},
+                                    [], body, self.vault), "The curse: Genesis 3:14–20")
         self.assertEqual(patreon_post.post_title("Genesis 2 v 8 to 14", {"theme": "Eden"}, [], body, self.vault),
                          "Eden: Genesis 2:8–14")
 

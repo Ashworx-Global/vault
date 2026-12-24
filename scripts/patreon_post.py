@@ -135,6 +135,10 @@ def post_title(name: str, fields: dict, tags: list, body: str, vault: Path = REP
         theme = tags[0].replace("-", " ").title()
     if theme and re.search(r"\d+:\d+", theme):  # already a full title ("A Garden in Eden: Genesis 2:8–14")
         return title_case(theme)
+    if theme:  # "The curse: Genesis 3 v 14 to 20" already names the passage: don't add it twice
+        head, sep, tail = theme.rpartition(":")
+        if sep and pretty_ref(tail) == ref:
+            theme = head.strip()
     return f"{title_case(theme)}: {ref}" if theme else ref
 
 

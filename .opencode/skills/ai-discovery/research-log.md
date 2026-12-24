@@ -436,3 +436,18 @@ site-growth agent writes here after each research pass.
 - **Typographic verse banner (SEO), pass:** the PNG is 1600x640, 447 KB, and the tag has matching `width="1600" height="640"` (no layout shift; CSS scales it to `max-width: 800px`), `loading="eager"`, no second `<h1>`. The alt ("Genesis 3:11–13: He said, “Who told you…”", 348 chars) is the reference plus a word-for-word transcription of the text drawn on the image, with no extra keywords, so it is not stuffed; the same words are in the page body.
 - **Advisory (SEO, not changed):** the banner is 447 KB, close to the 500 KB flag; a palette-quantised PNG or WebP would roughly halve it if later banners grow. The banner and alt use ESV wording (labelled "ESV" on the image), while the site policy names WEB text or ESV links; the author may prefer WEB wording in future banners. A 348-character alt is long for screen readers; a shorter alt with the reference and first sentence would also be acceptable because the full passage is in the body. The empty-src lightbox placeholder (alt "Enlarged view") remains on every page.
 - **Research (SEO):** reused the 2026-11-26 title-link, snippet and image findings; nothing new adopted. No build or checker change; no author content touched. `site/` left for the parent to remove.
+
+## 2026-12-23 — Daily note (Genesis 3 v 14 to 20)
+
+- **Health:** built 505 pages (86 daily, 419 verse, 1 article); `check_site_ai.py` passed 1398 pages / 89 llms.txt content URLs.
+- **Per-page:** `/daily/2026-12-23-genesis-3-v-14-to-20/` has `index.md`, the markdown alternate link and an llms.txt entry pointing at the copy; `pixel-header.png` sits in `<figure class="pixel-header">` before the one `<h1>`. Verse page `/bible/genesis-3-v-14-20/` has a canonical link and JSON-LD.
+- The skill's tool list (llms.txt, robots, markdown copies, IndexNow) still matches the build.
+
+## 2026-12-23 — SEO scoped review (Genesis 3 v 14 to 20)
+
+- **Health (SEO):** reviewed the existing build in `site/dist` (no rebuild; the entry above records the checker passing 1398 pages).
+- **Per-page (SEO), all pass:** `/daily/2026-12-23-genesis-3-v-14-to-20/` (title/desc 54/153), `/bible/genesis-3-v-14-20/` (57/138). Each has a globally unique title and description (0 duplicates across the site), one topic-matching H1, a self HTTPS canonical, non-empty alt on every `<img>`, 0 broken internal links (42 and 70) and a sitemap entry. The daily note is the newest item in `feed.xml`; verse pages are not feed items.
+- **Title fix (SEO), pass:** the `post_title` change in `scripts/patreon_post.py` gives "The curse: Genesis 3:14–20", and 2026-12-18, -19 and -20 read "Did He really say: Genesis 3:1", "Enter legalism: Genesis 3:2–3" and "Both in it: Genesis 3:4–6", each reference once.
+- **Banner (SEO), pass:** 1600x640 PNG, 456 KB (under the 500 KB flag), matching width/height, alt transcribes the text drawn on the image.
+- **Advisory (SEO, not changed):** the alt is 560 characters (348 on 12-22); a reference plus first sentence would do, as the passage is in the body. The 12-21 note was renamed, so the previously published `/daily/2026-12-21-shame/` is no longer built and will return 404 unless the old name is kept or a redirect is added. "Blame - Genesis 3 v 11 to 13" (12-22) uses a hyphen, so the title fix does not reach it.
+- **Research (SEO):** none this pass. No build or checker change; no author content touched. `site/` left for the parent to remove.
