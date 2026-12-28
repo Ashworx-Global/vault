@@ -4,21 +4,24 @@
     "type": "split",
     "children": [
       {
-        "id": "86f7c4026b898a18",
+        "id": "0065a5c418e5f7d6",
         "type": "tabs",
         "children": [
           {
-            "id": "7cfcac23eded5fbc",
+            "id": "f8fde633590b78a9",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Daily/2026-12-15 (Genesis 2 v 8 to 14).md",
+                "file": "Daily/2026-12-24 (Genesis 3 v 20 to 24).md",
                 "mode": "source",
-                "source": false
+                "source": false,
+                "backlinks": null,
+                "propertiesDisplay": null,
+                "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "2026-12-15 (Genesis 2 v 8 to 14)"
+              "title": "2026-12-24 (Genesis 3 v 20 to 24)"
             }
           }
         ]
@@ -187,7 +190,7 @@
             "state": {
               "type": "footnotes",
               "state": {
-                "file": "Daily/2026-12-15 (Genesis 2 v 8 to 14).md"
+                "file": "Daily/2026-12-17 (Genesis 2 v 15 to 25).md"
               },
               "icon": "lucide-file-signature",
               "title": "Footnotes"
@@ -209,16 +212,17 @@
             "state": {
               "type": "review-queue-list-view",
               "state": {},
-              "icon": "SpacedRepIcon",
-              "title": "Notes Review Queue"
+              "icon": "lucide-ghost",
+              "title": "review-queue-list-view"
             }
           }
         ],
-        "currentTab": 5
+        "currentTab": 7
       }
     ],
     "direction": "horizontal",
-    "width": 402.5
+    "width": 200,
+    "collapsed": true
   },
   "left-ribbon": {
     "hiddenItems": {
@@ -248,32 +252,38 @@
       "full-calendar-remastered:Open calendar agent": false
     }
   },
-  "active": "7cfcac23eded5fbc",
+  "active": "952d8e37e10a7fff",
   "lastOpenFiles": [
+    "Daily/2026-12-24 (Genesis 3 v 20 to 24).md",
+    "site/dist/blog/feed.xml",
+    "site/dist/pinterest.xml",
+    "site/dist/feed.xml",
+    "site/dist/sitemap.xml",
+    "site/dist/llms-full.txt",
+    "site/dist/llms.txt",
+    "site/dist/robots.txt",
+    "site/dist/14370331c45751a45cd7d47b25a445b6.txt",
+    "site/dist/BingSiteAuth.xml",
+    "site/dist/404.html",
+    "site/dist/logos/social-og.png",
+    "site/dist/logos/icon-512.png",
+    "site/dist/logos/icon-256.png",
+    "site/dist/logos/favicon-64.png",
+    "site/dist/logos/icon-128.png",
+    "site/dist/logos/icon-1024.png",
+    "site/dist/logos/favicon-32.png",
+    "site/dist/accept-jesus/index.md",
+    "site/dist/about/index.md",
+    "site/dist/blog/health-monitor-own-your-data/index.md",
     "site/dist/resources/linc-church/index.md",
-    "site/dist/resources/linc-church/index.html",
-    "site/dist/resources/linc-church",
     "site/dist/resources/undaunted-life/index.md",
-    "site/dist/resources/undaunted-life/index.html",
-    "site/dist/resources/undaunted-life",
     "site/dist/resources/goodreads-book-list/index.md",
-    "site/dist/resources/goodreads-book-list/index.html",
-    "site/dist/resources/goodreads-book-list",
-    "site/dist/resources/index.html",
-    "site/dist/resources/scripture-images/index.html",
     "site/dist/resources/scripture-images/ezekiel-40-4-widescreen.png",
     "site/dist/resources/scripture-images/zephaniah-3-9-widescreen.png",
     "site/dist/resources/scripture-images/zephaniah-3-5-widescreen.png",
-    "site/dist/resources/scripture-images/zephaniah-3-17-widescreen.png",
-    "site/dist/resources/scripture-images/revelation-4-8-widescreen.png",
-    "site/dist/resources/scripture-images/revelation-4-11-widescreen.png",
-    "site/dist/resources/scripture-images/revelation-3-20-widescreen.png",
-    "site/dist/resources/scripture-images/revelation-3-19-widescreen.png",
-    "site/dist/resources/scripture-images/revelation-1-17-widescreen.png",
-    "site/dist/resources/scripture-images/revelation-19-6-widescreen.png",
-    "site/dist/resources/images",
+    "Daily/2026-12-23 (Genesis 3 v 14 to 20).md",
+    "Daily/2026-12-21 (Shame Genesis 3 v 7 to 11).md",
     "site/dist/daily/2026-09-24-not-by-might-nor-by-power-but-by-my-spirit-says-the-lord-of-hosts/index.md",
-    "site/dist/daily/2026-09-24-not-by-might-nor-by-power-but-by-my-spirit-says-the-lord-of-hosts/index.html",
     "site/dist/daily/2026-09-25-visions-revelations-and-questions/index.md",
     "site/dist/daily/2026-09-26-unexpected-opportunities/index.md",
     "site/dist/daily/2026-09-27-the-true-source-of-leadership/index.md",
@@ -289,13 +299,6 @@
     "site/dist/daily/2026-10-07-courage-and-the-truth/index.md",
     "site/dist/daily/2026-10-08-absence-of-pain-presence-of-god/index.md",
     "site/dist/daily/2026-10-09-judgment-it-s-tricky/index.md",
-    "site/dist/daily/2026-10-10-the-power-behind-the-drama/index.md",
-    "site/dist/daily/2026-10-11-greener-grasses/index.md",
-    "site/dist/daily/2026-10-12-kingdom-politics/index.md",
-    "site/dist/daily/2026-10-13-the-last-person-you-would-expect/index.md",
-    "site/dist/daily/2026-10-14-persist-don-t-just-exist/index.md",
-    "site/dist/daily/2026-10-15-picturing-god/index.md",
-    "site/dist/daily/2026-10-16-mercy-and-judgment/index.md",
     "Untitled.canvas",
     "Untitled 1.canvas",
     "Untitled 2.canvas"
