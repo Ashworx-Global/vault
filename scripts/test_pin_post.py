@@ -11,6 +11,7 @@ from unittest.mock import patch
 import pin_post as pp
 
 LINK = "https://manofgod.online/posts/where-are-you-123"
+PATREON = "https://www.patreon.com/ManOfGodSA/posts/where-are-you-123"
 
 
 class PinPostTests(unittest.TestCase):
@@ -36,8 +37,8 @@ class PinPostTests(unittest.TestCase):
 
     def test_request_has_link_picture_and_text_within_limits(self):
         body = json.loads(self.run_main())
-        self.assertEqual(body["link"], LINK)
-        self.assertEqual(body["media_source"], {"source_type": "image_url", "url": "https://raw/x.jpg"})
+        self.assertEqual(body["link"], PATREON + "?utm_source=pinterest&utm_medium=social&utm_campaign=genesis-3-9")
+        self.assertEqual(body["image"], "https://raw/x.jpg")
         self.assertLessEqual(len(body["description"]), 500)
         self.assertEqual((body["title"], body["alt_text"]), ("T", "A"))
 
@@ -45,7 +46,9 @@ class PinPostTests(unittest.TestCase):
         self.run_main("--done", "987")
         with self.assertRaisesRegex(SystemExit, "ALREADY POSTED"):
             self.run_main()
-        self.assertIn(LINK, self.run_main("--force"))
+        self.assertIn(PATREON, self.run_main("--force"))
+        with self.assertRaisesRegex(SystemExit, "ALREADY POSTED"):
+            self.run_main("--link", PATREON + "?pr=true")   # the same post by its other address
 
     def test_facebook_post_has_verse_link_and_join_line(self):
         (pp.PINS / "genesis-3-9" / "pin.txt").write_text(
@@ -63,6 +66,16 @@ class PinPostTests(unittest.TestCase):
         linkedin = json.loads(self.run_main("--linkedin"))["message"]
         self.assertTrue(linkedin.startswith("“Where are you?”\nGenesis 3:9 · ESV\n\n"))
         self.assertNotIn("(", linkedin)
+
+    def test_pins_use_the_patreon_address(self):
+        self.assertEqual(pp.patreon_link(LINK + "?synced=1"), PATREON)
+        self.assertEqual(pp.patreon_link("https://manofgod.online/"), "https://www.patreon.com/ManOfGodSA")
+        with self.assertRaises(SystemExit):
+            pp.patreon_link("https://manofgod.online/daily/2026-12-08-genesis/")
+
+    def test_tracking_keeps_the_address_and_replaces_old_tags(self):
+        self.assertEqual(pp.tracked(LINK + "?synced=1&utm_source=copyLink", "facebook", "x"),
+                         LINK + "?synced=1&utm_source=facebook&utm_medium=social&utm_campaign=x")
 
     def test_only_links_to_the_authors_site(self):
         self.assertEqual(pp.check_link(LINK), LINK)

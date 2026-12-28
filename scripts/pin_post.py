@@ -1,18 +1,22 @@
 #!/usr/bin/env python3
 """Get a generated pin ready to publish on Pinterest, with a clickable link to a Patreon post.
 
-  python3 scripts/pin_post.py genesis-3-9/night --link https://manofgod.online/posts/...   # check, print the request
+  python3 scripts/pin_post.py genesis-3-9/night --link https://manofgod.online/posts/...   # check, print the pin
   python3 scripts/pin_post.py genesis-3-9/night --link <same url> --done <pin id>            # record it as posted
   python3 scripts/pin_post.py genesis-3-9/night --link <same url> --facebook                 # the Facebook photo post
   python3 scripts/pin_post.py genesis-3-9/night --link <same url> --linkedin                 # the LinkedIn company post
 
 Pinterest fetches the picture from a public address, so the image must already be pushed to this
 public GitHub repository; the script checks that the pushed copy is the same picture. It prints the
-JSON body for POST https://api.pinterest.com/v5/pins (without board_id). The /pin-post command sends
-that through the Pinterest connection in Zapier. This script itself never posts anything.
+pin's title, description, alt text, link and picture. The /pin-post command sends those to Pinterest
+through Buffer. This script itself never posts anything.
+
+Pins link to the post's patreon.com address: on 2026-12-28 Pinterest refused manofgod.online links and
+accepted the patreon.com address of the same post.
 
 With --facebook or --linkedin it prints the picture and message for that site instead: the same
 picture, the verse as text, the post link and a "join free" line (/facebook-post, /linkedin-post).
+Links get utm_ tags naming the site and the picture, so visits can be told apart in reports.
 Each site is recorded separately: add --done <post id> to the same command.
 
 Posted pins are kept in .published-pins.json so the same picture and link are not posted twice.
@@ -56,6 +60,17 @@ def check_link(link: str) -> str:
     return link
 
 
+def patreon_link(link: str) -> str:
+    """The patreon.com address of a post given by its manofgod.online address, without its query."""
+    u = urllib.parse.urlsplit(link)
+    path = u.path.rstrip("/")
+    if u.hostname.endswith("patreon.com"):
+        return f"https://www.patreon.com{path}"
+    if path and not re.fullmatch(r"/posts/[\w-]+", path):
+        sys.exit(f"A pin needs the address of one post (.../posts/...): {link}")
+    return f"https://www.patreon.com/ManOfGodSA{path}"
+
+
 def cut(text: str, limit: int) -> str:
     return text if len(text) <= limit else text[:limit - 1].rsplit(" ", 1)[0].rstrip(",;:") + "…"
 
@@ -70,6 +85,14 @@ def read_text(pin_txt: Path) -> dict:
     return {k: cut(found[k], n) for k, n in LIMITS.items()}
 
 
+def tracked(link: str, site: str, campaign: str) -> str:
+    """The same address with tags that say which site and which picture sent the visitor."""
+    u = urllib.parse.urlsplit(link)
+    query = [(k, v) for k, v in urllib.parse.parse_qsl(u.query, keep_blank_values=True) if not k.startswith("utm_")]
+    query += [("utm_source", site), ("utm_medium", "social"), ("utm_campaign", campaign)]
+    return urllib.parse.urlunsplit(u._replace(query=urllib.parse.urlencode(query)))
+
+
 def social_message(folder: Path, link: str, site: str) -> str:
     """The verse exactly as it is on the picture, then where to read more and how to join."""
     text = (folder / "pin.txt").read_text(encoding="utf-8")
@@ -81,8 +104,8 @@ def social_message(folder: Path, link: str, site: str) -> str:
     verse = verse if "“" in verse else f"“{verse}”"
     version = "" if not label else f" · {label.group(1)}" if site == "linkedin" else f" ({label.group(1)})"
     return (f"{verse}\n{ref}{version}\n\n"      # LinkedIn treats brackets as mark-up, so it gets a dot
-            f"Read today’s reflection: {link}\n\n"
-            f"Join Man of God free on Patreon and get each reading by email: {JOIN}")
+            f"Read today’s reflection: {tracked(link, site, folder.name)}\n\n"
+            f"Join Man of God free on Patreon and get each reading by email: {tracked(JOIN, site, folder.name)}")
 
 
 def git(*args: str) -> str:
@@ -125,6 +148,8 @@ def main() -> int:
     image, link = find_image(a.image), check_link(a.link)
     if not image.is_relative_to(REPO):
         sys.exit("The picture must be inside the vault.")
+    if not a.site:
+        link = patreon_link(link)       # before the key, so both addresses of a post count as the same pin
     key, posted = f"{image.relative_to(REPO).as_posix()} -> {link}", ledger()
     if a.site:
         key = f"{a.site}: {key}"
@@ -149,7 +174,7 @@ def main() -> int:
     for k in ("title", "description"):
         if getattr(a, k):
             text[k] = cut(getattr(a, k), LIMITS[k])
-    print(json.dumps({**text, "link": link, "media_source": {"source_type": "image_url", "url": public_url(image)}},
+    print(json.dumps({**text, "link": tracked(link, "pinterest", image.parent.name), "image": public_url(image)},
                      indent=2, ensure_ascii=False))
     return 0
 
