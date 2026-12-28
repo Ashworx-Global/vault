@@ -1,6 +1,7 @@
 ---
 description: Keeps the Man of God site optimised for traditional search (Google, Bing): titles, descriptions, headings, internal links, images, sitemap and Search Console readiness. Reports per page and fixes only the build and checker. Never posts, commits or edits the author's writing.
 mode: all
+disable: true  # retired 2026-12-28 with the old website; Patreon is the site now
 color: "#2f7d4f"
 permissions:
   - action: edit

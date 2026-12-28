@@ -1,6 +1,6 @@
 ---
 name: ai-discovery
-description: Use when changing the website build (scripts/build-site.py), adding a new content type, publishing a daily note, article, resource or product, or when the user asks about SEO, AI friendliness, llms.txt, robots, structured data, sharing, or getting the site found by AI models.
+description: Retired 2026-12-28 with the old generated website (manofgod.online is now the Patreon page). Use only if the user asks to bring the site build back.
 ---
 
 # AI Discovery — keep the site readable by people, search engines and AI models

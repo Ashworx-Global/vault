@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
-"""Refresh a Daily note's link properties from its current name and reading link.
+"""Fill a Daily note's empty link properties from its reading link.
 
-The Daily Reading template fills `site:`, `logos:` and `bible_gateway:` when the note is made,
-but renaming the note afterwards (or leaving the passage prompt blank) leaves them stale or
-empty. This sets:
+The Daily Reading template fills `logos:` and `bible_gateway:` when the note is made,
+but leaving the passage prompt blank leaves them empty. This sets:
 
-  site:           https://manofgod.online/daily/<slug of the file name>/  (same slug as build-site.py)
   logos:          the first ref.ly link in the note, when the field is empty
   bible_gateway:  NIV and ESV side by side for that link's reference, when the field is empty
 
@@ -23,14 +21,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 REPO = Path(__file__).resolve().parent.parent
-SITE = "https://manofgod.online"
 LINK_RE = re.compile(r"\[([^\]]+)\]\((https://ref\.ly/[^)\s]+)\)")
-
-
-def slugify(name: str) -> str:  # keep in step with scripts/build-site.py
-    s = name.strip().lower().replace("–", "-").replace("—", "-")
-    s = re.sub(r"[^a-z0-9]+", "-", s)
-    return re.sub(r"-+", "-", s).strip("-")
 
 
 def main() -> None:
@@ -49,7 +40,7 @@ def main() -> None:
         sys.exit("the note has no frontmatter at line 1")
     fm, body = m.group(1), text[m.end():]
 
-    want = {"site": f"{SITE}/daily/{slugify(note.stem)}/"}
+    want = {}
     link = LINK_RE.search(body)
     if link:
         ref, url = link.group(1).strip(), link.group(2)
@@ -63,7 +54,7 @@ def main() -> None:
         if not cur:
             continue
         old = cur.group(1).strip()
-        if field != "site" and old:  # keep a link the author set by hand
+        if old:  # keep a link the author set by hand
             continue
         if old != value:
             fm = fm[:cur.start()] + f"{field}: {value}" + fm[cur.end():]

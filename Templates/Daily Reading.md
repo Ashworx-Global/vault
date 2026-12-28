@@ -6,8 +6,8 @@
   It asks for the passage (and an optional title), renames the note to
   "YYYY-MM-DD (Genesis 2 v 8 to 14)" in Daily/, and fills in the reading link line the verse
   harvester needs, plus one-click links in the note's properties: NIV and ESV side by side on
-  BibleGateway, the passage in Logos, the note's page on manofgod.online and the Patreon page.
-  Guidance is in %% comments %%, which never appear on the site or in Patreon posts.
+  BibleGateway, the passage in Logos and the Patreon page.
+  Guidance is in %% comments %%, which never appear in Patreon posts.
 */
 const BOOKS = {  // full name -> Logos abbreviation (for the ref.ly link)
   "Genesis": "Ge", "Exodus": "Ex", "Leviticus": "Le", "Numbers": "Nu", "Deuteronomy": "Dt",
@@ -82,15 +82,12 @@ if (book) {
 const title = (custom || display || "Daily reading").replace(/[\\/:*?"<>|#^[\]]/g, " -").replace(/\s+/g, " ").trim();
 const name = `${date} (${title})`;
 await tp.file.move(`Daily/${name}`);
-const slug = name.toLowerCase().replace(/[–—]/g, "-").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-const site = `https://manofgod.online/daily/${slug}/`;
 -%>
 ---
 tags:
 patreon_title:
 bible_gateway: <% gateway %>
 logos: <% logos %>
-site: <% site %>
 patreon_page: https://www.patreon.com/c/ManOfGodSA
 patreon:
 ---

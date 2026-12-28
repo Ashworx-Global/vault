@@ -197,28 +197,23 @@ Our reflection.
         self.assertEqual(patreon_post.post_title("Genesis 2 v 8 to 14", {"theme": "Eden"}, [], body, self.vault),
                          "Eden: Genesis 2:8–14")
 
-    def test_pixel_header_picture(self):
-        img, local = patreon_post.pixel_header(self.NOTE_BODY, "2026-12-14-genesis-2-v-3-to-7", self.vault)
-        self.assertEqual(
-            img, '<p><img src="https://manofgod.online/daily/2026-12-14-genesis-2-v-3-to-7/pixel-header.png"'
-                 ' alt="Pixel art: Genesis 2:7"></p>')
-        self.assertEqual(local, self.vault / "Daily/Pixel-Headers/2026-12-14-genesis-2-v-3-to-7.png")
-        self.assertEqual(patreon_post.pixel_header("No picture.", "x", self.vault), (None, None))
+    def test_header_image_is_the_local_file(self):
+        self.assertEqual(patreon_post.header_image(self.NOTE_BODY, self.vault),
+                         self.vault / "Daily/Pixel-Headers/2026-12-14-genesis-2-v-3-to-7.png")
+        self.assertIsNone(patreon_post.header_image("No picture.", self.vault))
         self.assertNotIn("Pixel-Headers", patreon_post.build_body(self.NOTE_BODY))
 
     def test_closing_default_question_and_join_line(self):
-        out = patreon_post.closing({}, "Genesis 2:3–7", "Our reflection.", "https://manofgod.online/daily/x/")
+        out = patreon_post.closing({}, "Genesis 2:3–7", "Our reflection.")
         self.assertIn("<p>What stood out to you in Genesis 2:3–7? Share it in the comments below.</p>", out)
-        # site link is tagged for analytics, but its visible text stays the clean address
-        self.assertIn('href="https://manofgod.online/daily/x/?utm_source=patreon&amp;utm_medium=post'
-                      '&amp;utm_campaign=daily-reading">https://manofgod.online/daily/x/</a>', out)
+        self.assertNotIn("manofgod.online", out)   # the old site is retired
         self.assertIn("utm_source=patreon&amp;utm_medium=post&amp;utm_campaign=reading-join", out)
         self.assertLess(out.index("Your turn"), out.index("Join free"))
 
     def test_closing_uses_frontmatter_question_and_respects_own_question_section(self):
-        out = patreon_post.closing({"question": "Where is *your* field?"}, None, "", "u")
+        out = patreon_post.closing({"question": "Where is *your* field?"}, None, "")
         self.assertIn("<p>Where is <em>your</em> field?</p>", out)
-        out = patreon_post.closing({}, "Genesis 2:3–7", "## Daily question\nWhat now?", "u")
+        out = patreon_post.closing({}, "Genesis 2:3–7", "## Daily question\nWhat now?")
         self.assertNotIn("Your turn", out)
         self.assertIn("Join free", out)
 

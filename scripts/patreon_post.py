@@ -8,18 +8,15 @@ script prepares everything the browser step needs:
                    When that is only a reference ("Genesis 2 v 3 to 7") it gets a
                    theme in front: "Formed From the Dust: Genesis 2:3–7". The theme is
                    frontmatter `theme:` (or `patreon_title:`), else the thematic alias of
-                   the first harvested verse page, else the first tag. The site
-                   (build-site.py) uses the same title for the daily page.
+                   the first harvested verse page, else the first tag.
   * date         - the note's own date (used as the publish date)
-  * tags         - the note's frontmatter tags (the same ones the site uses)
-  * site_url     - the published vault page for the note
+  * tags         - the note's frontmatter tags
   * image        - the note's pixel header PNG (local path), if it has one, to upload
-                   as the post image in case Patreon drops the pasted picture
-  * body (html)  - the pixel header picture, the intro, then per reading: a linked
+                   as the post image
+  * body (html)  - the intro, then per reading: a linked
                    heading, the quoted verses and the commentary, with Obsidian syntax
                    removed; then a question for the comments (frontmatter `question:`,
-                   unless the note has its own question section), the site link and a
-                   "join free" line
+                   unless the note has its own question section) and a "join free" line
 
 Usage:
   patreon_post.py "Daily/2026-10-19 (Big Picture Hope).md" --out DIR [--copy]
@@ -41,15 +38,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import quote_blocks  # noqa: E402
 
-SITE = "https://manofgod.online"
 SKIP_FROM = "## Harvested verse pages"
 REPO = Path(__file__).resolve().parent.parent
-# Same "join free" target as the site (build-site.py PATREON_JOIN), tagged so analytics can see
-# which members came from the posts themselves.
+# Tagged so Patreon's traffic report can show which members came from the posts themselves.
 JOIN_URL = ("https://www.patreon.com/c/ManOfGodSA/membership"
             "?utm_source=patreon&utm_medium=post&utm_campaign=reading-join")
-# Tags on the "Read it on the site" link, so GoatCounter shows visits that came from Patreon posts.
-SITE_UTM = "utm_source=patreon&utm_medium=post&utm_campaign=daily-reading"
 PIXEL_EMBED_RE = re.compile(r"^[ \t]*!\[\[((?:Daily/)?Pixel-Headers/[^\]|]+)(?:\|([^\]]*))?\]\][ \t]*$", re.M)
 BARE_REF_RE = re.compile(
     r"^((?:[1-3]\s)?[A-Z][a-z]+(?:\s(?:of\s)?[A-Z][a-z]+)*)\s+(\d+)\s*(?:v|:)\s*(\d+)"
@@ -142,24 +135,21 @@ def post_title(name: str, fields: dict, tags: list, body: str, vault: Path = REP
     return f"{title_case(theme)}: {ref}" if theme else ref
 
 
-def pixel_header(body: str, slug: str, vault: Path = REPO):
-    """(img html for the post, local PNG path) for the note's pixel header embed, or (None, None)."""
+def header_image(body: str, vault: Path = REPO) -> Path | None:
+    """Local path of the note's header picture, to upload into the post by hand."""
     m = PIXEL_EMBED_RE.search(body)
     if not m:
-        return None, None
+        return None
     rel = m.group(1) if m.group(1).startswith("Daily/") else f"Daily/{m.group(1)}"
-    local = vault / rel
-    alt = (m.group(2) or "").strip() or "Pixel art for today's reading"
-    url = f"{SITE}/daily/{slug}/pixel-header{local.suffix.lower() or '.png'}"
-    return f'<p><img src="{html.escape(url)}" alt="{html.escape(alt)}"></p>', local
+    return vault / rel
 
 
 def has_question_section(body: str) -> bool:
     return bool(re.search(r"^#{1,6}\s+.*\bquestions?\b", body.split(SKIP_FROM)[0], re.M | re.I))
 
 
-def closing(fields: dict, ref, body: str, site_url: str) -> str:
-    """Question for the comments, site link and the 'join free' line."""
+def closing(fields: dict, ref, body: str) -> str:
+    """Question for the comments and the 'join free' line."""
     out = []
     question = fields.get("question")
     if not question and not has_question_section(body):
@@ -167,8 +157,6 @@ def closing(fields: dict, ref, body: str, site_url: str) -> str:
             + " Share it in the comments below."
     if question:
         out.append(f"<h1>Your turn</h1>\n<p>{inline(question)}</p>")
-    tagged = html.escape(f"{site_url}?{SITE_UTM}")
-    out.append(f'<p>Read it on the site: <a href="{tagged}">{site_url}</a></p>')
     out.append(f'<p><strong>Join free to get each day\'s reading by email:</strong> '
                f'<a href="{html.escape(JOIN_URL)}">patreon.com/c/ManOfGodSA</a></p>')
     return "\n".join(out)
@@ -357,16 +345,11 @@ def main():
     title = note_name = re.sub(r"^\d{4}-\d{2}-\d{2}\s*", "", stem).strip("() ").strip()
 
     tags, fields, body = parse_frontmatter(note.read_text(encoding="utf-8"))
-    slug = slugify(stem)
-    site_url = f"{SITE}/daily/{slug}/"
     title = post_title(title, fields, tags, body)
-    img_html, img_path = pixel_header(body, slug)
-    post_html = build_body(body)
-    if img_html:
-        post_html = img_html + "\n" + post_html
-    post_html += "\n" + closing(fields, pretty_ref(note_name), body, site_url)
+    img_path = header_image(body)
+    post_html = build_body(body) + "\n" + closing(fields, pretty_ref(note_name), body)
 
-    info = {"title": title, "date": date, "tags": tags, "site_url": site_url,
+    info = {"title": title, "date": date, "tags": tags,
             "image": str(img_path) if img_path else None}
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)

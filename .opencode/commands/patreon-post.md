@@ -18,7 +18,7 @@ Steps:
    the note's date part (`YYYY-MM-DD`) from its name.
 2. **Build the post.** Run
    `pwsh scripts/patreon_post.ps1 "<note path>" -Open -Copy` It prints a
-   JSON line with `title`, `date`, `tags`, `site_url`, writes
+   JSON line with `title`, `date`, `tags`, `image`, writes
    `post.html` / `post-body.html` / `post.json` into
    `%TEMP%\patreon-<YYYY-MM-DD>` (or the directory given with `-Out`), opens
    the review page in the default browser and puts the formatted body on the
@@ -45,9 +45,5 @@ Steps:
 5. **Publish, then verify.** Click Publish, then confirm the post appears on
    the creator page and report the post URL. Never retry Publish blindly:
    check the creator page first so a post is not duplicated.
-5a. **Check the site link.** The post's `site_url` (`https://manofgod.online/...`)
-   is the link AI tools and search engines follow back to the teaching. Once the
-   Pages deploy has finished, confirm it loads and has its canonical link and
-   Article structured data (see the `ai-discovery` skill). Report any mismatch.
 6. **Skip this step** and say so if the user passed `--no-patreon` in
    `$ARGUMENTS`.

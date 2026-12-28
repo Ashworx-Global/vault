@@ -2,11 +2,11 @@
 
 > **Not by might, nor by power, but by my Spirit, says the Lord of hosts.** — Zechariah 4:6
 
-This site contains daily Bible reading notes with linked verse pages, harvested from daily reflections using the [`verse-pages`](https://github.com/lee-royashworth/opencode-skills/tree/main/verse-pages) skill.
+This vault contains daily Bible reading notes with linked verse pages, harvested from daily reflections using the [`verse-pages`](https://github.com/lee-royashworth/opencode-skills/tree/main/verse-pages) skill.
 
-[🌐 View Live Site](https://manofgod.online/)
+[🌐 Man of God on Patreon](https://manofgod.online/)
 
-> The site is built from this vault with `python3 scripts/build-site.py` (stdlib only, no npm) and deployed to GitHub Pages on every push to `main`. Wikilinks mirror Obsidian; `ref.ly` Logos links open in your own Logos copy.
+> Readings are published on Patreon. Pinterest pins are made with `/pin` and published with `/pin-post`. The old generated website was retired on 2026-12-28: its code is still in `scripts/build-site.py`, but nothing builds or deploys it automatically.
 
 ---
 

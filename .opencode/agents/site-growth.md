@@ -1,6 +1,7 @@
 ---
 description: Keeps the Man of God site indexable and AI-ready, checks it after every change, researches current search and AI-discovery guidance, and proposes ways to reach more people. Never posts, commits or edits the author's writing.
 mode: all
+disable: true  # retired 2026-12-28 with the old website; Patreon is the site now
 color: "#c8a24a"
 permissions:
   - action: edit

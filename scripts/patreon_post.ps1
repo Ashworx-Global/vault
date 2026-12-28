@@ -14,14 +14,13 @@ everything the browser step needs:
                    else the first harvested verse page's thematic alias, else the
                    first tag)
   * date         - the note's own date (used as the publish date)
-  * tags         - the note's frontmatter tags (the same ones the site uses)
-  * site_url     - the published vault page for the note
+  * tags         - the note's frontmatter tags
   * image        - the note's pixel header PNG (local path), if it has one
   * body (html)  - the pixel header picture, the intro, then per reading: a linked
                    heading, the quoted verses and the commentary, with Obsidian
                    syntax removed; then a question for the comments (frontmatter
                    question, unless the note has its own question section), the
-                   site link and a "join free" line
+                   and a "join free" line
 
 Writes DIR/post.json, DIR/post-body.html (the raw fragment, identical HTML to
 the macOS script) and DIR/post.html - an interactive review page. Open the
@@ -36,7 +35,7 @@ Usage:
   -Copy also puts the raw HTML on the Windows clipboard (rich text) at once.
   -Open opens the review page in your default browser after writing it.
 
-Prints JSON with title, date, tags and site_url.
+Prints JSON with title, date, tags and image (header picture to upload).
 #>
 param(
     [Parameter(Mandatory = $true, Position = 0)]
@@ -52,13 +51,10 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-$SITE = 'https://manofgod.online'
 $SKIP_FROM = '## Harvested verse pages'
 $VAULT = Split-Path -Parent $PSScriptRoot
-# Same "join free" target as the site (build-site.py PATREON_JOIN), tagged for analytics.
+# Same "join free" target in every post, tagged for analytics.
 $JOIN_URL = 'https://www.patreon.com/c/ManOfGodSA/membership?utm_source=patreon&utm_medium=post&utm_campaign=reading-join'
-# Tags on the "Read it on the site" link, so GoatCounter shows visits that came from Patreon posts.
-$SITE_UTM = 'utm_source=patreon&utm_medium=post&utm_campaign=daily-reading'
 $PIXEL_EMBED = '(?m)^[ \t]*!\[\[((?:Daily/)?Pixel-Headers/[^\]|]+)(?:\|([^\]]*))?\]\][ \t]*$'
 $BARE_REF = '^((?:[1-3]\s)?[A-Z][a-z]+(?:\s(?:of\s)?[A-Z][a-z]+)*)\s+(\d+)\s*(?:v|:)\s*(\d+)(?:\s*(?:to|-|–)\s*(\d+))?$'
 $SMALL_WORDS = @('a','an','and','as','at','but','by','for','from','in','into','of','on','or','the','to','with')
@@ -149,8 +145,8 @@ function Get-PostTitle([string]$Name, [hashtable]$Fields, [string[]]$Tags, [stri
     return $ref
 }
 
-function Get-Closing([hashtable]$Fields, $Ref, [string]$Body, [string]$SiteUrl) {
-    # Question for the comments, site link and the 'join free' line.
+function Get-Closing([hashtable]$Fields, $Ref, [string]$Body) {
+    # Question for the comments and the 'join free' line.
     $out = [System.Collections.Generic.List[string]]::new()
     $question = $Fields['question']
     $main = ($Body -split [regex]::Escape($SKIP_FROM), 2)[0]
@@ -159,8 +155,6 @@ function Get-Closing([hashtable]$Fields, $Ref, [string]$Body, [string]$SiteUrl) 
             ' Share it in the comments below.'
     }
     if ($question) { $out.Add("<h1>Your turn</h1>`n<p>$(ConvertTo-Inline $question)</p>") }
-    $tagged = [System.Net.WebUtility]::HtmlEncode("${SiteUrl}?$SITE_UTM")
-    $out.Add("<p>Read it on the site: <a href=`"$tagged`">$SiteUrl</a></p>")
     $out.Add("<p><strong>Join free to get each day's reading by email:</strong> " +
         "<a href=`"$([System.Net.WebUtility]::HtmlEncode($JOIN_URL))`">patreon.com/c/ManOfGodSA</a></p>")
     return ($out -join "`n")
@@ -341,8 +335,6 @@ $text = [IO.File]::ReadAllText($notePath)
 $tags, $body = Split-Frontmatter $text
 $tags = @($tags)
 $fields = Get-FrontmatterFields $text
-$slug = ConvertTo-Slug $stem
-$siteUrl = "$SITE/daily/$slug/"
 $noteName = $title
 $title = Get-PostTitle $noteName $fields $tags $body
 $postHtml = ConvertTo-PostBody $body
@@ -351,12 +343,8 @@ $pm = [regex]::Match($body, $PIXEL_EMBED)
 if ($pm.Success) {
     $rel = if ($pm.Groups[1].Value.StartsWith('Daily/')) { $pm.Groups[1].Value } else { 'Daily/' + $pm.Groups[1].Value }
     $image = Join-Path $VAULT $rel
-    $alt = if ($pm.Groups[2].Value.Trim()) { $pm.Groups[2].Value.Trim() } else { "Pixel art for today's reading" }
-    $ext = [IO.Path]::GetExtension($rel).ToLower()
-    $postHtml = ('<p><img src="{0}" alt="{1}"></p>' -f "$SITE/daily/$slug/pixel-header$ext",
-        [System.Net.WebUtility]::HtmlEncode($alt)) + "`n" + $postHtml
 }
-$postHtml += "`n" + (Get-Closing $fields (Get-PrettyRef $noteName) $body $siteUrl)
+$postHtml += "`n" + (Get-Closing $fields (Get-PrettyRef $noteName) $body)
 
 if (-not $Out) { $Out = Join-Path ([IO.Path]::GetTempPath()) "patreon-$date" }
 if (-not [IO.Path]::IsPathRooted($Out)) { $Out = Join-Path (Get-Location) $Out }
@@ -366,11 +354,11 @@ $utf8noBom = [Text.UTF8Encoding]::new($false)
 # post-body.html: raw fragment (same HTML the macOS script puts on its clipboard)
 [IO.File]::WriteAllText((Join-Path $Out 'post-body.html'), $postHtml, $utf8noBom)
 [IO.File]::WriteAllText((Join-Path $Out 'post.json'), (ConvertTo-Json (@{
-        title = $title; date = $date; tags = @($tags); site_url = $siteUrl; image = $image }) -Depth 3),
+        title = $title; date = $date; tags = @($tags); image = $image }) -Depth 3),
     $utf8noBom)
 
 # post.html: interactive review page - type your comment, then copy as rich text
-$json = ConvertTo-Json -Compress @{ title = $title; date = $date; tags = @($tags); site_url = $siteUrl; image = $image }
+$json = ConvertTo-Json -Compress @{ title = $title; date = $date; tags = @($tags); image = $image }
 $tagsHtml = [System.Net.WebUtility]::HtmlEncode(($tags -join ', '))
 $titleHtml = [System.Net.WebUtility]::HtmlEncode($title)
 $carbon = $json   # valid JS object literal (no angle brackets in these fields)
@@ -405,8 +393,7 @@ $page = @"
 <body>
 <div class="bar">
   <span class="meta"><span><b>Title</b> $titleHtml</span>
-  <span><b>Date</b> $date</span>
-  <span><b>Site</b> $siteUrl</span></span>
+  <span><b>Date</b> $date</span></span>
   <span class="meta"><span><b>Tags</b> $tagsHtml</span></span>
   <button data-copy="body">Copy post body</button>
   <button data-copy="title">Copy title</button>
@@ -473,4 +460,4 @@ if ($Copy) { Copy-HtmlToClipboard $postHtml }
 if ($Open) { Start-Process (Join-Path $Out 'post.html') }
 
 ConvertTo-Json -Compress @{
-    title = $title; date = $date; tags = @($tags); site_url = $siteUrl; image = $image }
+    title = $title; date = $date; tags = @($tags); image = $image }
