@@ -150,6 +150,8 @@ def set_publish_date(driver, date):
 
 
 def main():
+    if os.environ.get("PATREON_POST_ENABLE") != "1":
+        sys.exit("Patreon post generation is switched off (retired 2026-12-28).")
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("note", type=Path, nargs="?")
     parser.add_argument("--publish", action="store_true", help="publish after every field has been verified")

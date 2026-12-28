@@ -48,6 +48,12 @@ param(
     [switch]$Open
 )
 
+# Retired 2026-12-28: Patreon posts are made another way now.
+if ($env:PATREON_POST_ENABLE -ne '1') {
+    [Console]::Error.WriteLine('Patreon post generation is switched off (retired 2026-12-28).')
+    exit 1
+}
+
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 

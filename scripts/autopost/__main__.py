@@ -1,4 +1,4 @@
-"""autopost — post a Daily reading to Patreon, Facebook and X by driving Chrome like a person.
+"""autopost — post a Daily reading to Facebook and X (Patreon retired 2026-12-28) by driving Chrome like a person.
 
   ./scripts/autopost.sh login                 # once: sign in to each site in the automation window
   ./scripts/autopost.sh doctor                # check each site is still signed in
@@ -14,6 +14,7 @@ Already-posted readings are recorded in .published-ui.json and skipped unless --
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import sys
 
@@ -78,6 +79,8 @@ def cmd_preview(args):
 def cmd_post(args):
     post = content.build(content.seo.resolve_note(args.note))
     names = [n.strip() for n in args.sites.split(",") if n.strip()]
+    if "patreon" in names and os.environ.get("PATREON_POST_ENABLE") != "1":
+        sys.exit("Patreon post generation is switched off (retired 2026-12-28). Use --sites facebook,x")
     bad = [n for n in names if n not in SITES]
     if bad:
         sys.exit(f"unknown site(s): {bad}; choose from {list(SITES)}")
@@ -158,7 +161,7 @@ def main() -> int:
     pv.set_defaults(fn=cmd_preview)
     p = sub.add_parser("post")
     p.add_argument("note", help="Daily note path or date, e.g. 2026-11-22")
-    p.add_argument("--sites", default="patreon,facebook,x")
+    p.add_argument("--sites", default="facebook,x")
     p.add_argument("--dry-run", action="store_true", help="fill each post but publish nothing")
     p.add_argument("--yes", action="store_true", help="publish without asking (unattended)")
     p.add_argument("--force", action="store_true", help="post again even if the ledger says it's done")

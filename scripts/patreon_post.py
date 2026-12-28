@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Turn a Daily note into the pieces of a manual Patreon post.
 
+RETIRED 2026-12-28: Patreon posts are made another way now, so running this stops with a message.
+The functions stay because other scripts import them. Set PATREON_POST_ENABLE=1 to run it anyway.
+
 The Patreon API v2 is read-only, so posts are created in the browser. This
 script prepares everything the browser step needs:
 
@@ -330,6 +333,8 @@ def copy_html(doc: str):
 
 
 def main():
+    if os.environ.get("PATREON_POST_ENABLE") != "1":
+        sys.exit("Patreon post generation is switched off (retired 2026-12-28).")
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("note")
     ap.add_argument("--out", required=True, help="directory for post.json / post.html")
