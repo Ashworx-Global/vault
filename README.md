@@ -6,7 +6,7 @@ This vault contains daily Bible reading notes with linked verse pages, harvested
 
 [🌐 Man of God on Patreon](https://manofgod.online/)
 
-> Readings are published on Patreon. Pinterest pins are made with `/pin` and published with `/pin-post`. The old generated website was retired on 2026-12-28: its code is still in `scripts/build-site.py`, but nothing builds or deploys it automatically.
+> Readings are published on Patreon. Scripture pictures are made with `/pin` and published with `/pin-post` (Pinterest), `/facebook-post` and `/linkedin-post`. The old generated website was retired on 2026-12-28: its code is still in `scripts/build-site.py`, but nothing builds or deploys it automatically.
 
 ---
 

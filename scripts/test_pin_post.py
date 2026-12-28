@@ -47,6 +47,23 @@ class PinPostTests(unittest.TestCase):
             self.run_main()
         self.assertIn(LINK, self.run_main("--force"))
 
+    def test_facebook_post_has_verse_link_and_join_line(self):
+        (pp.PINS / "genesis-3-9" / "pin.txt").write_text(
+            "TITLE\nT\n\nDESCRIPTION\n“Where are you?” Genesis 3:9 (ESV). Read.\n\n"
+            "ALT TEXT\nTypographic design of Genesis 3:9: Where are you?\n\nLINK\nx\n", encoding="utf-8")
+        post = json.loads(self.run_main("--facebook"))
+        self.assertEqual(post["source"], "https://raw/x.jpg")
+        self.assertTrue(post["message"].startswith("“Where are you?”\nGenesis 3:9 (ESV)\n\n"))
+        self.assertIn(LINK, post["message"])
+        self.assertIn(pp.JOIN, post["message"])
+        self.run_main("--facebook", "--done", "55")
+        with self.assertRaisesRegex(SystemExit, "ALREADY POSTED"):
+            self.run_main("--facebook")
+        self.run_main()   # the pin and the other site are recorded separately
+        linkedin = json.loads(self.run_main("--linkedin"))["message"]
+        self.assertTrue(linkedin.startswith("“Where are you?”\nGenesis 3:9 · ESV\n\n"))
+        self.assertNotIn("(", linkedin)
+
     def test_only_links_to_the_authors_site(self):
         self.assertEqual(pp.check_link(LINK), LINK)
         for bad in ("http://manofgod.online/posts/1", "https://manofgod.online.evil.com/x", "https://www.patreon.com/posts/1/edit"):

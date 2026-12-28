@@ -3,11 +3,17 @@
 
   python3 scripts/pin_post.py genesis-3-9/night --link https://manofgod.online/posts/...   # check, print the request
   python3 scripts/pin_post.py genesis-3-9/night --link <same url> --done <pin id>            # record it as posted
+  python3 scripts/pin_post.py genesis-3-9/night --link <same url> --facebook                 # the Facebook photo post
+  python3 scripts/pin_post.py genesis-3-9/night --link <same url> --linkedin                 # the LinkedIn company post
 
 Pinterest fetches the picture from a public address, so the image must already be pushed to this
 public GitHub repository; the script checks that the pushed copy is the same picture. It prints the
 JSON body for POST https://api.pinterest.com/v5/pins (without board_id). The /pin-post command sends
 that through the Pinterest connection in Zapier. This script itself never posts anything.
+
+With --facebook or --linkedin it prints the picture and message for that site instead: the same
+picture, the verse as text, the post link and a "join free" line (/facebook-post, /linkedin-post).
+Each site is recorded separately: add --done <post id> to the same command.
 
 Posted pins are kept in .published-pins.json so the same picture and link are not posted twice.
 """
@@ -27,6 +33,7 @@ REPO = Path(__file__).resolve().parent.parent
 PINS = REPO / "Resources" / "Pinterest-Pins"
 LEDGER = REPO / ".published-pins.json"
 HOSTS = ("manofgod.online", "www.manofgod.online", "patreon.com", "www.patreon.com")
+JOIN = "https://www.patreon.com/c/ManOfGodSA/membership"
 LIMITS = {"title": 100, "description": 500, "alt_text": 500}
 
 
@@ -63,6 +70,21 @@ def read_text(pin_txt: Path) -> dict:
     return {k: cut(found[k], n) for k, n in LIMITS.items()}
 
 
+def social_message(folder: Path, link: str, site: str) -> str:
+    """The verse exactly as it is on the picture, then where to read more and how to join."""
+    text = (folder / "pin.txt").read_text(encoding="utf-8")
+    found = re.search(r"^ALT TEXT\nTypographic design of ([^\n]*?\d+:[\d–-]+): (.+?)\n\nLINK$", text, re.M | re.S)
+    if not found:
+        sys.exit(f"{folder / 'pin.txt'} has no verse in its ALT TEXT")
+    ref, verse = found.groups()
+    label = re.search(re.escape(ref) + r" \((\w+)\)", text)
+    verse = verse if "“" in verse else f"“{verse}”"
+    version = "" if not label else f" · {label.group(1)}" if site == "linkedin" else f" ({label.group(1)})"
+    return (f"{verse}\n{ref}{version}\n\n"      # LinkedIn treats brackets as mark-up, so it gets a dot
+            f"Read today’s reflection: {link}\n\n"
+            f"Join Man of God free on Patreon and get each reading by email: {JOIN}")
+
+
 def git(*args: str) -> str:
     return subprocess.run(["git", "-C", str(REPO), *args], capture_output=True, text=True, check=True).stdout.strip()
 
@@ -95,6 +117,8 @@ def main() -> int:
     ap.add_argument("--title")
     ap.add_argument("--description")
     ap.add_argument("--done", metavar="PIN_ID", help="record that this pin was posted")
+    ap.add_argument("--facebook", action="store_const", const="facebook", dest="site", help="prepare the Facebook photo post")
+    ap.add_argument("--linkedin", action="store_const", const="linkedin", dest="site", help="prepare the LinkedIn company post")
     ap.add_argument("--force", action="store_true", help="allow the same picture and link again")
     a = ap.parse_args()
 
@@ -102,13 +126,24 @@ def main() -> int:
     if not image.is_relative_to(REPO):
         sys.exit("The picture must be inside the vault.")
     key, posted = f"{image.relative_to(REPO).as_posix()} -> {link}", ledger()
+    if a.site:
+        key = f"{a.site}: {key}"
     if a.done:
         posted[key] = {"id": a.done, "date": date.today().isoformat()}
         LEDGER.write_text(json.dumps(posted, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        print(f"recorded: https://www.pinterest.com/pin/{a.done}/")
+        print(f"recorded: {a.done if a.site else f'https://www.pinterest.com/pin/{a.done}/'}")
         return 0
     if key in posted and not a.force:
-        sys.exit(f"ALREADY POSTED on {posted[key]['date']}: https://www.pinterest.com/pin/{posted[key]['id']}/ (--force to repeat)")
+        where = posted[key]["id"] if a.site else f"https://www.pinterest.com/pin/{posted[key]['id']}/"
+        sys.exit(f"ALREADY POSTED on {posted[key]['date']}: {where} (--force to repeat)")
+
+    if a.site:
+        if image.stat().st_size > 4_000_000:
+            sys.exit("The picture is over Facebook's 4 MB limit.")
+        print(json.dumps({"source": public_url(image), "message": social_message(image.parent, link, a.site),
+                          "alt_text": read_text(image.parent / "pin.txt")["alt_text"]},
+                         indent=2, ensure_ascii=False))
+        return 0
 
     text = read_text(image.parent / "pin.txt")
     for k in ("title", "description"):
