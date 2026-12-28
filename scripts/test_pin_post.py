@@ -1,0 +1,58 @@
+"""A pin must open the right post, carry its text, and never be posted twice by accident."""
+
+import contextlib
+import io
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import pin_post as pp
+
+LINK = "https://manofgod.online/posts/where-are-you-123"
+
+
+class PinPostTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        repo = Path(tmp.name).resolve()
+        folder = repo / "pins" / "genesis-3-9"
+        folder.mkdir(parents=True)
+        (folder / "night.jpg").write_bytes(b"jpg")
+        (folder / "pin.txt").write_text("TITLE\nT\n\nDESCRIPTION\n" + "word " * 200 + "\n\nALT TEXT\nA\n\nLINK\nx\n", encoding="utf-8")
+        for name, value in (("REPO", repo), ("PINS", repo / "pins"), ("LEDGER", repo / "posted.json")):
+            p = patch.object(pp, name, value)
+            p.start()
+            self.addCleanup(p.stop)
+
+    def run_main(self, *args):
+        out = io.StringIO()
+        with patch("sys.argv", ["pin_post.py", "genesis-3-9/night", "--link", LINK, *args]), \
+             patch.object(pp, "public_url", return_value="https://raw/x.jpg"), contextlib.redirect_stdout(out):
+            pp.main()
+        return out.getvalue()
+
+    def test_request_has_link_picture_and_text_within_limits(self):
+        body = json.loads(self.run_main())
+        self.assertEqual(body["link"], LINK)
+        self.assertEqual(body["media_source"], {"source_type": "image_url", "url": "https://raw/x.jpg"})
+        self.assertLessEqual(len(body["description"]), 500)
+        self.assertEqual((body["title"], body["alt_text"]), ("T", "A"))
+
+    def test_same_pin_and_link_is_not_posted_twice(self):
+        self.run_main("--done", "987")
+        with self.assertRaisesRegex(SystemExit, "ALREADY POSTED"):
+            self.run_main()
+        self.assertIn(LINK, self.run_main("--force"))
+
+    def test_only_links_to_the_authors_site(self):
+        self.assertEqual(pp.check_link(LINK), LINK)
+        for bad in ("http://manofgod.online/posts/1", "https://manofgod.online.evil.com/x", "https://www.patreon.com/posts/1/edit"):
+            with self.assertRaises(SystemExit):
+                pp.check_link(bad)
+
+
+if __name__ == "__main__":
+    unittest.main()

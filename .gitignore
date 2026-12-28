@@ -50,6 +50,7 @@ yarn-error.log*
 .venv/
 .cache/
 .published-ui.json
+.published-pins.json
 .autopost-runs/
 .substack-articles.json
 .substack/

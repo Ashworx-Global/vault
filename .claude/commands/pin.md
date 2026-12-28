@@ -12,4 +12,4 @@ Make a Pinterest pin for: `$ARGUMENTS`
 5. **Hook.** Use the user's small top line if they gave one. Otherwise add a short, honest one (3 to 6 words) that makes a man want to read more. Not clickbait.
 6. **Make it:** `python3 scripts/verse_pin.py "<passage>" --big "..." --style <style> --hook "..."`. Add `--link <url>` when the user gives a post to send people to, and `--seed 2` for another arrangement.
 7. **Look at the picture** with the Read tool. Check every word against the verse, and that nothing overlaps or is too small to read on a phone. Fix it with different phrases, style or seed.
-8. **Finish.** Show the picture, then give the title, description, alt text and link from `pin.txt`. Never post it: the user does that.
+8. **Finish.** Show the picture, then give the title, description, alt text and link from `pin.txt`. Don't post it from here: `/pin-post <passage> <post url>` publishes it with a clickable link.
