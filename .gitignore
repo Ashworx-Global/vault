@@ -61,3 +61,6 @@ yarn-error.log*
 
 # Outreach leads hold people's contact details: keep them off the public repo
 .opencode/plans/outreach/
+
+# Holds a personal ESV API key
+.obsidian/plugins/bible-verse/data.json
